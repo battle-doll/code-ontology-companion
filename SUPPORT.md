@@ -13,3 +13,7 @@ Before filing:
 3. Include the plugin version, Python version, operating system, command name, and sanitized error.
 
 Do not post confidential repositories or security vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md) for vulnerabilities.
+
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
+Use synthetic examples in reports. Keep company source, SQL, schemas, credentials and generated knowledge private.

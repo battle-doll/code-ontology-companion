@@ -73,7 +73,7 @@ class PipelineCliTests(unittest.TestCase):
         config = json.loads((self.workspace / "pipeline.json").read_text())
         expected = {"max_files": 250000, "max_total_bytes": 4 * 1024 ** 3, "max_records": 5000000,
                     "max_output_bytes": 8 * 1024 ** 3, "max_run_seconds": 7200,
-                    "max_source_bytes": 2 * 1024 ** 2, "max_ast_nodes": 200000, "workers": 1, "max_policy_rules": 10000}
+                    "max_source_bytes": 8 * 1024 ** 2, "max_file_records":100000, "max_ast_nodes": 200000, "workers": 1, "max_policy_rules": 10000}
         for key, value in expected.items(): self.assertEqual(config["budgets"][key], value)
         self.assertFalse((self.workspace / "html").exists())
         arguments, before = self.assert_registered_pin(result)
@@ -96,6 +96,36 @@ class PipelineCliTests(unittest.TestCase):
         self.assertFalse(self.workspace.exists()); self.assertFalse(self.registry.exists())
         self.cli("analyze", "--repo", self.repo, "--workspace", self.workspace, "--authorized", "--no-html", "--capacity", "unbounded", expected=2)
         self.assertFalse(self.workspace.exists()); self.assertFalse(self.registry.exists())
+
+    def test_enterprise_capacity_is_explicit_and_retains_file_safety_limits(self):
+        self.analyze('--capacity','enterprise')
+        budgets=json.loads((self.workspace/'pipeline.json').read_text())['budgets']
+        self.assertEqual(budgets['max_records'],20000000)
+        self.assertEqual(budgets['max_output_bytes'],64*1024**3)
+        self.assertEqual(budgets['max_run_seconds'],14400)
+        self.assertEqual(budgets['max_source_bytes'],8*1024**2)
+        self.assertEqual(budgets['max_ast_nodes'],200000)
+        config=json.loads((self.workspace/'pipeline.json').read_text())
+        snapshot=json.loads((self.workspace/'state.json').read_text())['currentSnapshot']
+        beyond_old_limit=self.mcp('ontology_pipeline_search',{'workspace_id':config['workspaceId'],'snapshot_id':snapshot,'offset':1000001,'limit':1})
+        self.assertFalse(beyond_old_limit['isError']);self.assertEqual(beyond_old_limit['structuredContent']['data']['returned'],0)
+
+    def test_stdio_follows_source_relation_ids_after_source_is_hidden(self):
+        for path,text in {
+            'web/src/main/java/Use.java':'import application.Service; class Use { Service service; void run(){service.apply();} }',
+            'core/src/main/java/Service.java':'package application; class Service { void apply(){} }'}.items():
+            target=self.repo/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
+        result=self.analyze('--java-scope','lexical-module')
+        config=json.loads((self.workspace/'pipeline.json').read_text())
+        self.repo.rename(self.repo.with_name('hidden-source'))
+        pin={'workspace_id':config['workspaceId'],'snapshot_id':result['snapshotId'],'kind':'assertion','predicate':'JAVA_TYPED_METHOD_CANDIDATE'}
+        response=self.mcp('ontology_pipeline_search',pin)
+        self.assertFalse(response['isError']);data=response['structuredContent']['data']
+        self.assertEqual(data['total'],1);edge=data['records'][0]
+        followed=self.mcp('ontology_pipeline_search',{**pin,'subject_id':edge['subject'],'object_id':edge['object'],'path':edge['path']})
+        self.assertFalse(followed['isError']);self.assertEqual(followed['structuredContent']['data']['records'][0]['id'],edge['id'])
+        target=self.mcp('ontology_pipeline_search',{'workspace_id':config['workspaceId'],'snapshot_id':result['snapshotId'],'kind':'symbol','record_ids':[edge['object']]})
+        self.assertFalse(target['isError']);self.assertEqual(target['structuredContent']['data']['records'][0]['name'],'apply')
 
     def test_initial_process_crash_keeps_acl_then_recovery_registers_completed_snapshot_once(self):
         # Run the real companion CLI entry point in a child with one deterministic

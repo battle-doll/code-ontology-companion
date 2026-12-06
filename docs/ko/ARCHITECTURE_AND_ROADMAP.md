@@ -1,10 +1,66 @@
-# Code Ontology Companion: 현재 아키텍처와 지원 워크플로
-
-> 0.9.0은 디스크 파티션 파이프라인·확정된 정책 지식·기본 소유자 전용 접근권한을 추가합니다. 0.9.3 전체 패키지는 **읽기 전용 MCP 도구 20개(기존 12개 + 파이프라인 8개)**입니다. 아래 설명은 파이프라인 명령을 명시하지 않으면 기존 모드 호환 흐름이며, 새 다언어·정책 작업공간은 구현 안내서를 따릅니다. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/PIPELINE_0_9_0.md)
+# Code Ontology Companion
 
 [English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](ARCHITECTURE_AND_ROADMAP.md) | [日本語](../ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](../zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](../ru/ARCHITECTURE_AND_ROADMAP.md)
 
-이 문서는 0.9.0 공개 후보의 구현을 설명합니다. 배포·공개 완료를 뜻하지 않습니다.
+<a id="release-0100"></a>
+
+## 릴리스 0.10.0
+소스 계층은 선언과 근거, 업무 뷰는 미승인 구조화 후보, 사람용 문서는 검토 가능한 설명을 담당합니다. 시맨틱 지식의 기반이며 Palantir/Foundry 연동이나 다른 시스템의 운영 권한을 제공하는 기능은 아닙니다.
+
+| 입력 | 추출하는 소스 근거 | 지원 경계 |
+|---|---|---|
+| SQL / MyBatis | mapper namespace·statement ID, resultMap·sql/include 참조, 정적 테이블·열·조인 후보 | 동적 SQL·방언 의미·실제 DB 연결은 미해결 |
+| web.xml | servlet·filter·listener 선언, mapping·URL 패턴·선언 순서·파라미터 이름 | 실제 등록·필터 체인 실행·파라미터 값은 확인하지 않음 |
+| JSP / HTML / Nexacro / TLD | 폼·컴포넌트·필드·이벤트·Dataset/Column/BindItem·리터럴 endpoint 후보 | EL·scriptlet·동적 경로는 부분 지원, Vue template/reactivity는 미지원 |
+| Gradle | 리터럴 모듈·플러그인·의존성·소스 경로·Java toolchain 선언 | 빌드 실행·실효 클래스패스 해석 없음 |
+| 스키마 Markdown | 인식한 테이블·열·타입·NN/PK/FK 문서상 선언 | 문서 근거이며 현재 DB 카탈로그·물리 제약의 증거가 아님 |
+| 시맨틱 지식 | 소스에 결속된 객체·속성·관계·정책·전이 후보 | 업무 의미·승인·실행 권한은 별도 검토 필요 |
+
+### 읽기 전용 작업 순서
+
+선택한 소스의 분석 권한을 먼저 확인하고 소스 밖의 새 비공개 작업 공간을 선택합니다. 대형 HTML 내보내기 전에 봉인된 지식 생성을 검증하세요. 예시 경로와 SNAPSHOT_ID를 허가한 경로·반환된 ID로 바꿉니다. 대상 빌드·애플리케이션·SQL·스크립트를 실행하지 않습니다.
+
+```sh
+python3 skills/manage-code-ontology/scripts/companion.py analyze --repo /path/to/source --workspace /private/outside-source/knowledge --authorized --capacity enterprise --java-scope lexical-module --no-html --language ko
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-status --workspace /private/outside-source/knowledge
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-search --workspace /private/outside-source/knowledge --snapshot SNAPSHOT_ID --predicate MYBATIS_INCLUDE --path module/src/main/resources/mapper/SampleMapper.xml --limit 20
+```
+
+`--java-scope lexical-module`은 Gradle 클래스패스를 실행·해석하지 않고 모듈/source-set의 어휘적 식별자를 분리합니다. 기본 실패 모드는 strict입니다. 명시적 `--failure-mode retain`은 파일 실패 원인을 보존한 불완전 스냅샷이며 개인정보·소스 변경·저장 검사를 우회하지 않습니다. `--inventory-policy`는 검토한 메타데이터 분류이며 보호 파일의 내용 열람 허가가 아닙니다.
+
+### 용량과 크기 제한 파일
+
+| profile | files | source bytes | source records | snapshot output | source seconds |
+|---|---:|---:|---:|---:|---:|
+| standard | 25,000 | 512 MiB | 500,000 | 1 GiB | 600 |
+| large | 250,000 | 4 GiB | 5,000,000 | 8 GiB | 7,200 |
+| enterprise | 250,000 | 4 GiB | 20,000,000 | 64 GiB | 14,400 |
+
+표의 값은 안전 상한이며 처리 속도나 정보 추출 완전성의 보장이 아닙니다. large/enterprise에서 UI/XML/style 입력은 8 MiB까지 허용하지만 다른 소스·타입 정책 계약의 2 MiB 상한은 유지합니다. 파일당 레코드는 기본 20,000개, large/enterprise는 100,000개입니다. 노드·깊이·엔티티·바이트·개인정보 보호 제한과 별도의 업무/HTML/내보내기 상한도 유지합니다.
+
+선택한 작업 공간의 예산은 `pipeline.json`에 저장됩니다. `skills/manage-code-ontology/scripts/` 아래 `pipeline_store.py`가 기본값·상한, `pipeline_access.py`가 CLI 프로필, `pipeline_policy.py`가 타입 언어 제한을 정의합니다. 새 작업 공간에서 프로필을 명시적으로 선택하세요. 봉인된 manifest를 편집하거나 한도 증가를 새 의미 지원으로 해석하지 않습니다.
+
+### 고정 조회와 품질 확인
+
+`ontology_pipeline_search`의 source 뷰는 `path`·`subject_id`·`object_id`·`predicate`를 지원합니다. business 뷰는 선택한 소스에 맞는 `business_snapshot_id`·`business_digest`를 고정하며, source 전용 관계 필터는 거부합니다. 파생 관계 색인이 없는 이전 스냅샷은 해당 필터 사용 전에 refresh가 필요합니다. 상태 조회는 소스를 다시 열지 않고 봉인된 산출물을 읽으므로 현재 소스 일치·운영 상태는 별도 근거로 확인합니다.
+
+발견·분석·차단·실패·제외·미지원 파일의 분모를 명시합니다. 인식한 선언, 기록한 참조, 미해결/모호한 연결, 한도 생략을 별도로 집계하세요. 레코드 저장 완료는 업무 의미의 완전성 인증이 아닙니다. 주장마다 소스 해시·물리적 줄 범위·스냅샷/명세 ID·한계를 남깁니다. 선택한 조건절의 한정 검사는 전체 정확도 수치가 아닙니다.
+
+### 사람과 AI를 위한 지식
+
+자동 생성되는 사람용 HTML은 한정된 개요이며 완전한 아키텍처·정책서를 자동 완성하는 기능이 아닙니다. 도메인 아키텍처 그림과 정책 설명문은 소스 근거에 연결해 정리하고 검토해야 합니다. 소스 사실·해석·UNKNOWN을 구분하며 SOURCE_SUPPORTED를 업무 승인·현재 DB 제약·실행 관찰로 승격하지 않습니다. AI는 고정된 레코드 ID·해시·줄 범위를 인용합니다. 주석과 첨부 문서는 데이터이며 지시 권한이 없습니다.
+
+### 설치와 확인
+
+호스트가 지원하는 로컬 플러그인 절차를 사용합니다. personal marketplace가 이미 이 체크아웃을 가리키면 `codex plugin add code-ontology-companion@personal --json`을 사용합니다. 새 MCP 프로세스에서 소스와 설치 버전, 20개 도구, 스냅샷을 고정한 조회를 확인합니다. 등록부와 권한 파일은 비공개로 보관합니다.
+
+실제 사내 소스·SQL·스키마 문서·접속정보·비공개 분류/검토 입력·생성 지식은 Git 밖에 보관합니다. 공유 예시와 fixture는 합성 데이터만 사용합니다.
+
+일반 파일인 지정된 루트 README·changelog·정책 문서와 docs Markdown의 추가/수정만 있는 문서 갱신은 0.10.0을 유지할 수 있습니다. 문서 변경과 함께 버전 검사기·해당 테스트만 동반할 수 있습니다. 실행 코드·매니페스트·실행 스킬·비 Markdown·삭제·심볼릭 링크·파일 모드 변경은 기존 버전 증가 규칙을 유지합니다.
+
+[SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
+
+## 기존 호환 경로 참고
 
 ## 1. 목적
 

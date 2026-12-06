@@ -2,7 +2,7 @@
 
 [English](THREAT_MODEL.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/THREAT_MODEL.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/THREAT_MODEL.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/THREAT_MODEL.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/THREAT_MODEL.md)
 
-Version **0.9.3** · Developer: **battle-doll**
+Version **0.10.0** · Developer: **battle-doll**
 
 ## Scope and assets
 
@@ -59,3 +59,5 @@ Package checks, native regression, upload, review submission, approval and publi
 ## Changes to the boundary
 
 Reassess privacy, security, licenses and submission eligibility before adding remote endpoints/AI calls, target execution, automatic dependency/model installation, authentication, telemetry, daemons, filesystem hooks, write-capable MCP operations or external knowledge storage.
+
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).

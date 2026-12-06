@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](../ko/THREAT_MODEL.md) | [日本語](../ja/THREAT_MODEL.md) | [简体中文](THREAT_MODEL.md) | [Русский](../ru/THREAT_MODEL.md)
 
-版本 **0.9.3** · 开发者：**battle-doll**
+版本 **0.10.0** · 开发者：**battle-doll**
 
 ## 范围与保护资产
 
@@ -59,3 +59,5 @@ Windows 实现持有祖先、父目录和暂存目录句柄，拒绝重解析边
 ## 改变边界的扩展
 
 添加远程端点/AI 调用、目标执行、自动依赖或模型安装、认证、遥测、常驻进程、文件系统钩子、可写 MCP 操作或外部知识存储前，应重新评估隐私、安全、许可与提交资格。
+
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).

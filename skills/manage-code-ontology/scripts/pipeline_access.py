@@ -278,6 +278,8 @@ def dispatch(name: str, arguments: dict) -> dict:
     elif snapshot_id is not None and (not isinstance(snapshot_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", snapshot_id)):
         raise companion.CompanionError("Invalid pipeline snapshot id.")
     if arguments.get("knowledge_view", "source") == "business":
+        if any(key in arguments for key in ('subject_id','object_id','predicate','path')):
+            raise companion.CompanionError('Source relationship selectors require the source knowledge view.')
         try:
             data = _business()[1].dispatch(workspace, snapshot_id, name, arguments)
             from pipeline_delivery import normalize_response
@@ -310,16 +312,17 @@ def dispatch(name: str, arguments: dict) -> dict:
         elif name == "ontology_pipeline_coverage":
             if arguments.get("coverage_view") is not None:raise companion.CompanionError("Processing coverage requires the business view.")
             with store.open_reader(workspace, snapshot_id) as reader:
-                data = reader.coverage(offset=_integer(arguments, "offset", 0, 10_000_000),
+                data = reader.coverage(offset=_integer(arguments, "offset", 0, 20_000_000),
                     limit=max(1, _integer(arguments, "limit", 50, 100)))
         elif name == "ontology_pipeline_search":
             data = store.query(str(workspace), snapshot_id=snapshot_id,
                 term=arguments.get("term", ""), kind=arguments.get("kind"), module=arguments.get("module"),
-                domain=arguments.get("domain"), record_ids=arguments.get("record_ids"), offset=_integer(arguments, "offset", 0, 10_000_000),
+                domain=arguments.get("domain"), record_ids=arguments.get("record_ids"), offset=_integer(arguments, "offset", 0, 20_000_000),
+                subject_id=arguments.get('subject_id'),object_id=arguments.get('object_id'),predicate=arguments.get('predicate'),path=arguments.get('path'),
                 limit=max(1, _integer(arguments, "limit", 50, 100)))
         elif name == "ontology_pipeline_modules":
             data = store.modules(str(workspace), snapshot_id=snapshot_id,
-                offset=_integer(arguments, "offset", 0, 10_000_000), limit=max(1, _integer(arguments, "limit", 50, 100)))
+                offset=_integer(arguments, "offset", 0, 20_000_000), limit=max(1, _integer(arguments, "limit", 50, 100)))
         else:
             data = dispatch_policy(store, workspace, snapshot_id, name, arguments)
             if name == "query_policy_rules":
@@ -394,7 +397,7 @@ def project(value: Any) -> dict:
 
 def tool_definitions() -> list[dict]:
     text = {"type": "string", "minLength": 1, "maxLength": 100}
-    page = {"offset": {"type": "integer", "minimum": 0, "maximum": 10_000_000},
+    page = {"offset": {"type": "integer", "minimum": 0, "maximum": 20_000_000},
             "limit": {"type": "integer", "minimum": 1, "maximum": 100}}
     common = {"workspace_id": text, "snapshot_id": text,
               "knowledge_view": {**text, "enum": ["source", "business"]},
@@ -407,7 +410,11 @@ def tool_definitions() -> list[dict]:
     specs = [
         ("ontology_pipeline_status", "Inspect sealed pipeline integrity and snapshot identity. Does not read source freshness.", {}, []),
         ("ontology_pipeline_search", "Page through sealed symbols, assertions, framework declarations and policies; partial coverage stays explicit.",
-         {**page, "record_ids": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": True, "items": {"type": "string", "minLength": 1, "maxLength": 256}}, "term": {"type": "string", "maxLength": 300}, "module": text, "domain": text,
+         {**page, "record_ids": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": True, "items": {"type": "string", "minLength": 1, "maxLength": 256}}, "term": {"type": "string", "maxLength": 200}, "module": text, "domain": text,
+          'subject_id':{'type':'string','minLength':1,'maxLength':256,'description':'Exact source assertion subject ID; source view only.'},
+          'object_id':{'type':'string','minLength':1,'maxLength':256,'description':'Exact source assertion object ID; source view only.'},
+          'predicate':{'type':'string','minLength':1,'maxLength':100,'description':'Exact source assertion predicate; candidates are not execution proof.'},
+          'path':{'type':'string','minLength':1,'maxLength':1024,'description':'Exact repository-relative record path; never opens source files.'},
           "kind": {**text, "enum": ["symbol", "assertion", "framework", "policy_rule", "callsite", "semantic_fragment", "business_object_type", "business_property", "business_relation", "business_policy", "business_transition", "business_claim", "business_conflict"]}}, ["snapshot_id"]),
         ("ontology_pipeline_coverage", "Inspect all selected file outcomes, including exclusions and unknown frontiers, pinned to one snapshot. Business coverage_view=processing reconciles recorded original inputs and lifecycle events; missing historical scope remains UNKNOWN.", {**page,"coverage_view":{"type":"string","enum":["processing"]}}, ["snapshot_id"]),
         ("ontology_pipeline_modules", "Page through sealed module metadata without loading all ontology graphs.", page, ["snapshot_id"]),
@@ -486,13 +493,16 @@ def add_commands(subparsers) -> None:
     command.add_argument("--authorized", action="store_true", help="Confirm authorization to read the selected source.")
     command.add_argument("--source-root", action="append")
     command.add_argument("--label", default="Local ontology")
-    command.add_argument("--capacity", choices=["standard", "large"], default="standard",
+    command.add_argument("--capacity", choices=["standard", "large", "enterprise"], default="standard",
                          help="Explicit bounded source/record budgets; large raises ceilings without changing supported semantics.")
     command.add_argument("--language", default="ko", choices=["ko", "en", "ja", "zh-CN", "ru"])
     command.add_argument("--no-html", action="store_true")
     command.add_argument("--presentation", choices=["human", "records"], default="human", help="Bounded human overview by default; records explicitly selects the complete record presentation.")
     command.add_argument("--literal-review", help="Explicit private occurrence review JSON; never a public sharing permission.")
     command.add_argument("--documentation-review", help="Explicit private comment review JSON; source claims are untrusted data, not execution evidence.")
+    command.add_argument("--inventory-policy", help="Explicit external artifact classification JSON. Excluded paths remain in the original coverage denominator.")
+    command.add_argument('--java-scope',choices=['global','lexical-module'],default='global',help='Opt-in lexical module/source-set scopes; never resolves cross-module classpaths.')
+    command.add_argument('--failure-mode',choices=['strict','retain'],default='strict',help='Retain failed-file metadata in an explicitly incomplete snapshot; never treats failed parsing as analyzed.')
     command = subparsers.add_parser("refresh", help="Incrementally refresh a pipeline workspace; preserve previous snapshots.")
     command.add_argument("--workspace", required=True)
     command.add_argument("--force", action="store_true")
@@ -517,6 +527,7 @@ def add_commands(subparsers) -> None:
     command.add_argument("--snapshot", required=True)
     command.add_argument("--term", default="")
     command.add_argument("--record-id", action="append", default=None)
+    command.add_argument('--subject-id');command.add_argument('--object-id');command.add_argument('--predicate');command.add_argument('--path')
     command.add_argument("--kind", choices=["symbol", "assertion", "framework", "policy_rule", "callsite", "semantic_fragment"])
     command.add_argument("--offset", type=int, default=0)
     command.add_argument("--limit", type=int, default=50)
@@ -636,12 +647,18 @@ def run_command(args) -> dict:
                 raise companion.CompanionError("Explicit source-read authorization is required; use --authorized after consent.")
             companion.privacy_guard.ensure_public_safe(args.label)
             budgets = ({"max_files": 250000, "max_total_bytes": 4 * 1024 ** 3, "max_records": 5000000,
-                        "max_output_bytes": 8 * 1024 ** 3, "max_run_seconds": 7200, "max_ast_nodes": 200000}
-                       if args.capacity == "large" else {})
+                        "max_output_bytes": 8 * 1024 ** 3, "max_run_seconds": 7200, "max_ast_nodes": 200000,
+                        "max_file_records":100000,"max_source_bytes":8*1024*1024}
+                       if args.capacity in {"large","enterprise"} else {})
+            if args.capacity=='enterprise':
+                budgets.update(max_records=20000000,max_output_bytes=64*1024**3,max_run_seconds=14400)
             result = store.initialize(args.repo, args.workspace, source_roots=args.source_root, label=args.label,
                                       prepare_workspace=initialize_access,
                                       literal_review=store.load_literal_review(args.literal_review) if getattr(args, "literal_review", None) else None,
                                       documentation_review=store.load_documentation_review(args.documentation_review) if getattr(args, "documentation_review", None) else None,
+                                      inventory_policy=store.load_inventory_policy(args.inventory_policy, args.repo) if getattr(args, "inventory_policy", None) else None,
+                                      java_scope=getattr(args,'java_scope','global'),
+                                      failure_mode=getattr(args,'failure_mode','strict'),
                                       **budgets)
             committed=result["snapshotId"];result["stages"]={"source":{"status":"COMMITTED","snapshotId":committed}}
             stage="registration"
@@ -678,6 +695,7 @@ def run_command(args) -> dict:
             for action in actions:
                 authorize(args.workspace, action, snapshot_id=args.snapshot)
             return store.query(args.workspace, snapshot_id=args.snapshot, kind=args.kind,
+                               subject_id=args.subject_id,object_id=args.object_id,predicate=args.predicate,path=args.path,
                                term=args.term, record_ids=args.record_id, offset=args.offset, limit=args.limit)
         elif args.command == "pipeline-recover":
             authorize(args.workspace, "manage_access")

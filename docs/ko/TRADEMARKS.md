@@ -10,3 +10,5 @@
 OpenAI와 Codex는 OpenAI와 관련됩니다. Java는 Oracle 및/또는 그 계열사와 관련됩니다. Spring 관련 표장은 각 소유자와 관련됩니다. Python은 Python Software Foundation의 상표입니다. Apache와 Apache Jena는 The Apache Software Foundation의 상표입니다. 그 밖의 명칭은 각 소유자에게 속합니다.
 
 타사 logo, trade dress, sponsorship, affiliation 또는 endorsement를 주장하지 않습니다.
+
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).

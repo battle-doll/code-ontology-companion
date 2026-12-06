@@ -224,6 +224,24 @@ class PipelinePolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(policy.PolicyError, "case_budget_exceeded"):
             policy.compare_policy_cases(snapshot, snapshot["rules"][0]["id"], [{"employee": True, "member": True}] * 2, max_cases=1)
 
+    def test_explicit_large_metadata_quota_does_not_expand_policy_parser_quota(self):
+        source='x'*(policy.MAX_SOURCE_BYTES+1);digest=hashlib.sha256(source.encode()).hexdigest()
+        with self.assertRaisesRegex(policy.PolicyError,'source_quota'):
+            policy.extract_policy_rules(source,'UI','screen.xfdl',digest)
+        result=policy.extract_policy_rules(source,'UI','screen.xfdl',digest,max_source_bytes=8*1024*1024)
+        self.assertEqual(result['rules'],[])
+        self.assertEqual(result['coverage']['reasons'],['unsupported_policy_language'])
+        for language in ['Python','Java','TypeScript','java','ts']:
+            with self.subTest(language=language),self.assertRaisesRegex(policy.PolicyError,'source_quota'):
+                policy.extract_policy_rules(source,language,'source.txt',digest,max_source_bytes=8*1024*1024)
+        with self.assertRaisesRegex(policy.PolicyError,'source_digest_mismatch'):
+            policy.extract_policy_rules(source,'UI','screen.xfdl','0'*64,max_source_bytes=8*1024*1024)
+        for limit in [False,0,8*1024*1024+1]:
+            with self.subTest(limit=limit),self.assertRaisesRegex(policy.PolicyError,'invalid_arguments'):
+                policy.extract_policy_rules('x','UI','screen.xfdl',hashlib.sha256(b'x').hexdigest(),max_source_bytes=limit)
+        with self.assertRaisesRegex(policy.PolicyError,'invalid_arguments'):
+            policy.extract_policy_rules('x','UI','screen.xfdl',hashlib.sha256(b'x').hexdigest(),source_encoding=None)
+
     def test_explicit_large_ast_budget_preserves_default_and_ir_limits(self):
         source = "".join(f"FLAG_{index} = True\n" for index in range(5000))
         source += "def order_allowed(active: bool) -> bool:\n    return active\n"

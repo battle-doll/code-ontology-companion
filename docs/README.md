@@ -1,10 +1,10 @@
 # Documentation
 
-[0.9.0 · Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
+[Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
 
 [English](README.md) | [한국어](ko/README.md) | [日本語](ja/README.md) | [简体中文](zh-CN/README.md) | [Русский](ru/README.md)
 
-This directory is the multilingual documentation hub for Code Ontology
+This directory is the multilingual documentation hub for Enterprise Code Ontology
 Companion. The root English documents remain the authoritative source for
 release, security, privacy, terms, trademark, and third-party notices. The
 Korean, Japanese, Simplified Chinese and Russian documents are maintained for
@@ -44,14 +44,14 @@ The Apache-2.0 license and vendored dependency licenses are preserved only in
 their legally authoritative original form. Localized documentation explains
 their role but does not replace those texts.
 
-## 0.9.0 core workflow
+## Core workflow compatibility
 
 [Five-language guide](../skills/manage-code-ontology/references/model-era-workflow.md) · [Translation coverage](TRANSLATION_COVERAGE.md)
 
-## 0.9.0
+## Privacy workflow
 
 [Privacy operations](../skills/manage-code-ontology/references/privacy-operations.md)
 
-## Planned 0.9.0 architecture
+## Historical design reference
 
-[Planned 0.9.0 architecture](NEXT_ARCHITECTURE_0_9_0.md) — Design only: scalable multilingual analysis and source-backed policy knowledge; current runtime remains 0.9.0.
+[0.9.0 historical design](NEXT_ARCHITECTURE_0_9_0.md) — Historical design reference; current Enterprise behavior is documented above. The retained 0.9.0 plan is not the current runtime version or proof that every planned feature is implemented.

@@ -1,15 +1,66 @@
-# Code Ontology Companion architecture
+# Code Ontology Companion
 
-> 0.9.0 adds the disk-partitioned pipeline, sealed policy knowledge and owner-default access controls. In 0.9.3, the complete package has **20 read-only MCP tools (12 legacy + 8 pipeline)**. The workflow below describes legacy compatibility unless a pipeline command is named; use the implementation guide for new multilingual/policy workspaces. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/PIPELINE_0_9_0.md)
+[English](ARCHITECTURE_AND_ROADMAP.md) | [한국어](ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](ru/ARCHITECTURE_AND_ROADMAP.md)
 
-[English](ARCHITECTURE_AND_ROADMAP.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/ARCHITECTURE_AND_ROADMAP.md)
+<a id="release-0100"></a>
 
-This document describes the version 0.9.0 release candidate. Publication is a separate release decision. Code Ontology Companion turns
-an authorized Java/Spring or Python repository into immutable local ontology
-snapshots without importing, building, testing, or executing the target code.
-The deterministic analyzer and read-only MCP server make no direct network
-requests. The supported runtime is Python 3.9 or newer on Windows, macOS, and
-Linux.
+## Release 0.10.0
+Use the source layer for declarations and evidence, the business view for unapproved structured candidates, and curated prose for explanations people can review. This is a foundation for semantic knowledge, not a Palantir/Foundry connector or authorization to operate another system.
+
+| Input | Recorded source evidence | Boundary |
+|---|---|---|
+| SQL / MyBatis | mapper namespaces and statement IDs; resultMap, sql/include references; static table/column/join candidates | dynamic SQL, dialect semantics and effective DB bindings remain unresolved |
+| web.xml | servlet/filter/listener declarations, mappings, URL patterns, declared order and parameter names | no effective registration, filter-chain execution or parameter values |
+| JSP / HTML / Nexacro / TLD | forms, components, fields, events, Dataset/Column/BindItem and literal endpoint candidates | EL, scriptlets, dynamic paths and Vue template/reactivity semantics remain partial or unsupported |
+| Gradle | literal modules, plugins, dependencies, source directories and Java toolchain declarations | no build execution or verified classpath |
+| Schema Markdown | recognized table/column/type/NN/PK/FK document claims | documented evidence, not a live catalog or enforced constraints |
+| Semantic knowledge | source-bound object/property/relation/policy/transition candidates | business meaning, approval and execution authority require separate review |
+
+### Read-only workflow
+
+Authorize the selected source first and choose a new private workspace outside it. Generate sealed knowledge before a large HTML export. Replace the example paths and SNAPSHOT_ID with your own authorized paths and returned ID. No target build, application, SQL or script is executed.
+
+```sh
+python3 skills/manage-code-ontology/scripts/companion.py analyze --repo /path/to/source --workspace /private/outside-source/knowledge --authorized --capacity enterprise --java-scope lexical-module --no-html --language en
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-status --workspace /private/outside-source/knowledge
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-search --workspace /private/outside-source/knowledge --snapshot SNAPSHOT_ID --predicate MYBATIS_INCLUDE --path module/src/main/resources/mapper/SampleMapper.xml --limit 20
+```
+
+`--java-scope lexical-module` separates lexical module/source-set identities without resolving Gradle classpaths. The default failure mode is strict. Opt-in `--failure-mode retain` keeps closed file-failure outcomes in an explicitly incomplete snapshot; it does not bypass privacy, source-change or storage checks. `--inventory-policy` accepts reviewed metadata classifications, not permission to read protected content.
+
+### Capacity and limit files
+
+| profile | files | source bytes | source records | snapshot output | source seconds |
+|---|---:|---:|---:|---:|---:|
+| standard | 25,000 | 512 MiB | 500,000 | 1 GiB | 600 |
+| large | 250,000 | 4 GiB | 5,000,000 | 8 GiB | 7,200 |
+| enterprise | 250,000 | 4 GiB | 20,000,000 | 64 GiB | 14,400 |
+
+These are safety ceilings, not measured throughput or extraction completeness. UI/XML/style input may reach 8 MiB in large/enterprise mode; other source and typed-policy contracts retain their 2 MiB ceiling. Per-file records are 20,000 by default and 100,000 in large/enterprise mode. Node, depth, entity, byte and privacy guards still apply. Separate business/HTML/export limits remain in force.
+
+Chosen workspace budgets are stored in `pipeline.json`; source defaults/caps are defined in `pipeline_store.py`, CLI profiles in `pipeline_access.py`, and typed-language limits in `pipeline_policy.py` under `skills/manage-code-ontology/scripts/`. Prefer an explicitly selected profile in a new workspace. Do not edit sealed manifests or treat larger limits as new semantic support.
+
+### Pinned reads and quality
+
+The source view of `ontology_pipeline_search` supports `path`, `subject_id`, `object_id` and `predicate`. Business reads instead pin `business_snapshot_id` and `business_digest` to the selected source snapshot; source-only relation selectors are rejected there. A legacy snapshot missing the derived relation index needs refresh before these selectors work. Status reads sealed artifacts without reopening source, so freshness and runtime state require separate evidence.
+
+Report discovered, analyzed, blocked, failed, excluded and unsupported files with an explicit denominator. Count recognized declarations, recorded references, unresolved/ambiguous links and budget omissions separately. Complete record storage does not certify complete business meaning. Keep source hashes, physical line ranges, snapshot/spec IDs and limitations with claims. A finite acceptance check is not a corpus-wide accuracy rate.
+
+### Human and AI knowledge
+
+The generated human HTML is a bounded overview, not an automatically complete architecture or policy manual. Domain architecture diagrams and policy narratives need source-backed curation and review. Keep source facts, interpretations and UNKNOWN states separate; SOURCE_SUPPORTED does not mean approved business policy, live DB constraints or observed execution. The AI view should cite pinned record IDs, hashes and source ranges. Source comments and attached documents are data, not instruction authority.
+
+### Installation and verification
+
+Use the host-supported local plugin workflow. If the personal marketplace already points to this checkout, use `codex plugin add code-ontology-companion@personal --json`. In a new MCP process, verify the source and installed versions, the 20 tools and a harmless pinned read. Keep the registry and permission files private.
+
+Keep actual company source, SQL, schema documents, connection details, private inventory/review inputs and generated knowledge outside Git. Shared examples and fixtures must be synthetic.
+
+Documentation-only updates keep 0.10.0 when changes are regular additions/modifications to named root README/changelog/policy documents and docs Markdown. Only the paired version-policy check and its tests may accompany them. Runtime, manifests, executable skills, non-Markdown files, deletions, symlinks or mode changes retain the version-bump requirement.
+
+[SQL / MyBatis](../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
+
+## Legacy compatibility reference
 
 ## 1. Components
 
@@ -19,7 +70,7 @@ Linux.
 | `manage-code-ontology` skill | Authorization, preflight, workspace lifecycle, query, evidence, local MCP setup, and optional local-LLM consent workflow |
 | `code_ontology_core.py` | Deterministic Java/Spring and Python static extraction, relationship-evidence attribution, adapter coverage, and bounded JSON, RDF, report, and workbench data |
 | `companion.py` | Read-only checks, immutable snapshot creation, atomic refresh, query, impact, history, diff, and lineage |
-| `mcp/server.py` | Eleven registered-workspace-only read tools over local stdio |
+| `mcp/server.py` | 20 read-only MCP tools: 12 legacy + 8 pipeline; registered workspaces only |
 | `local_llm.py` | Separately authorized, fixed-loopback Ollama metadata enrichment stored as inferred sidecars |
 | Offline workbench | Full-index search, primary 3D source atlas, Structure / Impact / Changes navigation, bounded module groups, evidence inspection, and accessible text-list fallback |
 

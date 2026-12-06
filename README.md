@@ -1,12 +1,27 @@
+> Source version 0.10.0. Local installation, CI and public release have separate verification.
+
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 Code Ontology Companion is an **initial MVP of an AI data-pipeline platform**: it turns authorized local code into source-linked knowledge for AI and a lightweight offline overview for people. It analyzes code statically, without executing the target project or requiring a model or cloud service.
 
-**0.9.3 release candidate** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
+**source version 0.10.0** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
 
-## Version 0.9.3 capabilities
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
+## Version 0.10.0 capabilities
+
+Standard MyBatis DOCTYPE declarations are handled without fetching external DTDs or resolving external/local-file entities. Malformed XML and depth/node budget violations fail closed; original byte hashes and physical source lines are preserved.
+
+| Input | Recorded source evidence | Boundary |
+|---|---|---|
+| SQL / MyBatis | mapper namespaces and statement IDs; resultMap, sql/include references; static table/column/join candidates | dynamic SQL, dialect semantics and effective DB bindings remain unresolved |
+| web.xml | servlet/filter/listener declarations, mappings, URL patterns, declared order and parameter names | no effective registration, filter-chain execution or parameter values |
+| JSP / HTML / Nexacro / TLD | forms, components, fields, events, Dataset/Column/BindItem and literal endpoint candidates | EL, scriptlets, dynamic paths and Vue template/reactivity semantics remain partial or unsupported |
+| Gradle | literal modules, plugins, dependencies, source directories and Java toolchain declarations | no build execution or verified classpath |
+| Schema Markdown | recognized table/column/type/NN/PK/FK document claims | documented evidence, not a live catalog or enforced constraints |
+| Semantic knowledge | source-bound object/property/relation/policy/transition candidates | business meaning, approval and execution authority require separate review |
 
 - Select source folders, inventory the complete selected scope, and generate immutable, partitioned source and business knowledge snapshots.
 - Find declarations, relationships, call candidates and semantic fragments; inspect their source bindings, support limits, changes and coverage through local read-only MCP.
@@ -92,7 +107,7 @@ The ordinary policy projection is limited to 10,000 records and 1 GiB. For an ex
 
 ## Local installation and compatibility
 
-[GitHub packages](https://github.com/battle-doll/code-ontology-companion/releases) · [Directory entry](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c) · [Local MCP setup](skills/manage-code-ontology/references/local-mcp.md)
+[Source](https://github.com/battle-doll/code-ontology-companion) · [Installation and verification](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 The full package includes the read-only stdio MCP server: 12 legacy tools plus 8 pipeline tools, 20 total. **Skills-only** contains the application/management skills, analyzer, workbench and setup guidance, but no MCP server. No cloud endpoint is required. Directory availability/version has a separate review process; this source candidate does not claim official submission, approval, endorsement or eligibility.
 
@@ -108,6 +123,6 @@ Comments/literals are opaque by default. Explicit private occurrence permissions
 
 ## More information
 
-[Quality workflow](docs/QUALITY_0_9_3.md) · [Coverage](docs/COVERAGE_0_9_2.md) · [Pipeline guide](docs/PIPELINE_0_9_0.md) · [Public self-ontology demo](https://battle-doll.github.io/code-ontology-companion/) · [Translation coverage](docs/TRANSLATION_COVERAGE.md)
+[Quality workflow](docs/QUALITY_0_9_3.md) · [Coverage](docs/COVERAGE_0_9_2.md) · [Pipeline guide](docs/PIPELINE_0_9_0.md) · [Demo](https://battle-doll.github.io/code-ontology-companion/) · [Translation coverage](docs/TRANSLATION_COVERAGE.md)
 
 Apache-2.0 · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Terms](TERMS.md) · [Changelog](CHANGELOG.md)

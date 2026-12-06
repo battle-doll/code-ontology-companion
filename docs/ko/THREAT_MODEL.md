@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](THREAT_MODEL.md) | [日本語](../ja/THREAT_MODEL.md) | [简体中文](../zh-CN/THREAT_MODEL.md) | [Русский](../ru/THREAT_MODEL.md)
 
-버전 **0.9.3** · 개발자: **battle-doll**
+버전 **0.10.0** · 개발자: **battle-doll**
 
 ## 범위와 보호 자산
 
@@ -59,3 +59,5 @@ Windows 구현은 상위·부모·임시 디렉터리 핸들을 유지하고 재
 ## 경계가 바뀌는 확장
 
 원격 주소·AI 호출, 대상 실행, 자동 의존성·모델 설치, 인증, 텔레메트리, 데몬, 파일시스템 훅, 쓰기 가능한 MCP 작업이나 외부 지식 저장소를 추가하기 전에 개인정보·보안·라이선스·제출 자격을 다시 검토합니다.
+
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).

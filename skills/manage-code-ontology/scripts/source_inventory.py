@@ -16,7 +16,8 @@ from pathlib import Path
 VERSION = "source-inventory-1"
 STRUCTURAL_SUFFIXES = frozenset({".java", ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx",
     ".vue", ".kt", ".kts", ".cs", ".go", ".rs", ".c", ".h", ".cpp", ".cc", ".cxx", ".hpp",
-    ".php", ".swift", ".dart", ".rb", ".scala", ".sh", ".bash", ".zsh", ".ksh", ".ps1", ".psm1"})
+    ".php", ".swift", ".dart", ".rb", ".scala", ".sh", ".bash", ".zsh", ".ksh", ".ps1", ".psm1",
+    ".jsp", ".jspf", ".tag", ".tld", ".html", ".htm", ".xfdl", ".xadl", ".xjs", ".gradle", ".wsdl", ".xsd"})
 
 
 def digest(value):
@@ -48,7 +49,7 @@ def summarize(entries, frontiers):
 
 def inventory(repo, roots, languages, *, max_files=25000, max_source_bytes=2*1024*1024,
               max_total_bytes=512*1024*1024, max_entries=500000, max_depth=64,
-              cancel=None, deadline=None, read_file=None, core_api=None):
+              cancel=None, deadline=None, read_file=None, core_api=None, file_policy=None, wire_decoding=False):
     if core_api is None:
         import code_ontology_core as core
     else:
@@ -80,6 +81,12 @@ def inventory(repo, roots, languages, *, max_files=25000, max_source_bytes=2*102
                 for part in Path(root).parts) else None, 0) for root in reversed(selected)]
     total = eligible = visited = 0
     stopped = False
+
+    def reviewed_classification(relative, size):
+        try:
+            return file_policy(relative, size)
+        except ValueError:
+            return "inventory_policy_source_metadata_changed"
 
     def check_ancestors(path):
         current = repo
@@ -180,6 +187,9 @@ def inventory(repo, roots, languages, *, max_files=25000, max_source_bytes=2*102
                 row.update(status="excluded", reason=inherited)
             elif protected_file(path, core):
                 row.update(status="excluded", reason="protected_nonstructural_file")
+            elif file_policy is not None and (policy_reason := reviewed_classification(relative, info.st_size)):
+                row.update(status="blocked" if policy_reason == "inventory_policy_source_metadata_changed" else "excluded",
+                    reason=policy_reason, bytes=info.st_size)
             elif row["language"] is None:
                 row.update(status="unsupported", reason="unsupported_language")
             elif interrupted():
@@ -207,8 +217,14 @@ def inventory(repo, roots, languages, *, max_files=25000, max_source_bytes=2*102
                         total += len(raw)
                         eligible += 1
                         try:
-                            raw.decode("utf-8", errors="strict")
-                        except UnicodeError:
+                            decode_source=core._load_bundled_helper('source_lexical').decode_source
+                            if wire_decoding:
+                                _, encoding = decode_source(raw, allow_legacy=path.suffix.lower() in {".java", ".js", ".mjs", ".cjs", ".xjs", ".jsp", ".jspf", ".tag", ".css", ".html", ".htm"})
+                            else:
+                                raw.decode('utf-8',errors='strict');encoding='utf-8'
+                            if encoding != "utf-8":
+                                row["sourceEncoding"] = encoding
+                        except ValueError:
                             row.update(status="blocked", reason="unsupported_source_encoding")
                 except KeyboardInterrupt:
                     row.update(status="interrupted", reason="source_read_interrupted")

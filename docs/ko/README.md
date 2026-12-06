@@ -1,6 +1,6 @@
 # 문서
 
-[0.9.0 · Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
+[Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
 
 [English](../README.md) | [한국어](README.md) | [日本語](../ja/README.md) | [简体中文](../zh-CN/README.md) | [Русский](../ru/README.md)
 
@@ -37,14 +37,14 @@
 
 Apache-2.0 라이선스와 함께 제공되는 종속성 라이선스는 법적으로 권위 있는 원문 형태로만 보존됩니다. 현지화 문서는 그 역할을 설명하지만 해당 원문을 대체하지 않습니다.
 
-## 0.9.0 core workflow
+## 기본 작업 흐름 호환 안내
 
 [Five-language guide](MODEL_ERA_WORKFLOW.md) · [Translation coverage](../TRANSLATION_COVERAGE.md)
 
-## 0.9.0
+## 개인정보 보호 작업 흐름
 
 [Privacy operations](PRIVACY_OPERATIONS.md)
 
-## 향후 0.9.0 아키텍처 설계
+## 과거 설계 참고
 
-[향후 0.9.0 아키텍처 설계](NEXT_ARCHITECTURE_0_9_0.md) — 다언어·대규모 분석과 근거 기반 정책 지식의 설계이며 현재 런타임은 0.9.0입니다.
+[0.9.0 historical design](NEXT_ARCHITECTURE_0_9_0.md) — 과거 설계 참고 문서입니다. 현재 Enterprise 동작은 위의 현행 안내를 따릅니다. 보존된 0.9.0 계획을 현재 런타임 버전이나 모든 계획 기능의 구현 증거로 해석하지 않습니다.

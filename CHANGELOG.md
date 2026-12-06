@@ -2,6 +2,22 @@
 
 [English](CHANGELOG.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/CHANGELOG.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/CHANGELOG.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/CHANGELOG.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/CHANGELOG.md)
 
+## 0.10.0 - 2026-11-06
+
+Integrate the Enterprise source-analysis features into Code Ontology Companion using the general plugin identity and synchronized five-language installation and support documentation. Regular named root documentation and docs Markdown updates may keep the version; runtime, manifests, executable skill instructions, deletion/symlink/mode changes still require a bump.
+
+Add bounded UI, Nexacro, Gradle and documented-schema adapters; source-linked HTTP/mapper/schema candidates; original-wire encoding provenance; inert legacy XML catalogs; explicit Java module/source-set scopes and incomplete snapshot failure accounting. Preserve default strict behavior, privacy and source evidence. Static and documented candidates never imply execution, an effective classpath, live schema constraints or business approval. See [Enterprise source knowledge](skills/manage-code-ontology/references/enterprise-source-knowledge.md).
+
+Keep large UI files within their explicitly selected source profile through the unsupported policy-metadata stage, while retaining the 2 MiB limit for supported typed policy languages. Bind policy evidence to original wire encodings and record closed policy failures before leaving an unpublished run.
+
+## 0.9.4 - 2026-11-04
+
+Extend the same local Enterprise 0.9.4 candidate with namespace-aware web-app declarations: servlet, filter, listener, class/JSP name references, URL patterns, descriptor mapping order, explicit dispatchers and parameter names without values. Mapping relationships bind only unique declarations in the same descriptor; missing, duplicate, dynamic and wildcard targets remain explicit. Preserve source hashes/spans, XML protections and cache invalidation. Container execution, effective filter chains, annotation/programmatic registration, web-fragment merging and unsupported descriptor settings are not inferred.
+
+Enterprise SQL/MyBatis extension: parse the standard MyBatis mapper DOCTYPE without loading external DTDs. Reject internal subsets, entity declarations/references, malformed XML and streaming depth/node budget violations. Preserve original source digests and parser line ranges.
+
+Record mapper namespaces, statement/resultMap/sql IDs, include/resultMap references, conservative quoted/schema-qualified SQL relation candidates and explicit dynamic/unsupported boundaries. Link namespaces only to unique exact Java interface declarations with source evidence. Parsing, declaration inventory, lexical reference coverage and runtime/DB behavior remain separate. Synthetic regression fixtures contain no company source. Existing privacy, registry and read-only MCP boundaries remain unchanged.
+
 ## 0.9.3 - 2026-10-28
 
 Keep Windows publication relative to held directory handles with native no-replacement rename. Bind path and handle stat results by file identity while preserving full change checks within each provider. Unknown publication completion retains the native allocation and artifacts and blocks further exports in that process. Written artifacts bind their original file identity and exact bytes to post-close path metadata; later reads retain separate path and handle mutation checks. Nested exports keep compatible construction locks and rebind stage identity and creation-time permissions before final promotion. Windows policy workers use the same full native volume/file identity across Python versions while retaining metadata, permission and byte-hash checks.

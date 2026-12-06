@@ -41,3 +41,5 @@ Code Ontology Companion は現状有姿で提供され、正確性、完全性�
 
 本プロジェクトは独立したプロジェクトであり、OpenAI、Broadcom、VMware、Spring project、Oracle、
 または Python Software Foundation との提携関係はなく、これらによる推奨も受けていません。
+
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).

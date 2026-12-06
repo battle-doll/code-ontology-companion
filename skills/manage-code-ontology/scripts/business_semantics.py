@@ -102,7 +102,7 @@ def _source_digest(value):
     anchors retain only this digest; business values and wire limits stay
     unchanged. This separate finite ceiling still rejects oversized sources.
     """
-    return hashlib.sha256(_bounded_canonical(value, max_depth=128)).hexdigest()
+    return hashlib.sha256(_bounded_canonical(value, max_depth=256)).hexdigest()
 
 
 def loads(raw):
@@ -189,8 +189,8 @@ def _location(record):
     return path, sha, copy.deepcopy(span)
 
 
-def _closure(record):
-    return _source_digest({"recordDigest": _source_digest(record), "dependencyClosure": record.get("dependencyClosure"),
+def _closure(record, *, record_digest=None):
+    return _source_digest({"recordDigest": _source_digest(record) if record_digest is None else record_digest, "dependencyClosure": record.get("dependencyClosure"),
                    "sourceEvidence": record.get("sourceEvidence", []), "sourceAssertionIds": record.get("sourceAssertionIds", [])})
 
 
@@ -199,9 +199,12 @@ def make_anchor(record, *, source_pins, inline_pointer=""):
     _text(record.get("id"))
     path, sha, span = _location(record)
     target = _pointer(record, inline_pointer)
-    return {**source_pins, "recordId": record["id"], "recordDigest": _source_digest(record),
-            "inlinePointer": inline_pointer, "targetDigest": _source_digest(target), "path": path,
-            "sourceSha256": sha, "sourceRangeOrSpan": span, "dependencyClosureDigest": _closure(record)}
+    # Reuse only within this call: readers validate the current source again on
+    # every subsequent call, and no digest is cached by caller-supplied identity.
+    record_digest = _source_digest(record)
+    return {**source_pins, "recordId": record["id"], "recordDigest": record_digest,
+            "inlinePointer": inline_pointer, "targetDigest": record_digest if not inline_pointer else _source_digest(target), "path": path,
+            "sourceSha256": sha, "sourceRangeOrSpan": span, "dependencyClosureDigest": _closure(record, record_digest=record_digest)}
 
 
 def validate_anchor(anchor, reader, *, source_pins):
@@ -426,7 +429,7 @@ def candidate_record(source, *, source_pins):
     """One bounded candidate. The store owns inventory and duplicate accounting."""
     rid = _text(source.get("id") if type(source) is dict else None)
     anchor = make_anchor(source, source_pins=source_pins)
-    kind = "business_policy" if source.get("kind") == "policy_rule" else "business_object_type" if source.get("kind") == "symbol" and source.get("type") in ("Class", "Interface", "Record", "Enum", "Struct") else "business_property" if source.get("kind") == "symbol" and source.get("type") in ("Field", "Property") else "business_claim"
+    kind = "business_policy" if source.get("kind") == "policy_rule" else "business_object_type" if source.get("kind") == "symbol" and source.get("type") in ("Class", "Interface", "Record", "Enum", "Struct", "SchemaTable", "SqlRelation", "UiDataset", "UiForm") else "business_property" if source.get("kind") == "symbol" and source.get("type") in ("Field", "Property", "SchemaColumn", "UiDatasetColumn", "UiField") else "business_relation" if source.get("kind")=="assertion" and source.get("predicate") and source.get("object") else "business_claim"
     record = _base("source", "unclassified", kind, "source:" + rid, _text(source.get("name", "Source candidate")), [anchor])
     if not _supported(source): record["limitations"].append("source_semantics_not_supported")
     record.update(sourceKind=source.get("kind", "unknown"), sourceRecordId=rid)
@@ -485,7 +488,7 @@ def build_candidates(reader, *, source_pins, max_records=MAX_RECORDS):
             if rid in seen: raise BusinessError("duplicate_source_identity")
             seen.add(rid)
             anchor = make_anchor(source, source_pins=source_pins)
-            kind = "business_policy" if source.get("kind") == "policy_rule" else "business_object_type" if source.get("kind") == "symbol" and source.get("type") in ("Class", "Interface", "Record", "Enum", "Struct") else "business_property" if source.get("kind") == "symbol" and source.get("type") in ("Field", "Property") else "business_claim"
+            kind = "business_policy" if source.get("kind") == "policy_rule" else "business_object_type" if source.get("kind") == "symbol" and source.get("type") in ("Class", "Interface", "Record", "Enum", "Struct", "SchemaTable", "SqlRelation", "UiDataset", "UiForm") else "business_property" if source.get("kind") == "symbol" and source.get("type") in ("Field", "Property", "SchemaColumn", "UiDatasetColumn", "UiField") else "business_relation" if source.get("kind")=="assertion" and source.get("predicate") and source.get("object") else "business_claim"
             record = _base("source", "unclassified", kind, "source:" + rid, _text(source.get("name", "Source candidate")), [anchor])
             if not _supported(source): record["limitations"].append("source_semantics_not_supported")
             record["sourceKind"] = source.get("kind", "unknown")

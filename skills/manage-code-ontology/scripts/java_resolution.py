@@ -157,7 +157,8 @@ def _statement_extent(code, start, limit, pairs, cache, depth=0):
 class JavaIndex:
     """Build once from selected file text; reuse for the legacy and pipeline paths."""
 
-    def __init__(self, core: Any, sources: dict[str, str]):
+    def __init__(self, core: Any, sources: dict[str, str], source_encodings=None):
+        encode_source=core._load_bundled_helper('source_lexical').encode_source
         self.core = core
         self.files: dict[str, dict[str, Any]] = {}
         self.types: dict[str, dict[str, Any]] = {}
@@ -173,7 +174,7 @@ class JavaIndex:
             package = re.search(r"\bpackage\s+([\w.]+)\s*;", code)
             imports = list(re.finditer(r"\bimport\s+(?P<static>static\s+)?(?P<q>[\w.]+(?:\.\*)?)\s*;", code))
             file = {"path": path, "original": original, "code": code,
-                    "sourceHash": _hash(original), "package": package.group(1) if package else "",
+                    "sourceHash": hashlib.sha256(encode_source(original, (source_encodings or {}).get(path, "utf-8"))).hexdigest(), "package": package.group(1) if package else "",
                     "imports": {m.group("q").rsplit(".", 1)[-1]: m.group("q") for m in imports
                                 if not m.group("static") and not m.group("q").endswith(".*")},
                     "wildcards": {m.group("q")[:-2] for m in imports
@@ -347,6 +348,16 @@ class JavaIndex:
                 types.append("unknown")
                 continue
             resolved, resolution, _, _ = self._resolve_type(file, match.group("type"), owner, type_variables)
+            if resolution == 'type_variable':
+                bounds={**self._type_variables(owner), **(type_variables or {})}
+                bound=bounds.get(resolved,'').split('&',1)[0].strip()
+                # Distinct bounded generic overloads have distinct lexical
+                # erasures. The type reference stays unresolved/type_variable;
+                # this identity must not authorize exact overload selection.
+                if bound:
+                    erased=self.core._clean_java_type(bound)
+                    if erased and erased not in bounds:
+                        resolved=self._resolve_type(file,erased,owner)[0]
             erased_syntax = self.core._strip_balanced_java_generics(cleaned)
             dimensions = len(re.findall(r"\[\s*\]", erased_syntax)) + (1 if "..." in match.group("type") else 0)
             resolved += "[]" * dimensions
@@ -360,8 +371,10 @@ class JavaIndex:
             return
         # Several members may share a line. Direct-member depth rejects method
         # statements, nested bodies and anonymous-class statements.
+        generic=r'[^<>{};]'
+        for _ in range(4):generic=r'(?:[^<>{};]|<'+generic+r'*>)'
         pattern = re.compile(self.core.JAVA_METHOD_RE.pattern.replace(r"^[ \t]*", r"(?<![\w$.])\s*", 1)
-                             .replace(r"(?:<[^>{};]+>\s+)?", r"(?P<type_parameters><[^>{};]+>\s*)?", 1), re.M)
+                             .replace(r"(?:<[^>{};]+>\s+)?", r'(?P<type_parameters><'+generic+r'*>\s*)?', 1), re.M)
         for scope in file["scopes"]:
             owner = scope["qualified_name"]
             for match in self.core._java_direct_member_matches(code, pattern, scope["body_start"], scope["body_end"]):
@@ -669,6 +682,7 @@ class JavaIndex:
             annotations = self.core._java_annotation_spans(code, start, end)
             nested = [(s["start"], s["body_end"]) for s in file["scopes"] if start <= s["start"] < end]
             for match in INVOKE.finditer(code, start, end):
+                arity=None
                 position, name = match.start(), match.group("name")
                 if name in self.core.JAVA_NON_CALL_KEYWORDS or any(a <= position < b for a, b in annotations + nested):
                     continue
@@ -707,6 +721,7 @@ class JavaIndex:
                        "resolution": "exact" if resolved else "candidate" if targets else "unresolved",
                        "reason": reason, "candidateTargets": sorted(m["id"] for m in targets),
                        "receiverTypes": sorted(owners), "runtimeDispatch": "not_observed"}
+                row['argumentCount']=arity
                 if resolved:
                     row["target"] = targets[0]["id"]
                 rows.append(row)

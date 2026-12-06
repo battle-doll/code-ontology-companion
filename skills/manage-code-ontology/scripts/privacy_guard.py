@@ -42,7 +42,7 @@ ALLOWED_PUBLIC_EMAIL = "battle-doll@users.noreply.github.com"
 _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
 _NAME_STRIP_RE = re.compile(r"[\W_]")
 _EMAIL_RE = re.compile(r"[\w.!#$%&'*+/=?^_`{|}~-]{1,64}@[\w](?:[\w.-]{0,251}[\w])?\.[^\W\d_]{2,63}")
-_HOME_RE = re.compile(r"(?:/(?:Users|home)/[^/\s<>\"']+|/root(?:/|(?=$|[\s<>\"']))|(?:[A-Za-z]:)?[\\/]+Users[\\/]+[^\\/\s<>\"']+)", re.IGNORECASE)
+_HOME_RE = re.compile(r"(?:/(?:Users|home)/[^/\s<>\"']+|(?<![A-Za-z0-9_./:-])/(?:var/)?root(?:/|(?=$|[\s<>\"']))|file:/+(?:var/)?root(?:/|(?=$|[\s<>\"']))|(?:[A-Za-z]:)?[\\/]+Users[\\/]+[^\\/\s<>\"']+)", re.IGNORECASE)
 _SECRET_RE = re.compile(r"(?:\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{24,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{30,}|\bAKIA[A-Z0-9]{16}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)")
 _UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})|\\x([0-9a-fA-F]{2})")
 _VALUE_ESCAPE_RE = re.compile(

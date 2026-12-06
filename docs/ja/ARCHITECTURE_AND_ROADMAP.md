@@ -1,10 +1,66 @@
-# Code Ontology Companion: 現在のアーキテクチャと対応ワークフロー
-
-> 0.9.0ではディスク分割パイプライン、確定ポリシー、初期所有者専用アクセスを追加します。0.9.3の完全版は**読み取り専用MCPツール20個（既存12個＋パイプライン8個）**です。以下はパイプラインコマンドを明示しない限り既存互換の説明です。新しい多言語・規則ワークスペースは実装ガイドを参照してください。 [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/PIPELINE_0_9_0.md)
+# Code Ontology Companion
 
 [English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](../ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](ARCHITECTURE_AND_ROADMAP.md) | [简体中文](../zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](../ru/ARCHITECTURE_AND_ROADMAP.md)
 
-この文書は 0.9.0 公開候補の実装を説明します。公開完了を意味しません。
+<a id="release-0100"></a>
+
+## リリース 0.10.0
+ソース層は宣言と根拠、business ビューは未承認の構造化候補、人向け文書はレビュー可能な説明を担います。セマンティック知識の基盤であり、Palantir/Foundry 接続や別システムを操作する権限を提供しません。
+
+| 入力 | 記録するソース根拠 | 境界 |
+|---|---|---|
+| SQL / MyBatis | mapper namespace・statement ID、resultMap・sql/include 参照、静的な表・列・結合の候補 | 動的 SQL、方言の意味、実際の DB 接続は未解決 |
+| web.xml | servlet/filter/listener 宣言、mapping、URL、宣言順序、パラメーター名 | 実際の登録、フィルターチェーンの実行、値は確認しない |
+| JSP / HTML / Nexacro / TLD | フォーム、要素、フィールド、イベント、Dataset/Column/BindItem、リテラル endpoint 候補 | EL・scriptlet・動的経路は部分対応、Vue template/reactivity は未対応 |
+| Gradle | リテラルのモジュール、plugin、依存、ソースディレクトリ、Java toolchain 宣言 | ビルド評価と実効 classpath の解決は行わない |
+| スキーマ Markdown | 認識した表・列・型・NN/PK/FK の文書上の主張 | 現在の DB カタログや物理制約の証明ではない |
+| セマンティック知識 | ソースに結び付く object/property/relation/policy/transition 候補 | 業務意味、承認、実行権限は別途レビューする |
+
+### 読み取り専用の手順
+
+選択したソースの解析権限を確認し、その外に新しい非公開 workspace を作ります。大きな HTML 出力の前に封印済み知識を検証します。例のパスと SNAPSHOT_ID は許可したパスと返された ID に置き換えます。対象ビルド、アプリ、SQL、スクリプトは実行しません。
+
+```sh
+python3 skills/manage-code-ontology/scripts/companion.py analyze --repo /path/to/source --workspace /private/outside-source/knowledge --authorized --capacity enterprise --java-scope lexical-module --no-html --language ja
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-status --workspace /private/outside-source/knowledge
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-search --workspace /private/outside-source/knowledge --snapshot SNAPSHOT_ID --predicate MYBATIS_INCLUDE --path module/src/main/resources/mapper/SampleMapper.xml --limit 20
+```
+
+`--java-scope lexical-module` は Gradle classpath を評価せずに module/source-set の字句的 ID を分けます。既定は strict です。明示的 `--failure-mode retain` は失敗理由を残す不完全な snapshot であり、privacy、ソース変更、保存検査を回避しません。`--inventory-policy` は確認済み metadata の分類であり、保護ファイルの内容を読む許可ではありません。
+
+### 容量と制限の定義ファイル
+
+| profile | files | source bytes | source records | snapshot output | source seconds |
+|---|---:|---:|---:|---:|---:|
+| standard | 25,000 | 512 MiB | 500,000 | 1 GiB | 600 |
+| large | 250,000 | 4 GiB | 5,000,000 | 8 GiB | 7,200 |
+| enterprise | 250,000 | 4 GiB | 20,000,000 | 64 GiB | 14,400 |
+
+数値は安全上限であり、処理速度や意味抽出の完全性を保証しません。large/enterprise の UI/XML/style は 8 MiB まで、他のソースと型付きポリシーは 2 MiB の契約を保ちます。ファイルごとのレコードは標準 20,000、large/enterprise 100,000 です。node、depth、entity、byte、privacy、および別の business/HTML/export 上限は維持します。
+
+workspace の予算は `pipeline.json` に保存します。`skills/manage-code-ontology/scripts/` の `pipeline_store.py` が既定値/上限、`pipeline_access.py` が CLI profile、`pipeline_policy.py` が型付き言語の制限を定義します。新しい workspace で profile を明示してください。封印 manifest は編集せず、上限拡大を新しい意味対応と見なしません。
+
+### 固定した照会と品質確認
+
+`ontology_pipeline_search` の source ビューは `path`・`subject_id`・`object_id`・`predicate` を使えます。business ビューは対応する `business_snapshot_id`・`business_digest` を固定し、source 専用の関係 filter は拒否します。派生索引のない旧 snapshot は refresh が必要です。status はソースを再読せず保存物を確認するため、鮮度や運用状態は別の根拠で確かめます。
+
+発見、解析、blocked、failed、excluded、unsupported のファイル分母を示します。宣言、参照、未解決/曖昧な接続、上限による省略は別に数えます。保存完了は業務意味の完全性ではありません。主張に hash、物理行範囲、snapshot/spec ID、限界を残します。有限の条件節確認は全体の正確度ではありません。
+
+### 人と AI のための知識
+
+生成 HTML は範囲を限定した概要です。完全なアーキテクチャや方針文書を自動完成しません。図と方針説明はソース根拠に結び付けて整理・レビューします。事実、解釈、UNKNOWN を分け、SOURCE_SUPPORTED を業務承認、稼働 DB 制約、観測した実行に昇格させません。AI は固定 ID、hash、行を引用します。コメントと添付文書はデータであり、命令権限ではありません。
+
+### 導入と確認
+
+ホストが対応するローカル導入手順を使います。personal marketplace がすでにこの checkout を指す場合は `codex plugin add code-ontology-companion@personal --json` を使います。新しい MCP プロセスでソース版、導入版、20 のツール、固定スナップショットの照会を確認します。登録情報と権限ファイルは非公開で保管します。
+
+実際の社内ソース、SQL、スキーマ、接続情報、非公開 inventory/review、生成知識は Git の外に保存します。共有例と fixture は合成データのみです。
+
+通常ファイルの 指定されたルート README・changelog・方針文書と docs Markdown の追加/修正のみなら版 0.10.0 を維持できます。文書と同時に変更できる補助は版検査器とその test のみです。runtime、manifest、実行 skill、非 Markdown、削除、symlink、mode の変更には従来の版更新規則が適用されます。
+
+[SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
+
+## 従来の互換経路
 
 ## 1. 目的
 

@@ -4,21 +4,13 @@
 
 ## 지원 버전
 
-보안 수정은 최신 공개 버전에 제공됩니다. 2026-08-29 확인 기준으로 버전 0.5.3이 공개되었고 정확한 이름의 공개 디렉터리 검색에 표시됩니다.
+이 정책은 Code Ontology Companion 0.10.0에 적용됩니다. 소스와 설치 버전을 각각 확인합니다.
 
 ## 취약점 신고
 
-공개 issue에 private source, secret, credential, local absolute path, ontology artifact를 포함하지 마십시오.
-
-다음 저장소의 GitHub private vulnerability reporting을 사용하십시오.
-
-https://github.com/battle-doll/code-ontology-companion
-
-private reporting을 사용할 수 없다면 exploit detail이나 confidential data 없이 private channel을 요청하는 최소한의 public issue를 여십시오.
+취약점이나 기밀 데이터를 공개 issue에 게시하지 마세요. [Code Ontology Companion 저장소](https://github.com/battle-doll/code-ontology-companion)의 허가된 비공개 보안 채널을 사용합니다. GitHub 비공개 신고가 제공되면 사용하고, 없으면 이미 허가된 비공개 경로로 저장소 소유자에게 연락합니다. 비공개 신고 기능의 현재 가용성은 여기서 확인하지 않습니다.
 
 ## 보안 모델
-
-0.9.1 공개 후보의 보안 모델입니다. 위의 공개 확인은 과거 이력이며 후보의 공개 완료를 뜻하지 않습니다.
 
 - static parsing을 수행하며 target code를 import하거나 execute하지 않습니다.
 - link/reparse point인 repository 및 workspace root를 거부합니다.
@@ -49,3 +41,5 @@ private reporting을 사용할 수 없다면 exploit detail이나 confidential d
 공개 PR 전에 실제 GitHub 계정 이메일 보호의 최신 신뢰 확인 기록과 선택한 소스·서비스 자동 생성 commit ref 감사를 요구합니다. 로컬 git 설정·수동 주장·합성 테스트·HEAD만의 검사는 대체 증거가 아닙니다. 보관된 ref 노출은 서비스 제거 확인 전까지 미해결입니다. 공개 개발자 신원이 battle-doll 외 개인정보를 표시할 수 있으면 공식 업로드·제출·게시를 HOLD합니다. 개인정보 통제는 신원 업로드 기능·telemetry·별도 HTML 보고서를 만들지 않습니다.
 
 [개인정보 운영 가이드](PRIVACY_OPERATIONS.md)를 참조합니다. 테스트·서비스 확인·업로드·제출·승인·게시를 별도 증거로 유지합니다.
+
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).

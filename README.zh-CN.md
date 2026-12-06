@@ -1,12 +1,27 @@
+> 源码版本为 0.10.0。本地安装、CI 和公开发布分别验证。
+
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 Code Ontology Companion 是 **AI 数据管道平台的初始 MVP**，将获准的本地代码转换为供 AI 查询、与源码关联的知识，以及供人阅读的轻量离线概览。它进行静态分析，不执行目标项目，也不要求模型或云服务。
 
-**0.9.3 发布候选版本** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
+**源码版本 0.10.0** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
 
-## 版本 0.9.3 的支持功能
+[适用范围与本地安装](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
+## 版本 0.10.0 的支持功能
+
+处理普通 MyBatis DOCTYPE 时不下载外部 DTD，也不解析外部/本地文件实体。畸形 XML 与深度/节点超限会被阻止，保留原始字节 hash 和物理源码行号。
+
+| 输入 | 记录的源码证据 | 边界 |
+|---|---|---|
+| SQL / MyBatis | mapper namespace、statement ID、resultMap、sql/include 引用、静态表/列/连接候选 | 动态 SQL、方言语义和实际 DB 绑定仍未解决 |
+| web.xml | servlet/filter/listener 声明、mapping、URL、声明顺序和参数名 | 不确认实际注册、过滤器链执行或参数值 |
+| JSP / HTML / Nexacro / TLD | 表单、组件、字段、事件、Dataset/Column/BindItem 和字面 endpoint 候选 | EL、scriptlet 和动态路径为部分支持；Vue template/reactivity 不支持 |
+| Gradle | 字面模块、plugin、依赖、源码目录和 Java toolchain 声明 | 不执行构建或解析实际 classpath |
+| Schema Markdown | 识别的表、列、类型、NN/PK/FK 文档声明 | 文档证据不等于当前 DB 目录或物理约束 |
+| 语义知识 | 与源码绑定的对象、属性、关系、策略和迁移候选 | 业务含义、批准和执行权限需另行审查 |
 
 - 选择源码目录，登记完整选择范围，生成不可变的分区源码及业务知识快照。
 - 通过本地只读 MCP 查询声明、关系、调用候选、语义片段及其源码绑定、支持边界、变化和覆盖情况。
@@ -92,7 +107,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## 本地安装与兼容性
 
-[GitHub 包](https://github.com/battle-doll/code-ontology-companion/releases) · [目录条目](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c) · [本地 MCP 设置](skills/manage-code-ontology/references/local-mcp.md)
+[源码](https://github.com/battle-doll/code-ontology-companion) · [安装与确认](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 完整包包含只读 stdio MCP 服务器，共有旧版 12 个+管道 8 个，合计 20 个工具。**Skills-only** 包含应用/管理技能、分析器、workbench、设置指南，不包含 MCP 服务器。无需云端 endpoint。目录可用版本有独立审核流程；此源码候选不声称已正式提交、批准、获背书或具备提交资格。
 
@@ -108,6 +123,6 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## 更多资料
 
-[质量流程](docs/zh-CN/QUALITY_0_9_3.md) · [覆盖情况](docs/zh-CN/COVERAGE_0_9_2.md) · [管道指南](docs/zh-CN/PIPELINE_0_9_0.md) · [公开自身本体演示](https://battle-doll.github.io/code-ontology-companion/) · [翻译覆盖](docs/TRANSLATION_COVERAGE.md)
+[质量流程](docs/zh-CN/QUALITY_0_9_3.md) · [覆盖情况](docs/zh-CN/COVERAGE_0_9_2.md) · [管道指南](docs/zh-CN/PIPELINE_0_9_0.md) · [Demo](https://battle-doll.github.io/code-ontology-companion/) · [翻译覆盖](docs/TRANSLATION_COVERAGE.md)
 
 Apache-2.0 · [隐私](PRIVACY.md) · [安全](SECURITY.md) · [支持](SUPPORT.md) · [条款](TERMS.md) · [变更记录](CHANGELOG.md)

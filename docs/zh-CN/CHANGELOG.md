@@ -250,3 +250,5 @@ Java 声明保留泛型参数、注解、throws，以及头部、声明、主体
 - 添加自包含离线图谱。
 - 添加七个仅限已注册工作区、只读的本地 MCP 工具。
 - 添加隐私、条款、安全、威胁模型、SBOM、审查者 eval 和确定性发布打包。
+
+仅对普通 指定根目录 README、changelog、政策文档和 docs Markdown 增加或修改可维持 0.10.0；可随文档更新的辅助文件仅限版本检查器与其测试。runtime、manifest、可执行 skill、非 Markdown、删除、符号链接或 mode 更改仍要求版本提升。

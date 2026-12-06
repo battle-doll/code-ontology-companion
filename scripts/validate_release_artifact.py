@@ -25,9 +25,9 @@ from validate_public_privacy import scan_bytes, scan_text, scan_zip
 sys.path.insert(0, str(ROOT / "skills" / "manage-code-ontology" / "scripts"))
 from privacy_guard import PrivacyError, ensure_public_safe
 EXPECTED_NAME = "code-ontology-companion"
-EXPECTED_VERSION = "0.9.3"
+EXPECTED_VERSION = "0.10.0"
 PREFIX = f"{EXPECTED_NAME}/"
-RELEASE_DATE = "2026-10-28"
+RELEASE_DATE = "2026-11-06"
 ARCHIVE_TIMESTAMP = tuple(int(part) for part in RELEASE_DATE.split("-")) + (0, 0, 0)
 MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 MAX_EXPANDED_BYTES = 256 * 1024 * 1024
@@ -233,6 +233,11 @@ ROOT_FILES["full"].update(V090_FULL)
 FULL_REQUIRED.update(V090_FULL)
 
 PIPELINE_COMMON = {
+    *(f"skills/manage-code-ontology/scripts/{name}.py" for name in (
+        'source_lexical','inventory_policy','pipeline_ui','pipeline_build_schema','pipeline_java_scopes',
+        'pipeline_sql_xml','pipeline_web_xml','pipeline_sql_columns','pipeline_sql_predicates',
+        'pipeline_config_xml','pipeline_java_routes','pipeline_source_links')),
+    *(f"skills/manage-code-ontology/references/{name}.md" for name in ('sql-mybatis','web-xml','enterprise-source-knowledge')),
     *(f"skills/manage-code-ontology/scripts/business_{name}.py" for name in ("semantics", "store", "query", "export")),
     "skills/manage-code-ontology/references/business-semantics.schema.json",
     "skills/manage-code-ontology/references/business-semantics.md",

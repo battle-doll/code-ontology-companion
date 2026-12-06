@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Require tracked changes to advance the stable plugin release version."""
+"""Require release changes to advance the version; allow bounded doc updates."""
 
 from __future__ import annotations
 
@@ -18,6 +18,17 @@ SEMVER_RE = re.compile(
     r"^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$"
 )
 BASE_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+\-]{0,255}$")
+DOCUMENTATION_ROOTS = frozenset({
+    "README.md", "README.ko.md", "README.ja.md", "README.zh-CN.md", "README.ru.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md", "PRIVACY.md", "SECURITY.md", "SUBMISSION.md", "SUPPORT.md",
+    "TERMS.md", "THIRD_PARTY_NOTICES.md", "THREAT_MODEL.md", "TRADEMARKS.md",
+})
+# These repository-only checks are not plugin execution components. A change
+# to them is exempt only when accompanied by a regular documentation edit.
+DOCUMENTATION_CHECKS = frozenset({
+    "scripts/validate_version_bump.py", "tests/test_version_bump.py",
+})
 
 
 # Only this audited, unpublished candidate is renumbered. Published tags are unchanged.
@@ -64,6 +75,35 @@ def _manifest_version(content: bytes, label: str) -> tuple[str, tuple[int, int, 
     return raw, parsed
 
 
+def _documentation_path(path: str) -> bool:
+    return path in DOCUMENTATION_ROOTS or (
+        path.startswith("docs/") and path.endswith(".md")
+        and ".." not in Path(path).parts
+    )
+
+
+def _documentation_only(repo: Path, base_ref: str, changed: list[str]) -> bool:
+    """Exclude runtime, manifests, skills, deletions, links and mode changes."""
+    if not any(_documentation_path(path) for path in changed):
+        return False
+    if any(not (_documentation_path(path) or path in DOCUMENTATION_CHECKS)
+           for path in changed):
+        return False
+    fields = _run_git(repo, [
+        "diff", "--name-status", "--no-renames", "-z", base_ref, "HEAD", "--",
+    ]).split(b"\0")
+    if fields[-1:] == [b""]:
+        fields.pop()
+    if len(fields) % 2 or any(fields[i] not in {b"A", b"M"}
+                              for i in range(0, len(fields), 2)):
+        return False
+    for ref in (base_ref, "HEAD"):
+        entries = _run_git(repo, ["ls-tree", "-z", ref, "--", *changed]).split(b"\0")
+        if any(entry and not entry.startswith(b"100644 blob ") for entry in entries):
+            return False
+    return True
+
+
 def validate_version_bump(repo: Path, base_ref: str) -> dict[str, Any]:
     if not BASE_REF_RE.fullmatch(base_ref):
         raise VersionPolicyError("Base ref contains unsupported characters.")
@@ -88,6 +128,12 @@ def validate_version_bump(repo: Path, base_ref: str) -> dict[str, Any]:
     legacy = LEGACY_BASELINES.get(base_commit)
     canonical_base_raw = legacy[1] if legacy and legacy[0] == base_raw else base_raw
     canonical_base = _version(canonical_base_raw, "Canonical baseline")
+    if current == canonical_base and _documentation_only(repo, base_ref, changed):
+        return {
+            "status": "documentation-only", "baseRef": base_ref,
+            "baseVersion": base_raw, "currentVersion": current_raw,
+            "changedFiles": len(changed), "versionUnchanged": True,
+        }
     if current <= canonical_base:
         preview = ", ".join(changed[:8])
         raise VersionPolicyError(

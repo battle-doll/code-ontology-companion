@@ -786,12 +786,15 @@ _POLICY_RUNTIME_NAMES={
         'parse_cache.py','pipeline_access.py','pipeline_acl.py','pipeline_adapters.py','pipeline_delivery.py',
         'pipeline_documentation.py','pipeline_export.py','pipeline_html.py','pipeline_java.py','pipeline_literals.py',
         'pipeline_partitioned.py','pipeline_policy.py','pipeline_shell.py','pipeline_store.py','policy_java_contracts.py',
-        'policy_java_flow.py','policy_java_platform.py','policy_semantics.py','privacy_guard.py','source_inventory.py'),
+        'policy_java_flow.py','policy_java_platform.py','policy_semantics.py','privacy_guard.py','source_inventory.py',
+        'source_lexical.py','inventory_policy.py','pipeline_ui.py','pipeline_build_schema.py','pipeline_java_scopes.py',
+        'pipeline_sql_xml.py','pipeline_web_xml.py','pipeline_sql_columns.py','pipeline_sql_predicates.py',
+        'pipeline_config_xml.py','pipeline_java_routes.py','pipeline_source_links.py'),
     'references':('ai-data-contract.md','business-semantics.md','business-semantics.schema.json','code-reference.md',
         'code-reference.schema.json','data-boundaries.md','large-project.md','lineage-model.md','local-llm.md','local-mcp.md',
         'local-source-analysis-access.schema.json','model-era-workflow.md','ontology-model.md','pipeline.md',
         'privacy-operations.md','provenance-schema.ttl','schema.ttl','source-relations.md','source-relations.schema.json',
-        'v090-workflow.md','validation-shapes.ttl','workspace-setup.md')}
+        'v090-workflow.md','validation-shapes.ttl','workspace-setup.md','enterprise-source-knowledge.md','sql-mybatis.md','web-xml.md')}
 
 
 class _PolicyBoundary(_SetBoundary):

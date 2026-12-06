@@ -1,12 +1,27 @@
+> ソース版は 0.10.0 です。ローカル導入、CI、公開リリースは個別に確認します。
+
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 Code Ontology Companionは**AIデータパイプライン基盤の初期MVP**です。許可されたローカルコードから、AI用のソースに結び付いた知識と、人向けの軽量オフライン概要を生成します。対象プロジェクトを実行しない静的解析であり、モデルやクラウドサービスは必須ではありません。
 
-**0.9.3 リリース候補** · 開発者: **battle-doll** · 日本語・英語・韓国語・簡体字中国語・ロシア語 · Windows・macOS・Linux。選択したGPT-6 AstraまたはGPT-6.1 Solと推論強度を維持し、自動変更しません。
+**ソース版 0.10.0** · 開発者: **battle-doll** · 日本語・英語・韓国語・簡体字中国語・ロシア語 · Windows・macOS・Linux。選択したGPT-6 AstraまたはGPT-6.1 Solと推論強度を維持し、自動変更しません。
 
-## バージョン 0.9.3 の対応機能
+[対応範囲とローカル導入](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
+## バージョン 0.10.0 の対応機能
+
+通常の MyBatis DOCTYPE は外部 DTD の取得や外部/ローカルファイル entity の解決なしで処理します。不正 XML と深さ/node 上限違反は拒否し、元バイト hash と物理ソース行を保持します。
+
+| 入力 | 記録するソース根拠 | 境界 |
+|---|---|---|
+| SQL / MyBatis | mapper namespace・statement ID、resultMap・sql/include 参照、静的な表・列・結合の候補 | 動的 SQL、方言の意味、実際の DB 接続は未解決 |
+| web.xml | servlet/filter/listener 宣言、mapping、URL、宣言順序、パラメーター名 | 実際の登録、フィルターチェーンの実行、値は確認しない |
+| JSP / HTML / Nexacro / TLD | フォーム、要素、フィールド、イベント、Dataset/Column/BindItem、リテラル endpoint 候補 | EL・scriptlet・動的経路は部分対応、Vue template/reactivity は未対応 |
+| Gradle | リテラルのモジュール、plugin、依存、ソースディレクトリ、Java toolchain 宣言 | ビルド評価と実効 classpath の解決は行わない |
+| スキーマ Markdown | 認識した表・列・型・NN/PK/FK の文書上の主張 | 現在の DB カタログや物理制約の証明ではない |
+| セマンティック知識 | ソースに結び付く object/property/relation/policy/transition 候補 | 業務意味、承認、実行権限は別途レビューする |
 
 - ソースフォルダーを選び、選択範囲全体を一覧化し、変更不能な分割ソース・業務知識スナップショットを生成します。
 - 宣言・関係・呼び出し候補・意味断片と、そのソース結合、対応限界、変更、カバレッジをローカル読み取り専用MCPで照会します。
@@ -92,7 +107,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## ローカル導入と互換性
 
-[GitHubパッケージ](https://github.com/battle-doll/code-ontology-companion/releases) · [ディレクトリ項目](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c) · [ローカルMCP設定](skills/manage-code-ontology/references/local-mcp.md)
+[ソース](https://github.com/battle-doll/code-ontology-companion) · [導入と確認](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 完全パッケージには読み取り専用stdio MCPサーバーがあり、従来12個+パイプライン8個、計20個のツールを提供します。**Skills-only**には適用/管理スキル・解析器・workbench・設定案内がありますが、MCPサーバーはありません。クラウドendpointは不要です。ディレクトリの提供版には別の審査があり、このソース候補は公式提出・承認・推奨・提出資格を主張しません。
 
@@ -108,6 +123,6 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## 詳細
 
-[品質手順](docs/ja/QUALITY_0_9_3.md) · [カバレッジ](docs/ja/COVERAGE_0_9_2.md) · [パイプライン](docs/ja/PIPELINE_0_9_0.md) · [公開自己オントロジーデモ](https://battle-doll.github.io/code-ontology-companion/) · [翻訳範囲](docs/TRANSLATION_COVERAGE.md)
+[品質手順](docs/ja/QUALITY_0_9_3.md) · [カバレッジ](docs/ja/COVERAGE_0_9_2.md) · [パイプライン](docs/ja/PIPELINE_0_9_0.md) · [Demo](https://battle-doll.github.io/code-ontology-companion/) · [翻訳範囲](docs/TRANSLATION_COVERAGE.md)
 
 Apache-2.0 · [プライバシー](PRIVACY.md) · [セキュリティ](SECURITY.md) · [サポート](SUPPORT.md) · [利用条件](TERMS.md) · [変更履歴](CHANGELOG.md)

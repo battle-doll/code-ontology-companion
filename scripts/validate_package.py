@@ -35,7 +35,7 @@ ONTOLOGY_QUALITY_VALIDATOR_PATH = ROOT / "scripts" / "validate_ontology_quality.
 VISUALIZATION_QUALITY_VALIDATOR_PATH = (
     ROOT / "scripts" / "validate_visualization_quality.py"
 )
-VERSION = "0.9.3"
+VERSION = "0.10.0"
 sys.path.insert(0, str(SKILL_PATH / "scripts"))
 from privacy_guard import PrivacyError, ensure_public_safe
 REMOVED_VENDOR_ASSETS = (
@@ -46,6 +46,17 @@ REMOVED_VENDOR_ASSETS = (
     'skills/manage-code-ontology/assets/vendor/licenses/WEB-WORKER-APACHE-2.0.txt',
 )
 REQUIRED_FILES = [
+    "skills/manage-code-ontology/scripts/source_lexical.py",
+    "skills/manage-code-ontology/scripts/inventory_policy.py",
+    "skills/manage-code-ontology/scripts/pipeline_ui.py",
+    "skills/manage-code-ontology/scripts/pipeline_build_schema.py",
+    "skills/manage-code-ontology/scripts/pipeline_java_scopes.py",
+    "skills/manage-code-ontology/scripts/pipeline_sql_columns.py",
+    "skills/manage-code-ontology/scripts/pipeline_sql_predicates.py",
+    "skills/manage-code-ontology/scripts/pipeline_config_xml.py",
+    "skills/manage-code-ontology/scripts/pipeline_java_routes.py",
+    "skills/manage-code-ontology/scripts/pipeline_source_links.py",
+
     "skills/manage-code-ontology/scripts/business_semantics.py",
     "skills/manage-code-ontology/scripts/business_store.py",
     "skills/manage-code-ontology/scripts/business_query.py",
@@ -56,6 +67,10 @@ REQUIRED_FILES = [
     "skills/manage-code-ontology/scripts/pipeline_access.py",
     "skills/manage-code-ontology/scripts/pipeline_acl.py",
     "skills/manage-code-ontology/scripts/pipeline_adapters.py",
+    "skills/manage-code-ontology/scripts/pipeline_sql_xml.py",
+    "skills/manage-code-ontology/scripts/pipeline_web_xml.py",
+    "skills/manage-code-ontology/references/web-xml.md",
+    "skills/manage-code-ontology/references/sql-mybatis.md",
     "skills/manage-code-ontology/scripts/pipeline_export.py",
     "skills/manage-code-ontology/scripts/pipeline_html.py",
     "skills/manage-code-ontology/scripts/pipeline_policy.py",

@@ -4,27 +4,13 @@
 
 ## Supported version
 
-Security fixes are provided for the latest published version. As verified on
-2026-08-29, version 0.5.3 is published and visible through exact-name public
-directory search.
+This policy applies to Code Ontology Companion 0.10.0. Verify the source and installed versions separately.
 
 ## Report a vulnerability
 
-Do not include private source, secrets, credentials, local absolute paths, or
-ontology artifacts in a public issue.
-
-Use GitHub private vulnerability reporting for:
-
-https://github.com/battle-doll/code-ontology-companion
-
-If private reporting is unavailable, open a minimal public issue asking for a
-private channel without exploit details or confidential data.
+Do not post vulnerabilities or confidential data in public issues. Use the authorized private security channel for [code-ontology-companion](https://github.com/battle-doll/code-ontology-companion). If GitHub private reporting is available, use it; otherwise contact the repository owner through an already authorized private channel. Private-reporting availability is not asserted here.
 
 ## Security model
-
-The version 0.9.3 release candidate implements the following model. The
-published-version statement above is historical and is not a publication claim
-for this candidate.
 
 The deterministic core and supported extensions:
 
@@ -81,3 +67,5 @@ Configured private HMAC-SHA256 profiles can reject selected identity text in sup
 Before a public PR, require a fresh trusted verification receipt for the actual GitHub account's email privacy and audit every selected source/provider-generated commit ref. Local git settings, manual claims, test fixtures and HEAD-only checks are not substitutes. Existing provider-retained ref exposure remains unresolved until confirmed removed. Official upload/submission/publication stays HOLD when the public developer identity would expose personal information rather than battle-doll only. The privacy guards do not create an identity-upload feature, a telemetry service, or a separate HTML report.
 
 See the [privacy operations guide](skills/manage-code-ontology/references/privacy-operations.md). Tests, provider verification, upload, submission, approval and publication remain separate evidence states.
+
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).

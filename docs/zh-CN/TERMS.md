@@ -1,7 +1,7 @@
 <!-- informational-translation; english-authoritative -->
 # 使用条款
 
-[English](../../TERMS.md) | [한국어](../ko/TERMS.md) | [日本語](../ja/TERMS.md) | [简体中文](TERMS.md)
+[English](../../TERMS.md) | [한국어](../ko/TERMS.md) | [日本語](../ja/TERMS.md) | [简体中文](TERMS.md) | [Русский](../ru/TERMS.md)
 
 > 本译文仅为方便阅读而提供。如本译文与英文原文存在任何差异，以英文原文为准。
 
@@ -27,3 +27,5 @@ Code Ontology Companion 按“现状”提供，不就准确性、完整性、�
 源代码依据 Apache-2.0 许可。本条款规范插件服务/工作流的使用，不削减该软件许可证授予的权利。
 
 本独立项目与 OpenAI、Broadcom、VMware、Spring project、Oracle 或 Python Software Foundation 无隶属关系，也未获得其认可。
+
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).

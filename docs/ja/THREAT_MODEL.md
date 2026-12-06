@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](../ko/THREAT_MODEL.md) | [日本語](THREAT_MODEL.md) | [简体中文](../zh-CN/THREAT_MODEL.md) | [Русский](../ru/THREAT_MODEL.md)
 
-バージョン **0.9.3** · 開発者: **battle-doll**
+バージョン **0.10.0** · 開発者: **battle-doll**
 
 ## 対象範囲と保護資産
 
@@ -59,3 +59,5 @@ Windows 実装は祖先・親・ステージのハンドルを保持し、再解
 ## 境界を変更する拡張
 
 リモート接続先・AI 呼び出し、対象の実行、依存物やモデルの自動導入、認証、テレメトリー、デーモン、ファイルシステムフック、書き込み可能な MCP、外部知識ストレージの追加前に、プライバシー・安全性・ライセンス・提出資格を再検討します。
+
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).

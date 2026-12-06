@@ -25,6 +25,7 @@ import pipeline_adapters as adapters
 import privacy_guard
 
 STORE_VERSION = "pipeline-store-1"
+INVENTORY_JSON_MAX = 128 * 1024 * 1024
 SNAPSHOT_RE = re.compile(r"ps-[0-9a-f]{32}\Z")
 DEFAULT_BUDGETS = {"max_files": 25000, "max_total_bytes": 512 * 1024 * 1024,
                    "max_source_bytes": 2 * 1024 * 1024, "max_records": 500000,
@@ -32,8 +33,8 @@ DEFAULT_BUDGETS = {"max_files": 25000, "max_total_bytes": 512 * 1024 * 1024,
                    "max_run_seconds": 600, "max_output_bytes": 1024 * 1024 * 1024,
                    "max_policy_rules": 10000, "partition_count": 8, "workers": 1}
 MAX_BUDGETS = {**DEFAULT_BUDGETS, "max_files": 250000, "max_total_bytes": 4 * 1024 ** 3,
-               "max_records": 5000000, "max_output_bytes": 8 * 1024 ** 3, "max_run_seconds": 7200,
-               "max_ast_nodes": 200000}
+               "max_records": 20000000, "max_output_bytes": 64 * 1024 ** 3, "max_run_seconds": 14400,
+               "max_ast_nodes": 200000, "max_file_records":100000,"max_source_bytes":8*1024*1024}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY,digest TEXT NOT NULL,facts TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,name TEXT NOT NULL,
@@ -41,6 +42,10 @@ CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,name T
 CREATE INDEX IF NOT EXISTS records_kind ON records(kind,id);
 CREATE INDEX IF NOT EXISTS records_path ON records(path,id);
 CREATE INDEX IF NOT EXISTS records_module ON records(module,id);
+CREATE TABLE IF NOT EXISTS relationships(record_id TEXT PRIMARY KEY,subject TEXT,object TEXT,predicate TEXT);
+CREATE INDEX IF NOT EXISTS relationships_subject ON relationships(subject,record_id);
+CREATE INDEX IF NOT EXISTS relationships_object ON relationships(object,record_id);
+CREATE INDEX IF NOT EXISTS relationships_predicate ON relationships(predicate,record_id);
 CREATE TABLE IF NOT EXISTS domains(id TEXT NOT NULL,domain TEXT NOT NULL,PRIMARY KEY(id,domain));
 CREATE INDEX IF NOT EXISTS domain_name ON domains(domain,id);
 """
@@ -293,16 +298,20 @@ def _cancelled(cancel: Any, deadline: float | None = None) -> None:
 
 
 def _discover(repo: Path, roots: list[str], budgets: dict[str, int], cancel: Any = None,
-              deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+              deadline: float | None = None, inventory_policy=None, retain_failures=False) -> tuple[dict[str, Any], dict[str, Any]]:
     import source_inventory
+    from inventory_policy import classifier
     languages = {**adapters.LANGUAGES, **{suffix: "Config" for suffix in adapters.CONFIG_SUFFIXES}}
     inventory = source_inventory.inventory(repo, roots, languages,
         max_files=budgets["max_files"], max_source_bytes=budgets["max_source_bytes"],
         max_total_bytes=budgets["max_total_bytes"], max_entries=budgets["max_files"] * 20,
         max_depth=budgets["max_depth"], cancel=cancel, deadline=deadline,
-        read_file=lambda path: _read(path, budgets["max_source_bytes"], repo))
+        read_file=lambda path: _read(path, budgets["max_source_bytes"], repo),
+        file_policy=classifier(inventory_policy) if inventory_policy is not None else None, wire_decoding=True)
     # Extensionless scripts require a safe bounded shebang check, not execution.
     for row in inventory["entries"]:
+        if row["status"] == "eligible" and row["path"].lower().endswith('.gradle.kts'):
+            row['language']='Gradle'
         if row["status"] == "unsupported" and not Path(row["path"]).suffix:
             try:
                 raw = _read(repo / row["path"], budgets["max_source_bytes"], repo)
@@ -313,7 +322,8 @@ def _discover(repo: Path, roots: list[str], budgets: dict[str, int], cancel: Any
                 row.update(status="blocked", reason="extensionless_source_read_failed")
     inventory["summary"] = source_inventory.summarize(inventory["entries"], inventory["frontiers"])
     inventory["scopeDigest"] = source_inventory.digest({k:v for k,v in inventory.items() if k not in {"summary", "scopeDigest"}})
-    files = {row["path"]: {"digest": row["sourceDigest"], "size": row["bytes"], "language": row["language"]}
+    files = {row["path"]: {"digest": row["sourceDigest"], "size": row["bytes"], "language": row["language"],
+                          **({"encoding": row["sourceEncoding"]} if row.get("sourceEncoding") else {})}
              for row in inventory["entries"] if row["status"] == "eligible"}
     total = sum(row["size"] for row in files.values())
     if len(files) > budgets["max_files"] or total > budgets["max_total_bytes"]:
@@ -325,7 +335,7 @@ def _discover(repo: Path, roots: list[str], budgets: dict[str, int], cancel: Any
         "excludedFiles": sum(row["status"] == "excluded" for row in inventory["entries"]),
         "excludedDirectories": sum(row["reason"] == "ignored_directory" for row in inventory["entries"]),
         "inventory": inventory}
-    if inventory["summary"]["state"] == "BLOCKED":
+    if inventory["summary"]["state"] == "BLOCKED" and not retain_failures:
         error = PipelineError("selected_scope_blocked_inspect_coverage_report")
         error.inventory = inventory
         raise error
@@ -336,11 +346,58 @@ def _fingerprint(files: dict[str, Any]) -> str:
     return hashlib.sha256(_json(files)).hexdigest()
 
 
+def _analysis_inventory_digest(discovery):
+    """Bind application selection; ignored Git object churn is not source drift.
+
+    Preserve the complete initial inventory in the sealed coverage. Only rows
+    already classified as ignored Git metadata may be omitted from this second
+    comparison. Linked/unreadable boundaries, other exclusions and frontiers
+    remain binding, as do every eligible path, original hash and byte count.
+    """
+    import source_inventory
+    inventory = discovery["inventory"]
+    entries = [row for row in inventory["entries"] if not (
+        row.get("status") == "excluded" and row.get("reason") == "ignored_directory"
+        and ".git" in Path(row["path"]).parts)]
+    stable = {k:v for k,v in discovery.items()
+              if k not in {"inventory", "excludedFiles", "excludedDirectories"}}
+    stable["inventory"] = {k:v for k,v in inventory.items()
+                           if k not in {"entries", "summary", "scopeDigest"}}
+    stable["inventory"]["entries"] = entries
+    return source_inventory.digest(stable)
+
+
+def _inventory_recheck(before, after):
+    def counts(value):
+        return {"knownEntries": len(value["inventory"]["entries"]),
+                **{key:value[key] for key in ("detectedFiles", "sourceBytes", "unsupportedFiles", "excludedFiles", "excludedDirectories")}}
+    return {"status": "unchanged" if before == after else "ignored_git_metadata_changed",
+            "initial": counts(before), "final": counts(after),
+            "applicationSelectionUnchanged": True,
+            "coverageDenominatorTime": "initial_discovery",
+            "limitation": "Ignored Git metadata is not application source; all other inventory boundaries remain binding."}
+
+
+def load_inventory_policy(path, repository):
+    """An explicit external operator input, never auto-discovered in source."""
+    from inventory_policy import validate
+    candidate = Path(path).expanduser().absolute()
+    repo = _directory(repository)
+    if core._is_relative_to(candidate.resolve(), repo):
+        raise PipelineError("inventory_policy_must_be_outside_source")
+    try:
+        return validate(_load(candidate, 4 * 1024 * 1024))
+    except ValueError:
+        raise PipelineError("inventory_policy_invalid") from None
+
+
 def _spec(config: dict[str, Any]) -> str:
-    names = ["pipeline_store.py", "pipeline_adapters.py", "pipeline_policy.py", "pipeline_shell.py",
+    names = ["pipeline_store.py", "pipeline_adapters.py", "pipeline_sql_xml.py", "pipeline_web_xml.py", "pipeline_policy.py", "pipeline_shell.py",
              "code_ontology_core.py", "privacy_guard.py", "source_inventory.py", "coverage_contract.py",
              "policy_semantics.py", "policy_java_flow.py", "policy_java_contracts.py", "policy_java_platform.py", "pipeline_literals.py",
-             "pipeline_documentation.py", "java_resolution.py", "pipeline_java.py"]
+             "pipeline_documentation.py", "java_resolution.py", "pipeline_java.py", "source_lexical.py", "inventory_policy.py",
+             "pipeline_ui.py", "pipeline_build_schema.py", "pipeline_java_scopes.py", "pipeline_sql_columns.py",
+             "pipeline_sql_predicates.py", "pipeline_config_xml.py", "pipeline_java_routes.py", "pipeline_source_links.py"]
     code = {}
     for name in names:
         path = Path(__file__).with_name(name)
@@ -348,6 +405,9 @@ def _spec(config: dict[str, Any]) -> str:
             code[name] = hashlib.sha256(_read(path, 4 * 1024 * 1024)).hexdigest()
     return "spec:" + hashlib.sha256(_json({"code": code, "scope": config["sourceRoots"],
                                             "budgets": config["budgets"], "modelIdentity": "modelNotUsed",
+                                            "inventoryPolicy": config.get("inventoryPolicy"),
+                                            "javaScope": config.get("javaScope", "global"),
+                                            "failureMode": config.get("failureMode", "strict"),
                                             "javaStaticModel": adapters.core._load_bundled_helper("policy_java_platform").MODEL,
                                             "literalReviewSha256": hashlib.sha256(_json(config["literalReview"])).hexdigest()
                                             if config.get("literalReview") is not None else None,
@@ -500,7 +560,7 @@ def _receipts(workspace: Path) -> list[tuple[Path, dict[str, Any]]]:
         _directory(entry)
         receipt = entry / "receipt.json"
         if receipt.exists():
-            value = _load(receipt, root=workspace)
+            value = _load(receipt, INVENTORY_JSON_MAX, root=workspace)
             if value.get("runId") != entry.name or not SNAPSHOT_RE.fullmatch(str(value.get("snapshotId", ""))):
                 raise PipelineError("receipt_identity_invalid")
             if value.get("status") in {"building", "paused", "prepared"}:
@@ -746,11 +806,15 @@ def _resolve(db_list: list[sqlite3.Connection], scratch: Path, cancel=None, dead
         _private_file(scratch)
         symbols.execute("CREATE TABLE exports(name TEXT NOT NULL,id TEXT NOT NULL)")
         symbols.execute("CREATE INDEX exports_name ON exports(name,id)")
+        symbols.execute("CREATE TABLE java_interfaces(name TEXT NOT NULL,payload TEXT NOT NULL)")
+        symbols.execute("CREATE INDEX java_interfaces_name ON java_interfaces(name)")
         for db in db_list:
             for index, (encoded,) in enumerate(db.execute("SELECT payload FROM records WHERE kind='symbol' ORDER BY id")):
                 if index % 256 == 0:
                     _cancelled(cancel, deadline)
                 record = json.loads(encoded)
+                if record.get("language") == "Java" and record.get("type") == "Interface":
+                    symbols.execute("INSERT INTO java_interfaces VALUES(?,?)", (record.get("qualifiedName", ""), encoded))
                 if record.get("type") in {"External", "ExternalSymbol", "ExternalModule", "File"}:
                     continue
                 for name in {record.get("qualifiedName", "")} - {""}:
@@ -762,6 +826,13 @@ def _resolve(db_list: list[sqlite3.Connection], scratch: Path, cancel=None, dead
                 if index % 256 == 0:
                     _cancelled(cancel, deadline)
                 facts = json.loads(encoded)
+                if facts["language"] == "XML":
+                    from pipeline_sql_xml import mybatis_java_bindings
+                    def lookup_java(namespace):
+                        return [json.loads(row[0]) for row in symbols.execute(
+                            "SELECT payload FROM java_interfaces WHERE name=? ORDER BY payload LIMIT 2", (namespace,))]
+                    for row in mybatis_java_bindings(facts, lookup_java, adapters.identifier):
+                        db.execute("INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)", (row["id"], row["kind"], row["name"], relative, facts["module"], _json(row).decode()))
                 for item in facts.get("imports", []):
                     target_name = item["module"].strip(".") + ("." + item["name"] if item.get("name") else "")
                     candidates = [row[0] for row in symbols.execute("SELECT DISTINCT id FROM exports WHERE name=? ORDER BY id LIMIT 2", (target_name,))] if not item["module"].startswith(".") else []
@@ -776,6 +847,18 @@ def _resolve(db_list: list[sqlite3.Connection], scratch: Path, cancel=None, dead
                     counts[row["resolution"]] += 1
                     db.execute("INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)", (row["id"], row["kind"], row["name"], relative, facts["module"], _json(row).decode()))
             db.commit()
+        import pipeline_source_links
+        counts.update(pipeline_source_links.resolve(db_list,symbols,adapters.identifier,lambda:_cancelled(cancel,deadline)))
+        indexed=0
+        for db in db_list:
+            db.execute('DELETE FROM relationships')
+            for i,(encoded,) in enumerate(db.execute("SELECT payload FROM records WHERE kind='assertion' ORDER BY id")):
+                if i%256==0:_cancelled(cancel,deadline)
+                row=json.loads(encoded)
+                fields=[row.get(key) if isinstance(row.get(key),str) else None for key in ('subject','object','predicate')]
+                db.execute('INSERT INTO relationships VALUES(?,?,?,?)',(row['id'],*fields));indexed+=1
+            db.commit()
+        counts['indexedRelationships']=indexed
         return dict(counts)
     finally:
         symbols.close()
@@ -1033,12 +1116,31 @@ def _publish(workspace: Path, receipt_path: Path, receipt: dict[str, Any]) -> No
     _atomic(receipt_path, receipt)
 
 
+def _failed_facts(relative, info, error):
+    """Closed metadata only. A retained failure never yields semantic proofs."""
+    reason=str(error)
+    if not re.fullmatch(r'[a-z_]{1,100}',reason):reason='source_parser_or_declaration_failure'
+    module_path=relative.split('/',1)[0] if '/' in relative else '.'
+    module=adapters.identifier('module',module_path)
+    base={'path':relative,'sourceDigest':info['digest'],'language':info['language'],
+          'module':module,'modulePath':module_path,'span':{'lineStart':1,'lineEnd':1},
+          'basis':'declared','status':'analysis_failed','ruleVersion':adapters.ADAPTER_VERSION}
+    record={**base,'id':adapters.identifier('file',relative),'kind':'symbol','name':Path(relative).name,'type':'File'}
+    failure={**base,'id':adapters.identifier('file-failure',relative,info['digest']),
+             'kind':'framework','name':'SourceAnalysisFailure','reason':reason,
+             'semanticComplete':False,'semanticDenominator':'UNKNOWN','runtimeVerified':False}
+    return {**base,'records':[record,failure],'imports':[],'exports':[],
+            'analysisOutcome':{'status':'failed','reason':reason},
+            'coverage':{'syntax':'failed','semanticComplete':False,'reason':reason}}
+
+
 def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], discovery: dict[str, int],
            spec: str, *, cancel: Any = None, resume: tuple[Path, dict[str, Any]] | None = None,
            force_reparse: bool = False, literal_review=None, documentation_review=None, local_source_access=None) -> dict[str, Any]:
     import pipeline_policy
     import pipeline_documentation
     import policy_semantics
+    from source_lexical import decode_source
     source_relation_context = policy_semantics.SourceRelationBuildContext()
     def reusable_relations(facts):
         return all(relation.get("admissibility", {}).get("status") != "pending_emitted_ir"
@@ -1064,6 +1166,7 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
     parsed = reused = resumed = 0
     outcomes = {}
     active_relative = None
+    phase = "java_index"
     try:
         if previous:
             try:
@@ -1082,87 +1185,120 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
             if hashlib.sha256(raw).hexdigest() != info["digest"]:
                 raise PipelineError("source_changed_before_java_index")
             try:
-                java_sources[relative] = raw.decode("utf-8")
-            except UnicodeError:
+                java_sources[relative] = decode_source(raw, allow_legacy=True)[0]
+            except ValueError:
                 active_relative = relative
                 raise PipelineError("source_encoding_unsupported") from None
-        java_index = core.build_java_index(java_sources)
+        encodings={p:i.get('encoding','utf-8') for p,i in files.items() if i['language']=='Java'}
+        scoped_java = None
+        if config.get('javaScope','global') == 'lexical-module':
+            from pipeline_java_scopes import build_scoped_indexes
+            scoped_java=build_scoped_indexes(java_sources,source_encodings=encodings,lazy=True)
+            receipt['javaScopeCoverage']=scoped_java.coverage
+            java_index=None
+        else:
+            java_index = core.build_java_index(java_sources, source_encodings=encodings)
         java_sources.clear()
         for index in range(budgets["partition_count"]):
             connections.append(_connect(stage / f"part-{index:02d}.sqlite"))
         count = sum(row.execute("SELECT count(*) FROM records").fetchone()[0] for row in connections)
         completed_since_flush = 0
         for relative, info in files.items():
+            phase = "file_analysis"
             active_relative = relative
-            _cancelled(cancel, deadline)
             db = connections[_partition(relative, len(connections))]
-            existing = db.execute("SELECT digest,facts FROM files WHERE path=?", (relative,)).fetchone()
-            if literal_review is None and documentation_review is None and local_source_access is None and existing and existing[0] == info["digest"] and reusable_relations(json.loads(existing[1])) and (info["language"] != "Java" or json.loads(existing[1]).get("javaIndexHash") == java_index.fingerprint):
-                resumed += 1
-                outcomes[relative] = {"status": "analyzed", "reason": None}
-                continue
-            facts = old.file_facts(relative) if literal_review is None and documentation_review is None and local_source_access is None and old and not receipt.get("forceReparse", False) and old.metadata["analysisSpecId"] == spec else None
-            if facts is not None and facts["sourceDigest"] == info["digest"] and reusable_relations(facts) and (info["language"] != "Java" or facts.get("javaIndexHash") == java_index.fingerprint):
-                reused += 1
-            else:
-                raw = _read(repo / relative, budgets["max_source_bytes"], repo)
-                if hashlib.sha256(raw).hexdigest() != info["digest"]:
-                    raise PipelineError("source_changed_during_analysis")
-                try:
-                    source = raw.decode("utf-8")
-                except UnicodeError:
-                    raise PipelineError("source_encoding_unsupported") from None
-                facts = adapters.analyze_file(relative, source, info["digest"], resource_key=_read(workspace / ".resource-key", 64, workspace),
-                    max_records=budgets["max_file_records"], max_ast_nodes=budgets["max_ast_nodes"])
-                if info["language"] == "Java":
-                    import pipeline_java
-                    import policy_semantics
-                    facts = pipeline_java.enrich(facts, java_index)
-                    facts["semantics"] = policy_semantics.extract_semantics(source, "Java", relative, info["digest"],
-                        max_fragments=budgets["max_file_records"],
-                        java_type_context=pipeline_java.semantic_type_context(facts, java_index),
-                        literal_review=literal_review, defer_external_dependencies=True,
-                        source_relation_context=source_relation_context)
-                    if literal_review is not None:
-                        facts["semantics"]["coverage"]["literalReview"] = literal_review.coverage(path=relative)
-                    if facts["semantics"]["coverage"].get("inventoryComplete") is not True:
-                        outcomes[relative] = {"status": "failed", "reason": "semantic_fragment_inventory_incomplete"}
-                        error = PipelineError("semantic_fragment_inventory_incomplete")
-                        error.semantic_failure = {"path": relative, "sourceDigest": info["digest"],
-                            "sourceSpan": facts["semantics"]["sourceSpan"],
-                            "omissions": facts["semantics"]["omissions"],
-                            "coverage": facts["semantics"]["coverage"]}
+            try:
+                if info['language']=='Java' and scoped_java is not None:
+                    java_index=scoped_java.for_file(relative)
+                _cancelled(cancel, deadline)
+                db = connections[_partition(relative, len(connections))]
+                existing = db.execute("SELECT digest,facts FROM files WHERE path=?", (relative,)).fetchone()
+                if literal_review is None and documentation_review is None and local_source_access is None and existing and existing[0] == info["digest"] and reusable_relations(json.loads(existing[1])) and (info["language"] != "Java" or json.loads(existing[1]).get("javaIndexHash") == java_index.fingerprint):
+                    resumed += 1
+                    outcomes[relative] = json.loads(existing[1]).get("analysisOutcome", {"status": "analyzed", "reason": None})
+                    continue
+                facts = old.file_facts(relative) if literal_review is None and documentation_review is None and local_source_access is None and old and not receipt.get("forceReparse", False) and old.metadata["analysisSpecId"] == spec else None
+                if facts is not None and facts["sourceDigest"] == info["digest"] and reusable_relations(facts) and (info["language"] != "Java" or facts.get("javaIndexHash") == java_index.fingerprint):
+                    reused += 1
+                else:
+                    raw = _read(repo / relative, budgets["max_source_bytes"], repo)
+                    if hashlib.sha256(raw).hexdigest() != info["digest"]:
+                        raise PipelineError("source_changed_during_analysis")
+                    try:
+                        source, source_encoding = decode_source(raw, allow_legacy=info["language"] in {"Java", "JavaScript", "UI", "Style"})
+                    except ValueError:
+                        raise PipelineError("source_encoding_unsupported") from None
+                    if source_encoding != "utf-8" and any(x is not None for x in (literal_review, documentation_review, local_source_access)):
+                        # Occurrence permissions currently bind UTF-8 byte spans.
+                        # Never reinterpret them against a different wire encoding.
+                        raise PipelineError("review_requires_original_utf8_source")
+                    facts = adapters.analyze_file(relative, source, info["digest"], resource_key=_read(workspace / ".resource-key", 64, workspace),
+                        max_records=budgets["max_file_records"], max_ast_nodes=budgets["max_ast_nodes"],max_source_bytes=budgets['max_source_bytes'])
+                    if source_encoding != "utf-8":
+                        facts["sourceEncoding"] = source_encoding
+                        facts["coverage"]["sourceCoordinates"] = "original_decoded_characters_and_lines_with_raw_byte_digest"
+                    if info["language"] == "Java":
+                        import pipeline_java
+                        import policy_semantics
+                        facts = pipeline_java.enrich(facts, java_index)
+                        if scoped_java is not None:
+                            facts['coverage']['javaScope']={'mode':'lexical-module','scope':java_index.identity_scope,
+                                'crossModuleClasspath':'UNKNOWN','fileFallback': '/file:' in java_index.identity_scope}
+                        facts["semantics"] = policy_semantics.extract_semantics(source, "Java", relative, info["digest"],
+                            max_fragments=min(policy_semantics.MAX_FRAGMENTS,budgets["max_file_records"]),
+                            java_type_context=pipeline_java.semantic_type_context(facts, java_index),
+                            literal_review=literal_review, defer_external_dependencies=True,
+                            source_relation_context=source_relation_context, source_encoding=source_encoding)
+                        if literal_review is not None:
+                            facts["semantics"]["coverage"]["literalReview"] = literal_review.coverage(path=relative)
+                        if facts["semantics"]["coverage"].get("inventoryComplete") is not True:
+                            outcomes[relative] = {"status": "failed", "reason": "semantic_fragment_inventory_incomplete"}
+                            error = PipelineError("semantic_fragment_inventory_incomplete")
+                            error.semantic_failure = {"path": relative, "sourceDigest": info["digest"],
+                                "sourceSpan": facts["semantics"]["sourceSpan"],
+                                "omissions": facts["semantics"]["omissions"],
+                                "coverage": facts["semantics"]["coverage"]}
+                            raise error
+                    facts["documentation"] = pipeline_documentation.extract_documentation(
+                        source, info["language"], relative, info["digest"], review=documentation_review, local_access=local_source_access,
+                        source_encoding=source_encoding, max_fragments=min(pipeline_documentation.MAX_FRAGMENTS,max(0, budgets["max_file_records"] -
+                            len(facts.get("semantics", {}).get("fragments", [])) -
+                            len(facts.get("semantics", {}).get("omissions", [])))))
+                    if documentation_review is not None:
+                        facts["documentation"]["coverage"]["documentationReview"] = documentation_review.coverage(path=relative)
+                    if facts["documentation"]["coverage"].get("inventoryComplete") is not True:
+                        outcomes[relative] = {"status": "failed", "reason": "documentation_inventory_incomplete"}
+                        error = PipelineError("documentation_inventory_incomplete")
+                        error.documentation_failure = {"path": relative, "sourceDigest": info["digest"],
+                            "sourceSpan": facts["documentation"]["sourceSpan"], "omissions": facts["documentation"]["omissions"],
+                            "coverage": facts["documentation"]["coverage"]}
                         raise error
-                facts["documentation"] = pipeline_documentation.extract_documentation(
-                    source, info["language"], relative, info["digest"], review=documentation_review, local_access=local_source_access,
-                    max_fragments=max(0, budgets["max_file_records"] -
-                        len(facts.get("semantics", {}).get("fragments", [])) -
-                        len(facts.get("semantics", {}).get("omissions", []))))
-                if documentation_review is not None:
-                    facts["documentation"]["coverage"]["documentationReview"] = documentation_review.coverage(path=relative)
-                if facts["documentation"]["coverage"].get("inventoryComplete") is not True:
-                    outcomes[relative] = {"status": "failed", "reason": "documentation_inventory_incomplete"}
-                    error = PipelineError("documentation_inventory_incomplete")
-                    error.documentation_failure = {"path": relative, "sourceDigest": info["digest"],
-                        "sourceSpan": facts["documentation"]["sourceSpan"], "omissions": facts["documentation"]["omissions"],
-                        "coverage": facts["documentation"]["coverage"]}
-                    raise error
-                facts["policy"] = pipeline_policy.extract_policy_rules(source, info["language"], relative, info["digest"],
-                    max_rules=min(256, budgets["max_policy_rules"]), max_ast_nodes=budgets["max_ast_nodes"],
-                    max_declarations=min(256,max(0,budgets['max_file_records']-
-                        sum(len(facts.get(kind,{}).get(key,[])) for kind in ('semantics','documentation') for key in ('fragments','omissions')))))
-                declaration_coverage=facts['policy']['coverage'].get('sourceDeclarationCoverage',{})
-                if declaration_coverage.get('omittedDeclarations',0):
-                    outcomes[relative]={'status':'failed','reason':'policy_declaration_inventory_incomplete'}
-                    error=PipelineError('policy_declaration_inventory_incomplete')
-                    error.semantic_failure={'path':relative,'sourceDigest':info['digest'],
-                        'sourceSpan':None,'omissions':[],'coverage':declaration_coverage}
-                    raise error
-                privacy_guard.ensure_public_safe(facts, context_roots=(repo, workspace))
-                parsed += 1
+                    facts["policy"] = pipeline_policy.extract_policy_rules(source, info["language"], relative, info["digest"],
+                        max_rules=min(256, budgets["max_policy_rules"]), max_ast_nodes=budgets["max_ast_nodes"],
+                        max_source_bytes=budgets['max_source_bytes'], source_encoding=source_encoding,
+                        max_declarations=min(256,max(0,budgets['max_file_records']-
+                            sum(len(facts.get(kind,{}).get(key,[])) for kind in ('semantics','documentation') for key in ('fragments','omissions')))))
+                    declaration_coverage=facts['policy']['coverage'].get('sourceDeclarationCoverage',{})
+                    if declaration_coverage.get('omittedDeclarations',0):
+                        outcomes[relative]={'status':'failed','reason':'policy_declaration_inventory_incomplete'}
+                        error=PipelineError('policy_declaration_inventory_incomplete')
+                        error.semantic_failure={'path':relative,'sourceDigest':info['digest'],
+                            'sourceSpan':None,'omissions':[],'coverage':declaration_coverage}
+                        raise error
+                    privacy_guard.ensure_public_safe(facts, context_roots=(repo, workspace))
+                    parsed += 1
+            except (adapters.AdapterError, core.DuplicateDeclarationError, policy_semantics.SemanticError,
+                    pipeline_documentation.DocumentationReviewError, PipelineError) as error:
+                retainable=(not isinstance(error, PipelineError) or str(error) in {
+                    'semantic_fragment_inventory_incomplete','documentation_inventory_incomplete',
+                    'policy_declaration_inventory_incomplete'})
+                if config.get('failureMode')!='retain' or not retainable:raise
+                facts=_failed_facts(relative,info,error)
+                privacy_guard.ensure_public_safe(facts,context_roots=(repo,workspace))
+                parsed+=1
             replaced_count = db.execute("SELECT count(*) FROM records WHERE path=?", (relative,)).fetchone()[0]
             count += _write_facts(db, facts) - replaced_count
-            outcomes[relative] = {"status": "analyzed", "reason": None}
+            outcomes[relative] = facts.get("analysisOutcome", {"status": "analyzed", "reason": None})
             receipt["completedFiles"] = parsed + reused + resumed
             completed_since_flush += 1
             if completed_since_flush >= 64:
@@ -1175,6 +1311,8 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
                 raise PipelineError("record_budget_exceeded")
             if completed_since_flush == 0 and sum(path.stat().st_size for path in stage.iterdir() if path.is_file()) > budgets["max_output_bytes"]:
                 raise PipelineError("output_budget_exceeded")
+        active_relative = None
+        phase = "semantic_dependencies"
         if old:
             old.__exit__(None, None, None)
             old = None
@@ -1191,7 +1329,9 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
             if abandoned.exists() or abandoned.is_symlink():
                 _hash_file(abandoned)
                 abandoned.unlink()
+        phase = "source_relationships"
         resolution = _resolve(connections, scratch, cancel, deadline)
+        phase = "coverage_aggregation"
         policy = _policy_snapshot(connections, receipt["snapshotId"], receipt["createdAt"], budgets["max_policy_rules"], cancel, deadline)
         semantic_coverage = _semantic_coverage(connections, cancel, deadline)
         documentation_coverage = _documentation_coverage(connections, cancel, deadline)
@@ -1227,6 +1367,7 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
                         yield json.loads(encoded)
             documentation_bindings = pipeline_documentation.RdfDocumentationBindings(documentation_rows(),
                 review=documentation_review, local_access=local_source_access)
+        phase = "rdf_projection"
         _rdf(stage, connections, receipt["snapshotId"], receipt["runId"], cancel, deadline,
             documentation_bindings=documentation_bindings)
         if documentation_bindings is not None:
@@ -1236,19 +1377,25 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
         record_count = sum(db.execute("SELECT count(*) FROM records").fetchone()[0] for db in connections)
         if record_count > budgets["max_records"]:
             raise PipelineError("record_budget_exceeded")
+        phase = "partition_integrity"
         for db in connections:
             db.commit()
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise PipelineError("sqlite_integrity_failed")
             db.close()
         connections.clear()
+        phase = "source_recheck"
         _checkpoint("before_source_recheck")
-        checked, checked_discovery = _discover(repo, config["sourceRoots"], budgets, cancel, deadline)
+        checked, checked_discovery = _discover(repo, config["sourceRoots"], budgets, cancel, deadline,inventory_policy=config.get('inventoryPolicy'),retain_failures=config.get('failureMode')=='retain')
         _, current_config = _config(workspace)
-        if checked != files or checked_discovery != discovery or _spec(config) != spec or current_config != config:
+        inventory_digest = _analysis_inventory_digest(discovery)
+        if checked != files or _analysis_inventory_digest(checked_discovery) != inventory_digest or _spec(config) != spec or current_config != config:
             raise PipelineError("source_or_generator_changed_during_analysis")
+        source_coverage["inventoryRecheck"] = _inventory_recheck(discovery, checked_discovery)
+        _atomic(stage / "coverage.json", source_coverage)
         if local_source_access is not None:
             _local_source_access(workspace, config, files, discovery)
+        phase = "artifact_seal"
         artifacts = {}
         output_size = 0
         for path in sorted(stage.iterdir()):
@@ -1267,13 +1414,14 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
                     "partitionCount": budgets["partition_count"], "rulesetDigest": policy["rulesetDigest"],
                     "coverage": {**{k:v for k,v in discovery.items() if k != "inventory"},
                                  "scopeDigest": source_coverage["scopeDigest"], "sourceProcessing": source_coverage["summary"],
-                                 "completeness": "PARTIAL", "analyzedFiles": len(files), "semanticComplete": False,
+                                 "analysisInventoryDigest": inventory_digest, "inventoryRecheck": source_coverage["inventoryRecheck"],
+                                 "completeness": "PARTIAL", "analyzedFiles": sum(v["status"]=="analyzed" for v in outcomes.values()), "failedFiles": sum(v["status"]=="failed" for v in outcomes.values()), "semanticComplete": False,
                                  "runtimeStatus": "runtime_unknown", "resolution": resolution,
                                  "semantics": semantic_coverage,
                                  "documentation": documentation_coverage,
                                  **({"literalReview": literal_review.summary()} if literal_review is not None else {}),
                                  **({"documentationReview": documentation_review.summary()} if documentation_review is not None else {}),
-                                 "calls": {k:v for k,v in java_index.summary().items() if k != "callsites"}},
+                                 "calls": scoped_java.summary() if scoped_java is not None else {k:v for k,v in java_index.summary().items() if k != "callsites"}},
                     "buildStats": {"parsedFiles": parsed, "reusedFiles": reused, "resumedFiles": resumed,
                                    "resolutionRebuilt": True, "workers": 1},
                     "rdfValidation": {"structural": "emitted", "independentParser": "not_run", "shacl": "not_run"},
@@ -1293,6 +1441,7 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
         os.replace(stage, destination)
         _sync_dir(destination.parent)
         _checkpoint("after_snapshot_rename")
+        phase = "publication"
         _publish(workspace, job / "receipt.json", receipt)
         result = status(workspace)
         result["status"] = "created" if previous is None else "updated"
@@ -1305,11 +1454,12 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
             _atomic(job / "receipt.json", receipt)
         raise
     except (PipelineError, adapters.AdapterError, privacy_guard.PrivacyError, core.OntologyError,
-            pipeline_documentation.DocumentationReviewError, sqlite3.Error) as exc:
+            pipeline_documentation.DocumentationReviewError, pipeline_policy.PolicyError, sqlite3.Error) as exc:
         import source_inventory
         if active_relative:
             if outcomes.get(active_relative, {}).get("status") != "failed":
-                outcomes[active_relative] = {"status": "failed", "reason": "parse_encoding_privacy_or_resource_failure"}
+                reason = 'policy_' + exc.code if isinstance(exc, pipeline_policy.PolicyError) else 'parse_encoding_privacy_or_resource_failure'
+                outcomes[active_relative] = {"status": "failed", "reason": reason}
         attempt = source_inventory.finish(discovery["inventory"], outcomes)
         if hasattr(exc, "semantic_failure"):
             attempt["semanticFailures"] = [exc.semantic_failure]
@@ -1318,6 +1468,10 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
         _atomic(workspace / "last-coverage-attempt.json", attempt)
         if receipt["status"] == "building":
             receipt["status"] = "failed"
+            code = str(exc) if isinstance(exc, PipelineError) else (
+                "policy_" + exc.code if isinstance(exc, pipeline_policy.PolicyError) else "source_validation_failed")
+            receipt["failure"] = {"phase": phase,
+                "code": code if re.fullmatch(r"[a-z0-9_]{1,100}", code) else "source_validation_failed"}
             _atomic(job / "receipt.json", receipt)
         raise
     finally:
@@ -1328,7 +1482,8 @@ def _build(workspace: Path, config: dict[str, Any], files: dict[str, Any], disco
 
 
 def initialize(repo_path: str | Path, workspace_path: str | Path, source_roots=None, *, label="Local ontology",
-               prepare_workspace=None, literal_review=None, documentation_review=None, local_source_access=None, **budgets) -> dict[str, Any]:
+               prepare_workspace=None, literal_review=None, documentation_review=None, local_source_access=None,
+               inventory_policy=None, java_scope="global", failure_mode="strict", **budgets) -> dict[str, Any]:
     # Trusted in-process initialization hook, never a model-supplied callable.
     # ACL provisioning must precede the first recoverable analysis checkpoint.
     if prepare_workspace is not None and not callable(prepare_workspace):
@@ -1346,6 +1501,13 @@ def initialize(repo_path: str | Path, workspace_path: str | Path, source_roots=N
     config = {"schemaVersion": 1, "mode": "pipeline", "workspaceId": "pw-" + uuid.uuid4().hex,
               "repositoryRoot": str(repo), "repositoryLabel": label, "sourceRoots": roots,
               "budgets": _budgets(budgets)}
+    if java_scope not in {'global','lexical-module'}:raise PipelineError('java_scope_invalid')
+    if java_scope!='global':config['javaScope']=java_scope
+    if failure_mode not in {'strict','retain'}:raise PipelineError('failure_mode_invalid')
+    if failure_mode!='strict':config['failureMode']=failure_mode
+    if inventory_policy is not None:
+        from inventory_policy import validate
+        config["inventoryPolicy"] = validate(inventory_policy)
     if not isinstance(label, str) or not 1 <= len(label) <= 120:
         raise PipelineError("repository_label_invalid")
     privacy_guard.ensure_public_safe(label, context_roots=(repo,))
@@ -1390,7 +1552,8 @@ def sync(workspace_path: str | Path, *, force: bool = False, cancel: Any = None,
         repo = _directory(config["repositoryRoot"])
         try:
             files, counts = _discover(repo, config["sourceRoots"], config["budgets"], cancel,
-                                      time.monotonic() + config["budgets"]["max_run_seconds"])
+                                      time.monotonic() + config["budgets"]["max_run_seconds"],
+                                      inventory_policy=config.get("inventoryPolicy"),retain_failures=config.get("failureMode")=="retain")
         except PipelineError as exc:
             if hasattr(exc, "inventory"):
                 _atomic(workspace / "last-coverage-attempt.json", exc.inventory)
@@ -1431,7 +1594,10 @@ def sync(workspace_path: str | Path, *, force: bool = False, cancel: Any = None,
                 with SnapshotReader(workspace, current["currentSnapshot"]) as reader:
                     same_discovery = all(reader.metadata["coverage"].get(key, 0) == counts.get(key, 0)
                                          for key in ("detectedFiles", "sourceBytes", "unsupportedFiles", "excludedFiles", "excludedDirectories"))
-                    if not force and same_discovery and reader.metadata["coverage"].get("scopeDigest") == counts["inventory"]["scopeDigest"] and reader.metadata["sourceFingerprint"] == _fingerprint(files) and reader.metadata["analysisSpecId"] == spec:
+                    inventory_matches = (reader.metadata["coverage"].get("analysisInventoryDigest") == _analysis_inventory_digest(counts)
+                        if reader.metadata["coverage"].get("analysisInventoryDigest") else
+                        same_discovery and reader.metadata["coverage"].get("scopeDigest") == counts["inventory"]["scopeDigest"])
+                    if not force and inventory_matches and reader.metadata["sourceFingerprint"] == _fingerprint(files) and reader.metadata["analysisSpecId"] == spec:
                         current["sourceLastVerifiedAt"] = _now()
                         _atomic(workspace / "state.json", current)
                         result = dict(reader.metadata)
@@ -1455,9 +1621,9 @@ def recover(workspace_path: str | Path, *, cancel: Any = None) -> dict[str, Any]
         job, receipt = pending[0]
         if receipt.get("workspaceId") != config["workspaceId"]:
             raise PipelineError("receipt_workspace_invalid")
-        files, counts = _discover(_directory(config["repositoryRoot"]), config["sourceRoots"], config["budgets"], cancel)
+        files, counts = _discover(_directory(config["repositoryRoot"]), config["sourceRoots"], config["budgets"], cancel,inventory_policy=config.get('inventoryPolicy'),retain_failures=config.get('failureMode')=='retain')
         spec = _spec(config)
-        if receipt["sourceFingerprint"] != _fingerprint(files) or receipt["analysisSpecId"] != spec or receipt.get("discovery") != counts:
+        if receipt["sourceFingerprint"] != _fingerprint(files) or receipt["analysisSpecId"] != spec or _analysis_inventory_digest(receipt["discovery"]) != _analysis_inventory_digest(counts):
             if _state(workspace).get("currentSnapshot") == receipt["snapshotId"]:
                 _publish(workspace, job / "receipt.json", receipt)
             else:
@@ -1560,6 +1726,9 @@ class SnapshotReader:
             self.connection.execute(f"ATTACH DATABASE ? AS p{i}", (_uri(self.directory / name),))
         self.connection.execute("PRAGMA query_only=ON")
         self._stable()
+        self.relationship_index_available=all(self.connection.execute(
+            f"SELECT count(*) FROM p{i}.sqlite_master WHERE type='table' AND name='relationships'").fetchone()[0]==1
+            for i in range(len(self.partitions)))
         return self
 
     def __exit__(self, exc_type, exc, tb):
@@ -1596,11 +1765,24 @@ class SnapshotReader:
         self._stable()
         return rows
 
-    def query(self, *, kind=None, term="", offset=0, limit=50, module=None, domain=None, record_ids=None):
-        if (type(offset) is not int or not 0 <= offset <= 1000000 or type(limit) is not int or not 1 <= limit <= 200
+    def query(self, *, kind=None, term="", offset=0, limit=50, module=None, domain=None, record_ids=None,
+              subject_id=None,object_id=None,predicate=None,path=None):
+        if (type(offset) is not int or not 0 <= offset <= max(1000000,self.config['budgets']['max_records']) or type(limit) is not int or not 1 <= limit <= 200
                 or not isinstance(term, str) or len(term) > 200):
             raise PipelineError("query_budget_invalid")
         where, args = [], []
+        relation_where=[];relation_args=[]
+        for column,value,maximum in (('subject',subject_id,256),('object',object_id,256),('predicate',predicate,100)):
+            if value is not None:
+                if not isinstance(value,str) or not 1<=len(value)<=maximum:raise PipelineError('relationship_selector_invalid')
+                relation_where.append(column+'=?');relation_args.append(value)
+        if relation_where:
+            if not self.relationship_index_available:raise PipelineError('snapshot_relationship_index_unavailable_reanalyze')
+            where.append('id IN (SELECT record_id FROM ('+self._union('relationships')+') WHERE '+' AND '.join(relation_where)+')')
+            args.extend(relation_args)
+        if path is not None:
+            if not isinstance(path,str) or len(path)>1024 or not core._portable_relative_path(path):raise PipelineError('query_path_selector_invalid')
+            where.append('path=?');args.append(path)
         if record_ids is not None:
             if not isinstance(record_ids, list) or not 1 <= len(record_ids) <= 100 or any(not isinstance(x, str) or not 1 <= len(x) <= 256 for x in record_ids) or len(set(record_ids)) != len(record_ids):
                 raise PipelineError("record_identity_selector_invalid")
@@ -1631,6 +1813,8 @@ class SnapshotReader:
                   "returned": len(records), "truncated": offset + len(records) < total,
                   "queryDigest": adapters.identifier("query", kind, term, module, domain, sorted(record_ids) if record_ids else None),
                   "nextOffset": offset + len(records) if offset + len(records) < total else None}
+        if relation_where or path is not None:
+            result['queryDigest']=adapters.identifier('source-relation-query',result['queryDigest'],subject_id,object_id,predicate,path)
         privacy_guard.ensure_public_safe(result, context_roots=(self.workspace,))
         if len(_json(result)) > 2 * 1024 * 1024:
             raise PipelineError("query_response_budget_exceeded")

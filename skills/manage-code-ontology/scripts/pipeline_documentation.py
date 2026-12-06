@@ -21,6 +21,8 @@ from urllib.parse import unquote
 
 if "privacy_guard" not in globals():
     import privacy_guard
+if 'source_lexical' not in globals():
+    import source_lexical
 
 FORMAT = "companion.reviewed-documentation.v1"
 PURPOSE = "private-policy-analysis"
@@ -474,7 +476,7 @@ def _target(context, path, digest, start, end):
 
 
 def extract_documentation(source, language, path, source_digest, review=None, java_type_context=None,
-                          max_fragments=MAX_FRAGMENTS, local_access=None):
+                          max_fragments=MAX_FRAGMENTS, local_access=None, source_encoding="utf-8"):
     """Return source claims with complete inventory/omission accounting.
 
     ``sourceText`` is the exact comment token including delimiters. Each record
@@ -489,9 +491,12 @@ def extract_documentation(source, language, path, source_digest, review=None, ja
             or (local_access is not None and not isinstance(local_access, LocalSourceAccess))):
         raise DocumentationReviewError("invalid_documentation_source")
     try:
-        encoded = source.encode("utf-8")
-    except UnicodeError:
+        encode_source=source_lexical.encode_source
+        encoded = encode_source(source, source_encoding)
+    except (UnicodeError, ValueError):
         raise DocumentationReviewError("invalid_documentation_source_encoding") from None
+    if source_encoding != "utf-8" and (review is not None or local_access is not None):
+        raise DocumentationReviewError("review_requires_original_utf8_source")
     fragments, omissions = [], []
     detected = 0; lexical_complete = True; seen = set()
     matches = review._bind(path, encoded, source_digest) if review else {}
@@ -506,14 +511,15 @@ def extract_documentation(source, language, path, source_digest, review=None, ja
         tokens = [("unsupported", 0, len(source), initial_reason)]
     else:
         tokens = _comments(source)
-    char_cursor = byte_cursor = 0
+    char_cursor = 0
+    byte_cursor = len(encode_source("", source_encoding))
     line = 1
     fragment_omitted = 0
     for kind, start, end, reason in tokens:
         before = source[char_cursor:start]
-        byte_start = byte_cursor + len(before.encode("utf-8"))
+        byte_start = byte_cursor + len(encode_source(before, source_encoding, fragment=True))
         raw = source[start:end]
-        byte_end = byte_start + len(raw.encode("utf-8"))
+        byte_end = byte_start + len(encode_source(raw, source_encoding, fragment=True))
         line += len(re.findall(r"\r\n|\r|\n", before))
         line_end = line + len(re.findall(r"\r\n|\r|\n", raw))
         char_cursor, byte_cursor = end, byte_end

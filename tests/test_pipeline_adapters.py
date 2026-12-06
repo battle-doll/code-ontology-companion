@@ -15,6 +15,20 @@ def analyze(path, source, **options):
 
 
 class AdapterTests(unittest.TestCase):
+    def test_python_graph_relations_preserve_predicate_and_target_direction(self):
+        facts=analyze('synthetic.py','def helper():\n    return 1\n\ndef entry():\n    return helper()\n')
+        symbols={r['id']:r for r in facts['records']if r['kind']=='symbol'}
+        entry=next(r for r in symbols.values()if r.get('type')=='Function'and r['name']=='entry')
+        assertions=[r for r in facts['records']if r['kind']=='assertion']
+        self.assertTrue(any(r['predicate']=='DECLARES'for r in assertions))
+        call=next(r for r in assertions if r['predicate']=='CALLS')
+        self.assertEqual(call['subject'],entry['id'])
+        self.assertEqual(symbols[call['object']]['qualifiedName'],'synthetic.helper')
+        self.assertEqual(symbols[call['object']]['type'],'ExternalCallable')
+        self.assertTrue(all(r['subject']in symbols and r['object']in symbols for r in assertions))
+        self.assertTrue(all(r['object']not in {'CALLS','DECLARES'}for r in assertions))
+        self.assertTrue(all(r['status']=='runtime_unknown'for r in assertions))
+
     def test_each_language_declarations_and_imports(self):
         fixtures = {
             'demo.py': ('import demo\ndef Build():\n    return 1\n', 'Build'),

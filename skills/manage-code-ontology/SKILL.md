@@ -7,13 +7,17 @@ description: Generate a local ontology pipeline from authorized code, query seal
 
 [English](SKILL.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/SKILL_GUIDE.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/SKILL_GUIDE.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/SKILL_GUIDE.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/SKILL_GUIDE.md)
 
-Version 0.9.3 provides a human-facing 3D workbench and structured evidence for AI clients. Use it to reverse-engineer an existing authorized codebase without importing, building, testing, or running the target. Deterministic analysis and local MCP make no direct network requests.
+Version 0.10.0 provides a human-facing 3D workbench and structured evidence for AI clients. Use it to reverse-engineer an existing authorized codebase without importing, building, testing, or running the target. Deterministic analysis and local MCP make no direct network requests.
 
 ## Resolve the trusted bundle
 
 Resolve the installed directory containing this SKILL.md. Verify `scripts/companion.py`, `scripts/code_ontology_core.py`, `scripts/local_llm.py`, `scripts/code_reference.py`, and `scripts/large_project.py` are regular files inside that exact bundle. Use Python 3.9 or newer; on Windows use an existing `py -3` interpreter if needed. Never execute same-named helpers from the target repository. The examples below use `$COMPANION` for that verified absolute companion.py path and `$REFERENCE` for code_reference.py.
 
 ## Choose the shortest applicable workflow
+
+- SQL/MyBatis compatibility: see [SQL/MyBatis boundaries](references/sql-mybatis.md). Check parser compatibility before a whole-source pipeline build; parsing, declaration inventory and static SQL candidates have separate coverage denominators.
+- Servlet deployment descriptors: see [web.xml boundaries](references/web-xml.md). Extract declared servlet/filter mappings and URL patterns with source evidence; retain unsupported settings and runtime registration as unresolved.
+- Enterprise UI/build/schema knowledge: read [enterprise-source-knowledge.md](references/enterprise-source-knowledge.md) for JSP/Nexacro, Gradle, documented schemas, lexical Java scopes, explicit failure accounting and bounded enterprise capacity. Use source-view `ontology_pipeline_search` with exact `subject_id`, `object_id`, `predicate` or relative `path` filters to follow sealed evidence without reopening source; candidate links never establish execution or a DB association.
 
 - New multilingual or policy knowledge pipeline: read [pipeline.md](references/pipeline.md). Use the trusted `analyze --repo ... --workspace ... --authorized` command after source-read authorization; `refresh` updates the same workspace. Select a new private workspace outside source. HTML/export requires a configured private identity-deny profile. Use `--no-html` for analysis only.
 - Pipeline queries: select a registered `pipeline` workspace and pin the concrete snapshot from `ontology_pipeline_status`. Use the eight pipeline/policy tools only when exposed. Preserve typed context, unsupported boundaries and policy authority; never infer a global maximum from sampled cases. Trusted launch configuration binds access principals; tool input cannot assign roles. Do not silently transmit local knowledge to remote models.

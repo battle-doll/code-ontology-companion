@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "code-ontology-companion": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "-E",
+        "-s",
+        "-B",
+        "${PLUGIN_ROOT}/mcp/server.py"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

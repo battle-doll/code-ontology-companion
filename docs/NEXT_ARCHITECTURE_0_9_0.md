@@ -1,3 +1,5 @@
+> Historical design reference; current Enterprise behavior is documented above. The retained 0.9.0 plan is not the current runtime version or proof that every planned feature is implemented. [Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
 # Next architecture: planned 0.9.0
 
 > 0.9.0 adds the disk-partitioned pipeline, sealed policy knowledge and owner-default access controls. In 0.9.2, the complete package has **20 read-only MCP tools (12 legacy + 8 pipeline)**. The workflow below describes legacy compatibility unless a pipeline command is named; use the implementation guide for new multilingual/policy workspaces. [0.9.0](PIPELINE_0_9_0.md)

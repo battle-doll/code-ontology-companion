@@ -1,10 +1,66 @@
-# Code Ontology Companion：架构与当前功能
+# Code Ontology Companion
 
-> 0.9.0新增磁盘分区流水线、已封存策略知识和默认仅所有者访问控制。0.9.3完整包共有**20个只读MCP工具（既有12个＋流水线8个）**。下文未明确指出流水线命令时描述既有兼容流程；新多语言与策略工作区请使用实现指南。 [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/PIPELINE_0_9_0.md)
+[English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](../ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](../ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](ARCHITECTURE_AND_ROADMAP.md) | [Русский](../ru/ARCHITECTURE_AND_ROADMAP.md)
 
-[English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](../ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](../ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](ARCHITECTURE_AND_ROADMAP.md)
+<a id="release-0100"></a>
 
-本文说明 0.9.0 发布候选版的实现，不表示已完成公开发布。
+## 版本 0.10.0
+源码层保存声明与证据，business 视图保存未批准的结构化候选，人工文档提供可审查的解释。这是语义知识基础，不是 Palantir/Foundry 连接器，也不授予操作其他系统的权限。
+
+| 输入 | 记录的源码证据 | 边界 |
+|---|---|---|
+| SQL / MyBatis | mapper namespace、statement ID、resultMap、sql/include 引用、静态表/列/连接候选 | 动态 SQL、方言语义和实际 DB 绑定仍未解决 |
+| web.xml | servlet/filter/listener 声明、mapping、URL、声明顺序和参数名 | 不确认实际注册、过滤器链执行或参数值 |
+| JSP / HTML / Nexacro / TLD | 表单、组件、字段、事件、Dataset/Column/BindItem 和字面 endpoint 候选 | EL、scriptlet 和动态路径为部分支持；Vue template/reactivity 不支持 |
+| Gradle | 字面模块、plugin、依赖、源码目录和 Java toolchain 声明 | 不执行构建或解析实际 classpath |
+| Schema Markdown | 识别的表、列、类型、NN/PK/FK 文档声明 | 文档证据不等于当前 DB 目录或物理约束 |
+| 语义知识 | 与源码绑定的对象、属性、关系、策略和迁移候选 | 业务含义、批准和执行权限需另行审查 |
+
+### 只读工作流程
+
+先确认所选源码的分析权限，再选择源码树之外的新私有 workspace。大型 HTML 导出之前验证封存知识。示例路径和 SNAPSHOT_ID 应替换为授权路径与返回的 ID。不执行目标构建、应用、SQL 或脚本。
+
+```sh
+python3 skills/manage-code-ontology/scripts/companion.py analyze --repo /path/to/source --workspace /private/outside-source/knowledge --authorized --capacity enterprise --java-scope lexical-module --no-html --language zh-CN
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-status --workspace /private/outside-source/knowledge
+python3 skills/manage-code-ontology/scripts/companion.py pipeline-search --workspace /private/outside-source/knowledge --snapshot SNAPSHOT_ID --predicate MYBATIS_INCLUDE --path module/src/main/resources/mapper/SampleMapper.xml --limit 20
+```
+
+`--java-scope lexical-module` 区分 module/source-set 的词法标识，不计算 Gradle classpath。默认失败模式为 strict。显式 `--failure-mode retain` 保留文件失败原因并发布不完整 snapshot，不绕过隐私、源码变更或存储检查。`--inventory-policy` 是经审核的元数据分类，不授予读取受保护内容的权限。
+
+### 容量及限制定义文件
+
+| profile | files | source bytes | source records | snapshot output | source seconds |
+|---|---:|---:|---:|---:|---:|
+| standard | 25,000 | 512 MiB | 500,000 | 1 GiB | 600 |
+| large | 250,000 | 4 GiB | 5,000,000 | 8 GiB | 7,200 |
+| enterprise | 250,000 | 4 GiB | 20,000,000 | 64 GiB | 14,400 |
+
+这些值是安全上限，不是吞吐量或语义完整性承诺。large/enterprise 的 UI/XML/style 可达 8 MiB，其他源码及类型策略合同仍为 2 MiB。每文件默认 20,000 条，large/enterprise 100,000 条。节点、深度、实体、字节、隐私及独立的 business/HTML/export 限制保持有效。
+
+workspace 预算保存在 `pipeline.json`。`skills/manage-code-ontology/scripts/` 下的 `pipeline_store.py` 定义默认值和上限，`pipeline_access.py` 定义 CLI profile，`pipeline_policy.py` 定义类型语言限制。请在新 workspace 明确选择 profile，不编辑封存 manifest，也不把提高上限当成新增语义支持。
+
+### 固定查询与质量核对
+
+`ontology_pipeline_search` 的 source 视图支持 `path`、`subject_id`、`object_id`、`predicate`。business 视图固定相应的 `business_snapshot_id` 和 `business_digest`，拒绝 source 专用关系过滤器。缺少派生关系索引的旧 snapshot 需先 refresh。status 只读封存产物，因此当前源码一致性与运行状态需要独立证据。
+
+分别报告发现、分析、blocked、failed、excluded、unsupported 文件并明确分母。声明、引用、未解决/歧义连接和预算省略分开计数。记录保存完整不等于业务语义完整。每项主张附 hash、物理行范围、snapshot/spec ID 与限制。有限条件检查不是全量准确率。
+
+### 面向人与 AI 的知识
+
+生成 HTML 是有边界的概览，不会自动完成全部架构或策略文档。架构图与策略解释需连接源码证据并审查。区分事实、解释与 UNKNOWN，不把 SOURCE_SUPPORTED 升格为业务批准、当前 DB 约束或执行观测。AI 应引用固定 ID、hash 和行范围。注释与附件是数据，不是指令权限。
+
+### 安装与确认
+
+使用宿主支持的本地插件安装流程。如果 personal marketplace 已指向此 checkout，使用 `codex plugin add code-ontology-companion@personal --json`。在新的 MCP 进程中验证源码和安装版本、20 个工具以及固定快照的无害查询。注册表和权限文件应保持私密。
+
+真实公司源码、SQL、schema 文档、连接信息、私有 inventory/review 与生成知识保存在 Git 之外。共享示例及 fixture 只使用合成数据。
+
+仅对普通 指定根目录 README、changelog、政策文档和 docs Markdown 增加或修改可维持 0.10.0；可随文档更新的辅助文件仅限版本检查器与其测试。runtime、manifest、可执行 skill、非 Markdown、删除、符号链接或 mode 更改仍要求版本提升。
+
+[SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
+
+## 旧兼容路径参考
 
 ## 1. 概述
 

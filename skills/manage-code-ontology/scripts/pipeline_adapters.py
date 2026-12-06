@@ -10,13 +10,12 @@ import hashlib
 import hmac
 import json
 import re
-import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
 from typing import Any
 
 import code_ontology_core as core
 
-ADAPTER_VERSION = "pipeline-adapters-1"
+ADAPTER_VERSION = "pipeline-adapters-4"
 LANGUAGES = {".py": "Python", ".java": "Java", ".js": "JavaScript", ".mjs": "JavaScript",
              ".cjs": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
              ".sql": "SQL", ".xml": "XML", ".vue": "Vue", ".kt": "Kotlin", ".kts": "Kotlin",
@@ -25,6 +24,9 @@ LANGUAGES = {".py": "Python", ".java": "Java", ".js": "JavaScript", ".mjs": "Jav
              ".swift": "Swift", ".dart": "Dart", ".rb": "Ruby", ".scala": "Scala",
              ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".ksh": "Shell",
              ".ps1": "PowerShell", ".psm1": "PowerShell", ".psd1": "PowerShell"}
+LANGUAGES.update({".jsp":"UI", ".jspf":"UI", ".tag":"UI", ".tld":"UI",
+                  ".html":"UI", ".htm":"UI", ".xfdl":"UI", ".xadl":"UI", ".xjs":"UI",
+                  ".gradle":"Gradle", ".md":"SchemaDocument", ".wsdl":"XML", ".xsd":"XML", ".css":"Style"})
 CONFIG_SUFFIXES = {".json", ".yaml", ".yml", ".toml", ".properties", ".ini", ".cfg"}
 _IDENTIFIER = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*(?:[./:-][A-Za-z0-9_$@-]+)*$")
 
@@ -42,6 +44,7 @@ def identifier(*parts: Any) -> str:
 
 
 def language_for(path: str) -> str | None:
+    if path.lower().endswith('.gradle.kts'):return 'Gradle'
     suffix = PurePosixPath(path).suffix.lower()
     return LANGUAGES.get(suffix, "Config" if suffix in CONFIG_SUFFIXES else None)
 
@@ -57,6 +60,12 @@ def _name(node: ast.AST) -> str:
 
 def _masked(source: str, language: str = "") -> str:
     """Discard comments and string/template contents while retaining line offsets."""
+    if language in {"JavaScript", "TypeScript", "Vue"}:
+        from source_lexical import javascript_mask, LexicalError
+        try:
+            return javascript_mask(source)
+        except LexicalError as error:
+            raise AdapterError(str(error)) from None
     result = list(source)
     i = 0
     while i < len(source):
@@ -104,13 +113,16 @@ def _masked(source: str, language: str = "") -> str:
 
 
 def analyze_file(relative_path: str, source: str, source_digest: str, *, resource_key: bytes | None = None,
-                 max_records: int = 20000, max_ast_nodes: int = 20000) -> dict[str, Any]:
+                 max_records: int = 20000, max_ast_nodes: int = 20000, max_source_bytes: int = 2*1024*1024) -> dict[str, Any]:
     if (not isinstance(relative_path, str) or not core._portable_relative_path(relative_path)
             or not re.fullmatch(r"[a-f0-9]{64}", source_digest)):
         raise AdapterError("invalid_file_identity")
-    if len(source.encode("utf-8")) > core.MAX_SOURCE_BYTES:
-        raise AdapterError("source_budget_exceeded")
     language = language_for(relative_path)
+    if type(max_source_bytes) is not int or not 1<=max_source_bytes<=8*1024*1024:
+        raise AdapterError('source_budget_invalid')
+    ceiling=max_source_bytes if language in {'UI','XML','Style'} else min(max_source_bytes,core.MAX_SOURCE_BYTES)
+    if len(source.encode("utf-8")) > ceiling:
+        raise AdapterError("source_budget_exceeded")
     if language in {"Shell", "PowerShell"} or (language is None and re.match(r"^#![^\r\n]*(?:/|\s)(?:bash|sh|zsh|ksh)(?:\s|$)", source)):
         from pipeline_shell import analyze_shell
         return analyze_shell(relative_path, source, source_digest, max_records=max_records, max_ast_nodes=max_ast_nodes)
@@ -122,6 +134,7 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
     record_occurrences: dict[tuple[str, str, int, str], int] = {}
     imports: list[dict[str, str]] = []
     limitations: set[str] = set()
+    adapter_coverage: dict[str, Any] = {}
     exports: list[str] = []
     file_id = identifier("file", relative_path)
     module_name = relative_path.rsplit(".", 1)[0].replace("/", ".")
@@ -186,8 +199,8 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
                 metadata=metadata, basis="observed")
             if node["type"] in {"Function", "Class"}:
                 exports.append(node.get("qualified_name", node["name"]))
-        for subject, predicate, target in sorted(graph.edges):
-            evidence = graph.edge_evidence.get((subject, predicate, target), [])
+        for subject, target, predicate in sorted(graph.edges):
+            evidence = graph.edge_evidence.get((subject, target, predicate), [])
             line = int(evidence[0].get("line_start", 1)) if evidence else 1
             add("assertion", predicate, line, key=subject + target,
                 subject=node_ids.get(subject, subject), predicate=predicate,
@@ -238,30 +251,49 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
                          value=node.args[0].value if node.args and isinstance(node.args[0], ast.Constant) else None,
                          declaredTTLSeconds=ttl, keyShape="opaque", valueCollected=False)
         limitations.update(("dynamic_dispatch_unresolved", "runtime_unknown"))
-    elif language == "XML":
-        if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", source, re.I):
-            raise AdapterError("external_xml_declaration_forbidden")
+    elif language == "UI":
+        from pipeline_ui import analyze_ui
         try:
-            root = ET.fromstring(source)
-        except (ET.ParseError, RecursionError):
-            raise AdapterError("xml_syntax_error") from None
-        stack = [(root, 0)]
-        count = 0
-        while stack:
-            element, depth = stack.pop()
-            count += 1
-            if count > max_ast_nodes or depth > 100:
-                raise AdapterError("xml_budget_exceeded")
-            stack.extend((child, depth + 1) for child in element)
-            tag = element.tag.rsplit("}", 1)[-1]
-            if root.tag.rsplit("}", 1)[-1] == "mapper" and tag in {"select", "insert", "update", "delete", "resultMap", "sql"}:
-                name = element.attrib.get("id", "")
-                if _IDENTIFIER.fullmatch(name):
-                    line = source[:source.find('id="' + name + '"')].count("\n") + 1
-                    add("framework", name, line, framework="MyBatis", operation=tag,
-                        resolution="declared", dynamic=any(child.tag in {"if", "choose", "foreach", "bind"} for child in element.iter()),
-                        limitations=["dynamic_sql_and_execution_association_unresolved"])
-        limitations.add("xml_mapping_only")
+            adapter_coverage['ui']=analyze_ui(relative_path,source,source_digest,add,file_id,max_nodes=max_ast_nodes)
+        except ValueError as error:
+            raise AdapterError(str(error)) from None
+        limitations.update(('ui_declared_subset','dynamic_dispatch_and_rendering_unresolved'))
+    elif language == "Gradle":
+        from pipeline_build_schema import analyze_gradle
+        try:
+            adapter_coverage['gradle']=analyze_gradle(relative_path,source,add,file_id,max_nodes=max_ast_nodes)
+        except ValueError as error:
+            raise AdapterError(str(error)) from None
+        limitations.add('build_and_classpath_not_executed')
+    elif language == "SchemaDocument":
+        from pipeline_build_schema import analyze_schema_document
+        try:
+            adapter_coverage['schemaDocument']=analyze_schema_document(relative_path,source,add,file_id,max_rows=max_ast_nodes)
+        except ValueError as error:
+            raise AdapterError(str(error)) from None
+        limitations.add('document_claims_not_live_schema_or_instructions')
+    elif language == "Style":
+        add('framework','StyleSheet',framework='CSS',subject=file_id,resolution='metadata_only',
+            limitations=['css_cascade_and_computed_style_unresolved'])
+        limitations.add('style_metadata_only')
+    elif language == "XML":
+        from pipeline_sql_xml import xml_facts, SqlXmlError
+        try:
+            adapter_coverage["xml"] = xml_facts(source, add, file_id, max_ast_nodes)
+        except SqlXmlError as error:
+            raise AdapterError(str(error)) from None
+        if "webApp" in adapter_coverage["xml"]:
+            limitations.update(("web_descriptor_declared_subset", "web_fragments_annotations_programmatic_registration_and_execution_unresolved"))
+        else:
+            limitations.update(("xml_mapping_only", "dynamic_sql_and_execution_association_unresolved"))
+    elif language == "SQL":
+        from pipeline_sql_xml import sql_facts, source_lines, SqlXmlError
+        try:
+            adapter_coverage["sql"] = sql_facts(source, source_lines(source), add, file_id)
+        except SqlXmlError as error:
+            raise AdapterError(str(error)) from None
+        exports.extend(r["qualifiedName"] for r in records if r.get("type") == "SqlRelation")
+        limitations.add("sql_dialect_dynamic_sql_procedures_unresolved")
     elif language == "Config":
         # Configuration invalidates resolution without persisting configuration
         # values, executing constructors, or interpreting secret-bearing content.
@@ -300,15 +332,11 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
                         framework="SpringBoot" if match.group(1) == "SpringBootApplication" else "Spring",
                         resolution="declared_candidate", limitations=["annotation_binding_unverified"])
             limitations.add("java_conservative_syntax_not_type_resolution")
-        elif language == "SQL":
-            for match in re.finditer(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW)\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][\w.]*)", masked, re.I):
-                exports.append(match.group(1))
-                add("symbol", match.group(1), masked[:match.start()].count("\n") + 1, type="SqlRelation", qualifiedName=match.group(1))
-            for match in re.finditer(r"\b(?:FROM|JOIN|UPDATE|INTO)\s+([A-Za-z_][\w.]*)", masked, re.I):
-                add("assertion", "SQL_REFERENCES", masked[:match.start()].count("\n") + 1,
-                    subject=file_id, predicate="SQL_REFERENCES", targetName=match.group(1), resolution="unresolved")
-            limitations.add("sql_dialect_dynamic_sql_procedures_unresolved")
+            from pipeline_java_routes import java_route_facts
+            adapter_coverage["javaRoutes"] = java_route_facts(source, add, file_id, masked, core)
         elif language in {"JavaScript", "TypeScript", "Vue"}:
+            from pipeline_ui import analyze_ui_script
+            adapter_coverage['uiScript']=analyze_ui_script(relative_path,text,add,file_id)
             for match in re.finditer(r"\b(?:export\s+(?:default\s+)?)?(?:async\s+)?(class|interface|function|enum|type)\s+([A-Za-z_$][\w$]*)", masked):
                 exports.append(match.group(2))
                 add("symbol", match.group(2), masked[:match.start()].count("\n") + 1,
@@ -373,5 +401,6 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
              "coverage": {"detected": 1, "analyzed": 1, "unsupported": 0, "excluded": 0,
                           "syntax": "ast" if language == "Python" else "declared_subset",
                           "semanticComplete": False, "limitations": sorted(limitations)}}
+    facts["coverage"].update(adapter_coverage)
     core.privacy_guard.ensure_public_safe(facts)
     return facts

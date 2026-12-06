@@ -1,6 +1,6 @@
 # 贡献指南
 
-[English](../../CONTRIBUTING.md) | [한국어](../ko/CONTRIBUTING.md) | [日本語](../ja/CONTRIBUTING.md) | [简体中文](CONTRIBUTING.md)
+[English](../../CONTRIBUTING.md) | [한국어](../ko/CONTRIBUTING.md) | [日本語](../ja/CONTRIBUTING.md) | [简体中文](CONTRIBUTING.md) | [Русский](../ru/CONTRIBUTING.md)
 
 贡献必须保留确定性、本地优先和最小权限的默认设置。
 
@@ -17,7 +17,7 @@ python3 scripts/validate_package.py
 
 ## 版本与发布记录
 
-每项受跟踪的发布变更都需要新的 A.B.C 产品版本和注明日期的 `CHANGELOG.md` 条目。A 表示完全不同的产品，B 表示同一产品的大规模变更，C 表示部分功能改进或修正。仅增加功能不要求提高 B。当前工作保留 0.8.x 系列。CI 将 PR 与基准分支、main push 与上一修订比较；候选版本必须高于规范化的基准版本，带日期的新条目必须位于首位。只有明确记录的未发布 0.9.0 候选基准对应为 0.8.2，这不允许任意降低版本号。保留已发布标签、提交哈希、压缩包标识及历史证据。
+Enterprise 源码版本为0.10.0。发布变更需要新的 A.B.C 和带日期的 `CHANGELOG.md` 条目；A表示不同产品，B表示同一产品的大规模变更，C表示部分改进或修正。指定根文档和 `docs/**/*.md` 的普通文件新增或编辑可保留版本。只有 `scripts/validate_version_bump.py` 和 `tests/test_version_bump.py` 可随文档更新一同免于升版。运行代码、manifest、可执行技能/指令、非Markdown、删除、符号链接和模式变更仍须升版。CI将PR与基准、main push与上一revision比较。仅固定的历史未发布0.9.0基准对应0.8.2；禁止任意降版或改写已发布标签、提交哈希和归档历史。
 
 发布版本前：
 
@@ -40,3 +40,5 @@ python3 scripts/validate_package.py
 公开PR前需要实际GitHub账户邮箱保护的最新可信确认记录，并审计全部选定源码与服务生成commit ref。本地git设置、手动声明、合成测试和仅HEAD检查不能替代。保留ref泄露在服务确认移除之前仍未解决。公开开发者身份可能显示battle-doll之外个人信息时，官方上传、提交和发布使用HOLD。不创建身份上传功能、telemetry或额外HTML报告。
 
 参见[隐私操作](PRIVACY_OPERATIONS.md)。测试、服务确认、上传、提交、批准和发布分别作为证据。
+
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).

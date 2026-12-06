@@ -1199,7 +1199,7 @@ def enrich(facts, index):
     path = facts["path"]
     if index.files[path]["sourceHash"] != facts["sourceDigest"]:
         raise adapters.AdapterError("java_source_binding_mismatch")
-    records = [r for r in facts["records"] if r["kind"] == "framework" or
+    records = [r for r in facts["records"] if r["kind"] == "framework" or r.get("sourceAdapter") == "java-routes-1" or
                (r["kind"] == "symbol" and r.get("type") == "File")]
 
     def symbol_id(identity):

@@ -19,6 +19,8 @@ from pathlib import PurePosixPath
 from typing import Any
 
 import privacy_guard
+if 'source_lexical' not in globals():
+    import source_lexical
 
 
 SCHEMA_VERSION = 1
@@ -27,6 +29,7 @@ RULESET_AUTHORITY = "typed-static-v1"
 DECLARATION_EXTRACTOR_VERSION = "source-policy-declarations-1"
 DOMAINS = ("product", "order", "display", "claim", "settlement", "delivery")
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
+MAX_METADATA_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_AST_NODES = 20_000
 MAX_AST_BUDGET = 200_000
 MAX_RULES = 256
@@ -546,7 +549,7 @@ class _BooleanGrammar:
         return ast.Module(body=self.classes+self.functions, type_ignores=[]), self.issues
 
 
-def extract_policy_rules(source: str, language: str, relative_path: str, source_digest: str, *, max_rules=MAX_RULES, max_ast_nodes=MAX_AST_NODES, max_declarations=MAX_RULES) -> dict:
+def extract_policy_rules(source: str, language: str, relative_path: str, source_digest: str, *, max_rules=MAX_RULES, max_ast_nodes=MAX_AST_NODES, max_declarations=MAX_RULES, max_source_bytes=MAX_SOURCE_BYTES, source_encoding="utf-8") -> dict:
     """Compile actual source; all failures are bounded categories without text."""
     path = _relative_path(relative_path)
     if not isinstance(source, str) or not isinstance(language, str) or not isinstance(source_digest, str):
@@ -554,6 +557,10 @@ def extract_policy_rules(source: str, language: str, relative_path: str, source_
     if type(max_rules) is not int or not 1 <= max_rules <= MAX_RULES or type(max_ast_nodes) is not int or not 1 <= max_ast_nodes <= MAX_AST_BUDGET:
         raise PolicyError("invalid_arguments")
     if type(max_declarations) is not int or not 0<=max_declarations<=MAX_RULES:raise PolicyError("invalid_arguments")
+    if (type(max_source_bytes) is not int or not 1 <= max_source_bytes <= MAX_METADATA_SOURCE_BYTES
+            or not isinstance(source_encoding, str)):
+        raise PolicyError("invalid_arguments")
+    language = {"py": "Python", "python": "Python", "java": "Java", "typescript": "TypeScript", "ts": "TypeScript"}.get(language.casefold(), language)
     grammar = None
     seen = []
     function_outcomes = {}
@@ -576,10 +583,11 @@ def extract_policy_rules(source: str, language: str, relative_path: str, source_
             'unknownDenominator':not grammar.module_complete,'businessPolicyComplete':False,
             'reasons':sorted(grammar.issues & {'unsupported_typescript_declaration','typescript_declaration_inventory_budget'})}
     try:
-        raw = source.encode("utf-8")
-    except UnicodeError:
+        raw = source_lexical.encode_source(source, source_encoding)
+    except (UnicodeError, ValueError):
         raise PolicyError("invalid_arguments") from None
-    if len(raw) > MAX_SOURCE_BYTES:
+    source_limit = min(max_source_bytes, MAX_SOURCE_BYTES) if language in {"Python", "Java", "TypeScript"} else max_source_bytes
+    if len(raw) > source_limit:
         raise PolicyError("source_quota")
     digest = source_digest.removeprefix("sha256:")
     if not _DIGEST.fullmatch(digest) or hashlib.sha256(raw).hexdigest() != digest:
@@ -641,7 +649,6 @@ def extract_policy_rules(source: str, language: str, relative_path: str, source_
             "inventoryComplete": recorded == recognized and not enumeration_unknown,
             "unknownDenominator": bool(enumeration_unknown), "wholeSourceFunctionDenominator": "UNKNOWN",
             "businessPolicyComplete": False, "reasons": sorted(reasons)})
-    language = {"py": "Python", "python": "Python", "java": "Java", "typescript": "TypeScript", "ts": "TypeScript"}.get(language.casefold(), language)
     if language not in {"Python", "Java", "TypeScript"}:
         coverage["reasons"] = ["unsupported_policy_language"]
         function_processing([], enumeration_unknown=True, fallback_reason="unsupported_policy_language")

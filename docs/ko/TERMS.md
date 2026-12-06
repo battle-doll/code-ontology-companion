@@ -27,3 +27,5 @@ static graph는 reflection, generated code, dependency injection, framework conf
 source는 Apache-2.0에 따라 license됩니다. 본 약관은 plugin service/workflow의 사용을 규율하며 해당 software license가 부여한 권리를 축소하지 않습니다.
 
 이 독립 프로젝트는 OpenAI, Broadcom, VMware, Spring project, Oracle 또는 Python Software Foundation과 제휴하지 않으며 이들의 보증을 받지 않습니다.
+
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).

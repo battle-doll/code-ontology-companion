@@ -18,6 +18,8 @@ from typing import Any
 
 if "privacy_guard" not in globals():
     import privacy_guard
+if 'source_lexical' not in globals():
+    import source_lexical
 if "policy_java_flow" not in globals():
     import policy_java_flow
 if "policy_java_contracts" not in globals():
@@ -599,7 +601,7 @@ def _walk_references(expression: Any) -> list[str]:
 def extract_semantics(source: str, language: str, path: str, source_digest: str,
                       *, max_fragments: int = MAX_FRAGMENTS, java_type_context=None, literal_review=None,
                       defer_external_dependencies: bool = False, max_source_relations: int = 40_000,
-                      source_relation_context=None) -> dict[str, Any]:
+                      source_relation_context=None, source_encoding="utf-8") -> dict[str, Any]:
     """Return a bounded fragment inventory; never reread source or evaluate it.
 
     `represented` means the restricted expression grammar retained the syntax,
@@ -616,8 +618,9 @@ def extract_semantics(source: str, language: str, path: str, source_digest: str,
             or (source_relation_context is not None and type(source_relation_context) is not SourceRelationBuildContext)):
         raise SemanticError("invalid_semantic_arguments")
     try:
-        raw = source.encode("utf-8")
-    except UnicodeError:
+        encode_source=source_lexical.encode_source
+        raw = encode_source(source, source_encoding)
+    except (UnicodeError, ValueError):
         raise SemanticError("source_encoding_invalid") from None
     if len(raw) > MAX_SOURCE_BYTES:
         raise SemanticError("source_budget_exceeded")
@@ -630,15 +633,21 @@ def extract_semantics(source: str, language: str, path: str, source_digest: str,
         raise SemanticError("java_type_context_binding_mismatch")
     if literal_review is not None and any(not callable(getattr(literal_review, name, None)) for name in ("bind_source", "reject", "coverage")):
         raise SemanticError("literal_review_binding_invalid")
+    if literal_review is not None and source_encoding != "utf-8":
+        raise SemanticError("review_requires_original_utf8_source")
     literal_binding = literal_review.bind_source(path, source, source_digest) if literal_review is not None else None
     coverage = {"scope": "detected_java_expression_fragments", "detectedFragments": 0,
                 "representedFragments": 0, "partialFragments": 0, "unsupportedFragments": 0,
                 "recordedFragments": 0, "inventoryComplete": False, "semanticComplete": False,
                 "wholePolicyDenominator": "UNKNOWN", "businessPolicyComplete": False,
                 "complete": False, "reasons": []}
+    # str.splitlines also treats vertical tabs and other control characters as
+    # lines. They are not physical CR/LF source lines and must not shift evidence.
+    source_breaks = source.count("\n") + source.count("\r") - source.count("\r\n")
+    source_end_line = max(1, source_breaks + int(not source.endswith(("\n", "\r"))))
     result = {"schemaVersion": 1, "extractorVersion": EXTRACTOR_VERSION, "path": path,
               "sourceDigest": source_digest, "language": language, "sourceLength": len(source),
-              "sourceSpan": {"lineStart": 1, "lineEnd": max(1, len(source.splitlines()))},
+              "sourceSpan": {"lineStart": 1, "lineEnd": source_end_line},
               "fragments": [], "omissions": [], "coverage": coverage}
     if language != "Java":
         coverage["reasons"] = ["unsupported_fragment_language"]
@@ -944,9 +953,10 @@ def extract_semantics(source: str, language: str, path: str, source_digest: str,
                 tokens[descriptor["start"]].start, tokens[descriptor["end"]].end,
                 tokens[descriptor["typeStart"]].start, tokens[descriptor["typeEnd"]].end))
     annotation_byte_offsets = {}
-    char_cursor = byte_cursor = 0
+    char_cursor = 0
+    byte_cursor = len(encode_source("", source_encoding))
     for offset in sorted(annotation_offsets):
-        byte_cursor += len(source[char_cursor:offset].encode("utf-8"))
+        byte_cursor += len(encode_source(source[char_cursor:offset], source_encoding, fragment=True))
         annotation_byte_offsets[offset] = byte_cursor
         char_cursor = offset
 

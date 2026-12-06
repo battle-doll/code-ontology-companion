@@ -1,4 +1,4 @@
-# Translation coverage — 0.9.3
+# Translation coverage — 0.10.0
 
 [English](../skills/manage-code-ontology/references/model-era-workflow.md) | [한국어](ko/MODEL_ERA_WORKFLOW.md) | [日本語](ja/MODEL_ERA_WORKFLOW.md) | [简体中文](zh-CN/MODEL_ERA_WORKFLOW.md) | [Русский](ru/MODEL_ERA_WORKFLOW.md)
 
@@ -10,7 +10,7 @@
 | Updated lineage and ontology model references | Yes | Yes | Yes | Yes | Yes |
 | Existing architecture, skill guide and other detailed references | Yes | Yes | Yes | Yes | Yes |
 | Existing release, security, privacy, terms and policy materials | Yes | Yes | Yes | Yes | Yes |
-| Planned 0.9.0 architecture (design only; runtime 0.9.0) | Yes | Yes | Yes | Yes | Yes |
+| Historical 0.9.0 design (not the current runtime) | Yes | Yes | Yes | Yes | Yes |
 | Apache-2.0 LICENSE | Authoritative original only | No substitute | No substitute | No substitute | No substitute |
 
 The complete human documentation matrix now includes Russian architecture, skill, reference, release and policy materials alongside English, Korean, Japanese and Simplified Chinese. The generated HTML interface contains the same five languages. Legal and policy translations remain informational with the English source authoritative. Automated parity verifies presence, navigation, command structure, pipeline topology and boundary markers; it does not certify professional translation quality.
@@ -22,4 +22,8 @@ The [planned 0.9.0 architecture](NEXT_ARCHITECTURE_0_9_0.md) and its four transl
 
 | 0.9.0 pipeline implementation | [English](PIPELINE_0_9_0.md) | [한국어](ko/PIPELINE_0_9_0.md) | [日本語](ja/PIPELINE_0_9_0.md) | [简体中文](zh-CN/PIPELINE_0_9_0.md) | [Русский](ru/PIPELINE_0_9_0.md) |
 
-| Quality loop 0.9.3 | [English](QUALITY_0_9_3.md) | [Korean](ko/QUALITY_0_9_3.md) | [Japanese](ja/QUALITY_0_9_3.md) | [Chinese](zh-CN/QUALITY_0_9_3.md) | [Russian](ru/QUALITY_0_9_3.md) |
+| Quality loop 0.10.0 | [English](QUALITY_0_9_3.md) | [Korean](ko/QUALITY_0_9_3.md) | [Japanese](ja/QUALITY_0_9_3.md) | [Chinese](zh-CN/QUALITY_0_9_3.md) | [Russian](ru/QUALITY_0_9_3.md) |
+
+## 0.10.0 documentation
+
+The five language editions describe the same scope for SQL/MyBatis, web.xml, UI, Gradle, documented schemas and semantic candidates. Support, security reporting and privacy links point to Code Ontology Companion. Historical filenames remain navigable.

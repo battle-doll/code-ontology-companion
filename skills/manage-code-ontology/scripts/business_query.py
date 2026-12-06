@@ -341,7 +341,7 @@ def policy_projection_diagnostics(value):
 
 def _page(args):
     offset, limit = args.get("offset", 0), args.get("limit", 50)
-    if type(offset) is not int or not 0 <= offset <= 1000000 or type(limit) is not int or not 1 <= limit <= 100:
+    if type(offset) is not int or not 0 <= offset <= 20000000 or type(limit) is not int or not 1 <= limit <= 100:
         raise BusinessQueryError("invalid_business_page")
     return offset, limit
 

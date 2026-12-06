@@ -1,6 +1,7 @@
 """Neutral business contract tests; no private source or identity fixtures."""
 import copy
 import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -63,6 +64,29 @@ class BusinessSemanticsTests(unittest.TestCase):
         self.assertEqual(row['facets']['units']['status'],'UNKNOWN')
         self.assertEqual(result['coverage']['state'],'PARTIAL')
         self.assertNotIn('program',row['facets']['formula']['value'])
+
+    def test_generated_source_ir_depth_is_separate_and_anchors_never_cache_stale_source(self):
+        nested = True
+        for _ in range(200):
+            nested = {'child': nested}
+        source = {**RULE, 'kind': 'semantic_fragment', 'expression': nested}
+        anchor = sem.make_anchor(source, source_pins=PINS)
+        expected = hashlib.sha256(json.dumps(source, ensure_ascii=False, sort_keys=True,
+                                            separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+        self.assertEqual(anchor['recordDigest'], expected)
+        self.assertEqual(anchor['targetDigest'], expected)
+        self.assertEqual(sem.validate_anchor(anchor, Reader([source]), source_pins=PINS), source)
+        with self.assertRaisesRegex(sem.BusinessError, 'json_budget_exceeded'):
+            sem.canonical(nested)  # Ordinary business values retain depth32.
+        changed = {**source, 'name': 'changed synthetic source'}
+        with self.assertRaisesRegex(sem.BusinessError, 'source_anchor_mismatch'):
+            sem.validate_anchor(anchor, Reader([changed]), source_pins=PINS)
+        self.assertNotEqual(sem.make_anchor(changed, source_pins=PINS)['recordDigest'], expected)
+        excessive = True
+        for _ in range(257):
+            excessive = {'child': excessive}
+        with self.assertRaisesRegex(sem.BusinessError, 'json_budget_exceeded'):
+            sem.make_anchor({**RULE, 'expression': excessive}, source_pins=PINS)
 
     def test_labels_never_merge_scoped_keys_or_domains(self):
         result=review([concept(key='one'),concept(key='two'),concept(key='one',domain='scheduling')])

@@ -1,6 +1,6 @@
 # 文档
 
-[0.9.0 · Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
+[Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
 
 [English](../README.md) | [한국어](../ko/README.md) | [日本語](../ja/README.md) | [简体中文](README.md)
 
@@ -37,14 +37,14 @@
 
 Apache-2.0 许可证和随附依赖项的许可证仅保留其具有法律权威的原始文本。本地化文档会说明其作用，但不替代这些原文。
 
-## 0.9.0 core workflow
+## 核心流程兼容性
 
 [Five-language guide](MODEL_ERA_WORKFLOW.md) · [Translation coverage](../TRANSLATION_COVERAGE.md)
 
-## 0.9.0
+## 隐私流程
 
 [Privacy operations](PRIVACY_OPERATIONS.md)
 
-## 规划中的 0.9.0 架构
+## 历史设计参考
 
-[规划中的 0.9.0 架构](NEXT_ARCHITECTURE_0_9_0.md) — 多语言、大规模分析与有据政策知识的设计，当前运行时仍为 0.9.0。
+[0.9.0 historical design](NEXT_ARCHITECTURE_0_9_0.md) — 这是保留的历史设计文档。当前 Enterprise 行为见上方现行说明。0.9.0 计划不代表当前运行时版本或所有计划功能已实现。

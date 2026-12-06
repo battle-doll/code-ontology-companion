@@ -52,7 +52,7 @@ class SourceAnchorBoundsTests(unittest.TestCase):
             self.assertEqual(anchor['dependencyClosureDigest'], sem.digest(expected))
 
     def test_deep_source_is_a_shallow_unreviewed_candidate_only(self):
-        for depth in (32, 40, 63, 95, 127):
+        for depth in (32, 40, 63, 95, 127, 141, 164, 255):
             row = source(depth)
             with self.subTest(depth=depth):
                 with self.assertRaisesRegex(sem.BusinessError, 'json_budget_exceeded'):
@@ -86,7 +86,7 @@ class SourceAnchorBoundsTests(unittest.TestCase):
                 sem.validate_anchor(anchor, Reader([altered]), source_pins=PINS)
 
     def test_original_denominator_retains_out_of_bound_source(self):
-        good, bad = source(40), source(128)
+        good, bad = source(40), source(256)
         bad['id'] = 'semantic:' + 'b' * 64
         result = sem.build_candidates(Reader([good, bad]), source_pins=PINS)
         self.assertEqual(result['coverage']['denominator'], 2)
@@ -104,7 +104,7 @@ class SourceAnchorBoundsTests(unittest.TestCase):
         cycle = {}
         cycle['child'] = cycle
         for value in (cycle, float('nan'), float('inf'), {1: 'bad-key'}, {'x': object()},
-                      {'x': 'a' * 131073}, {'a' * 513: True}, nested(129)):
+                      {'x': 'a' * 131073}, {'a' * 513: True}, nested(257)):
             with self.subTest(valueType=type(value).__name__), self.assertRaises(sem.BusinessError):
                 sem._source_digest(value)
 

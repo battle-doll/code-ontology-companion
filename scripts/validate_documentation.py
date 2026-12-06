@@ -113,7 +113,7 @@ PIPELINE_GUIDE_TOKENS = (
     "ontology_pipeline_coverage",
 )
 QUALITY_GUIDE_PATHS = ("docs/QUALITY_0_9_3.md", *(f"docs/{locale}/QUALITY_0_9_3.md" for locale in README_LOCALES))
-QUALITY_GUIDE_TOKENS = ("0.9.3", "battle-doll", "Windows", "macOS", "Linux", "MCP", "HTML", "companion.flat-json.v1", "$ref", "nodes", "root", "originalSha256", "sourceBinding", "UNKNOWN", "PARTIAL")
+QUALITY_GUIDE_TOKENS = ("0.10.0", "battle-doll", "Windows", "macOS", "Linux", "MCP", "HTML", "companion.flat-json.v1", "$ref", "nodes", "root", "originalSha256", "sourceBinding", "UNKNOWN", "PARTIAL")
 COVERAGE_GUIDE_PATHS = ("docs/COVERAGE_0_9_2.md", *(f"docs/{locale}/COVERAGE_0_9_2.md" for locale in README_LOCALES))
 COVERAGE_GUIDE_TOKENS = (
     "0.9.2", "battle-doll", "Windows", "macOS", "Linux", "MCP", "HTML", "Python 3.9",

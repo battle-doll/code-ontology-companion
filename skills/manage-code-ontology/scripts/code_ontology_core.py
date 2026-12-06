@@ -65,6 +65,8 @@ def _load_bundled_helper(filename):
         raise RuntimeError("Bundled analysis helper unavailable.")
     module = importlib.util.module_from_spec(spec)
     module.privacy_guard = privacy_guard
+    if filename in {'policy_semantics','pipeline_documentation','pipeline_policy'}:
+        module.source_lexical = _load_bundled_helper('source_lexical')
     if filename == "pipeline_partitioned":
         module.business_export = _load_bundled_helper("business_export")
     if filename == "policy_java_contracts":
@@ -85,7 +87,7 @@ privacy_guard = _load_bundled_privacy_guard()
 # namespace in companion.py.
 SCHEMA_VERSION = "1.0"
 QUALITY_CONTRACT_VERSION = "1.0"
-PLUGIN_VERSION = "0.9.3"
+PLUGIN_VERSION = "0.10.0"
 ONTOLOGY_NS = "https://battle-doll.github.io/code-ontology-explorer/schema#"
 VISUALIZATION_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
 VISUALIZATION_MAX_VISIBLE_NODES = 240
@@ -2066,7 +2068,7 @@ def _java_parameter_types(
     return resolved
 
 
-def build_java_index(sources: dict[str, str]) -> Any:
+def build_java_index(sources: dict[str, str], source_encodings=None, identity_scope=None) -> Any:
     """Load the bundled resolver without depending on the caller's sys.path."""
     path = Path(__file__).resolve().with_name("java_resolution.py")
     if _is_link_like(path.lstat()) or not path.is_file():
@@ -2076,7 +2078,16 @@ def build_java_index(sources: dict[str, str]) -> Any:
         raise OntologyError("Bundled Java resolver is unavailable.")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.JavaIndex(SimpleNamespace(**globals()), sources)
+    context = SimpleNamespace(**globals())
+    if identity_scope is not None:
+        if not isinstance(identity_scope, str) or not identity_scope or len(identity_scope) > 2048:
+            raise OntologyError("Invalid Java analysis scope.")
+        context._node_id = lambda language, kind, name: _node_id(language, kind, json.dumps([identity_scope, name], separators=(',', ':')))
+    index = module.JavaIndex(context, sources, source_encodings=source_encodings)
+    if identity_scope is not None:
+        index.identity_scope = identity_scope
+        index.fingerprint = hashlib.sha256((index.fingerprint + '\n' + identity_scope).encode()).hexdigest()
+    return index
 
 
 def analyze_java(
@@ -4433,7 +4444,7 @@ def _visualization_payload(
 def generator_fingerprint() -> str:
     """Bind analysis helpers and human-view assets without exposing host paths."""
     digest = hashlib.sha256()
-    for name in ("code_ontology_core.py", "companion.py", "privacy_guard.py", "parse_cache.py", "large_project.py", "source_inventory.py", "coverage_contract.py", "policy_semantics.py", "java_resolution.py"):
+    for name in ("code_ontology_core.py", "companion.py", "privacy_guard.py", "parse_cache.py", "large_project.py", "source_inventory.py", "coverage_contract.py", "policy_semantics.py", "java_resolution.py", "source_lexical.py", "pipeline_java_scopes.py"):
         path = Path(__file__).resolve().with_name(name)
         raw = _safe_read_bytes(path)
         digest.update(name.encode("ascii") + b"\0" + hashlib.sha256(raw).digest())

@@ -1,12 +1,27 @@
+> Версия исходников 0.10.0. Локальную установку, CI и публичный выпуск проверяют отдельно.
+
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 Code Ontology Companion — **начальный MVP платформы конвейеров данных для ИИ**. Он превращает разрешённый локальный код в знания со связями с исходниками для ИИ и лёгкий автономный обзор для человека. Анализ статический: целевой проект не исполняется, модель и облачная служба не обязательны.
 
-**Кандидат выпуска 0.9.3** · Разработчик: **battle-doll** · Русский, английский, корейский, японский и упрощённый китайский · Windows, macOS и Linux. Выбранные GPT-6 Astra или GPT-6.1 Sol и уровень рассуждения сохраняются; автоматического переключения нет.
+**Версия исходников  0.10.0** · Разработчик: **battle-doll** · Русский, английский, корейский, японский и упрощённый китайский · Windows, macOS и Linux. Выбранные GPT-6 Astra или GPT-6.1 Sol и уровень рассуждения сохраняются; автоматического переключения нет.
 
-## Возможности версии 0.9.3
+[Возможности и локальная установка](docs/ru/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
+## Возможности версии 0.10.0
+
+Обычный MyBatis DOCTYPE обрабатывается без загрузки внешнего DTD и разрешения внешних/локальных файловых entities. Некорректный XML и превышение depth/node отклоняются; исходные байтовые hash и физические строки сохраняются.
+
+| Вход | Свидетельства из исходников | Граница |
+|---|---|---|
+| SQL / MyBatis | namespace mapper, ID statement, resultMap, ссылки sql/include, статические кандидаты таблиц/столбцов/join | динамический SQL, семантика диалекта и фактическая привязка DB не установлены |
+| web.xml | объявления servlet/filter/listener, mapping, URL, порядок объявлений и имена параметров | без подтверждения регистрации, исполнения цепочки фильтров и значений |
+| JSP / HTML / Nexacro / TLD | формы, компоненты, поля, события, Dataset/Column/BindItem и буквальные endpoint-кандидаты | EL/scriptlet и динамические пути частичны; Vue template/reactivity не поддерживаются |
+| Gradle | буквальные модули, plugins, зависимости, каталоги исходников и Java toolchain | без запуска сборки и подтверждённого classpath |
+| Schema Markdown | распознанные документальные таблицы, столбцы, типы, NN/PK/FK | документальные утверждения, не актуальный каталог DB и не действующие ограничения |
+| Семантические знания | связанные с исходниками кандидаты object/property/relation/policy/transition | бизнес-смысл, одобрение и разрешение исполнения требуют отдельной проверки |
 
 - Выбрать каталоги исходников, учесть всю выбранную область и создать неизменяемые разделённые снимки исходного и бизнес-знания.
 - Через локальный MCP только для чтения искать объявления, связи, кандидатов вызовов и семантические фрагменты, проверять привязки, ограничения поддержки, изменения и покрытие.
@@ -92,7 +107,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## Локальная установка и совместимость
 
-[Пакеты GitHub](https://github.com/battle-doll/code-ontology-companion/releases) · [Страница каталога](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c) · [Настройка локального MCP](skills/manage-code-ontology/references/local-mcp.md)
+[Исходники](https://github.com/battle-doll/code-ontology-companion) · [Установка и проверка](docs/ru/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 Полный пакет содержит stdio MCP-сервер только для чтения: 12 прежних и 8 конвейерных инструментов, всего 20. **Skills-only** содержит навыки применения/управления, анализатор, workbench и инструкции настройки, но не MCP-сервер. Облачный endpoint не требуется. Доступность/версия каталога проходит отдельное рассмотрение; этот кандидат не заявляет официальную подачу, одобрение, поддержку или право на подачу.
 
@@ -108,6 +123,6 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## Подробнее
 
-[Процесс качества](docs/ru/QUALITY_0_9_3.md) · [Покрытие](docs/ru/COVERAGE_0_9_2.md) · [Конвейер](docs/ru/PIPELINE_0_9_0.md) · [Публичная демонстрация собственной онтологии](https://battle-doll.github.io/code-ontology-companion/) · [Переводы](docs/TRANSLATION_COVERAGE.md)
+[Процесс качества](docs/ru/QUALITY_0_9_3.md) · [Покрытие](docs/ru/COVERAGE_0_9_2.md) · [Конвейер](docs/ru/PIPELINE_0_9_0.md) · [Demo](https://battle-doll.github.io/code-ontology-companion/) · [Переводы](docs/TRANSLATION_COVERAGE.md)
 
 Apache-2.0 · [Приватность](PRIVACY.md) · [Безопасность](SECURITY.md) · [Поддержка](SUPPORT.md) · [Условия](TERMS.md) · [История](CHANGELOG.md)

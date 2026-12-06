@@ -1,6 +1,6 @@
 # ドキュメント
 
-[0.9.0 · Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
+[Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
 
 [English](../README.md) | [한국어](../ko/README.md) | [日本語](README.md) | [简体中文](../zh-CN/README.md) | [Русский](../ru/README.md)
 
@@ -42,14 +42,14 @@
 Apache-2.0 ライセンスと同梱依存関係のライセンスは、法的に正規の原文だけを保持します。
 ローカライズされた文書はその役割を説明しますが、これらの原文を置き換えるものではありません。
 
-## 0.9.0 core workflow
+## 基本ワークフローの互換性
 
 [Five-language guide](MODEL_ERA_WORKFLOW.md) · [Translation coverage](../TRANSLATION_COVERAGE.md)
 
-## 0.9.0
+## プライバシー手順
 
 [Privacy operations](PRIVACY_OPERATIONS.md)
 
-## 計画中の 0.9.0 アーキテクチャ
+## 過去の設計資料
 
-[計画中の 0.9.0 アーキテクチャ](NEXT_ARCHITECTURE_0_9_0.md) — 多言語・大規模解析と根拠付き方針知識の設計です。現行ランタイムは 0.9.0 のままです。
+[0.9.0 historical design](NEXT_ARCHITECTURE_0_9_0.md) — 履歴として残す設計文書です。現在の Enterprise 動作は上の現行案内を参照してください。0.9.0 の計画は現行ランタイム版や全計画機能の実装を示しません。

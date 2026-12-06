@@ -970,7 +970,7 @@ class BusinessReader:
 
     def query(self, *, kind=None, term="", offset=0, limit=50, domain=None, record_ids=None):
         self._stable()
-        if type(offset) is not int or not 0 <= offset <= 1000000 or type(limit) is not int or not 1 <= limit <= 200 or type(term) is not str or len(term)>200:
+        if type(offset) is not int or not 0 <= offset <= max(1000000,self.source_reader.config['budgets']['max_records']) or type(limit) is not int or not 1 <= limit <= 200 or type(term) is not str or len(term)>200:
             raise BusinessStoreError("business_query_budget")
         if kind is not None and kind not in _semantics.KINDS: raise BusinessStoreError("business_query_kind")
         if domain is not None and (type(domain) is not str or not 1 <= len(domain) <= 120): raise BusinessStoreError("business_query_domain")

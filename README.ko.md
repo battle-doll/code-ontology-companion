@@ -1,12 +1,27 @@
+> 소스 버전 0.10.0입니다. 로컬 설치, CI, 공개 출시는 각각 확인합니다.
+
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 Code Ontology Companion은 **AI 데이터 파이프라인 플랫폼의 초기 MVP**입니다. 허가된 로컬 코드를 AI가 조회할 소스 연결 지식과 사람이 볼 가벼운 오프라인 개요로 만듭니다. 대상 프로젝트를 실행하지 않는 정적 분석이며, 모델이나 클라우드 서비스가 필수는 아닙니다.
 
-**0.9.3 릴리스 후보** · 개발자: **battle-doll** · 한국어·영어·일본어·중국어 간체·러시아어 · Windows·macOS·Linux. 사용자가 선택한 GPT-6 Astra 또는 GPT-6.1 Sol과 추론 강도를 유지하며 자동 변경하지 않습니다.
+**소스 버전 0.10.0** · 개발자: **battle-doll** · 한국어·영어·일본어·중국어 간체·러시아어 · Windows·macOS·Linux. 사용자가 선택한 GPT-6 Astra 또는 GPT-6.1 Sol과 추론 강도를 유지하며 자동 변경하지 않습니다.
 
-## 버전 0.9.3 지원 기능
+[지원 범위와 로컬 설치](docs/ko/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+
+## 버전 0.10.0 지원 기능
+
+일반 MyBatis DOCTYPE은 외부 DTD 다운로드·외부/로컬 파일 엔티티 해석 없이 처리합니다. 잘못된 XML과 깊이·노드 한도 위반은 차단하며, 원본 바이트 해시와 물리적 소스 줄 번호를 보존합니다.
+
+| 입력 | 추출하는 소스 근거 | 지원 경계 |
+|---|---|---|
+| SQL / MyBatis | mapper namespace·statement ID, resultMap·sql/include 참조, 정적 테이블·열·조인 후보 | 동적 SQL·방언 의미·실제 DB 연결은 미해결 |
+| web.xml | servlet·filter·listener 선언, mapping·URL 패턴·선언 순서·파라미터 이름 | 실제 등록·필터 체인 실행·파라미터 값은 확인하지 않음 |
+| JSP / HTML / Nexacro / TLD | 폼·컴포넌트·필드·이벤트·Dataset/Column/BindItem·리터럴 endpoint 후보 | EL·scriptlet·동적 경로는 부분 지원, Vue template/reactivity는 미지원 |
+| Gradle | 리터럴 모듈·플러그인·의존성·소스 경로·Java toolchain 선언 | 빌드 실행·실효 클래스패스 해석 없음 |
+| 스키마 Markdown | 인식한 테이블·열·타입·NN/PK/FK 문서상 선언 | 문서 근거이며 현재 DB 카탈로그·물리 제약의 증거가 아님 |
+| 시맨틱 지식 | 소스에 결속된 객체·속성·관계·정책·전이 후보 | 업무 의미·승인·실행 권한은 별도 검토 필요 |
 
 - 소스 폴더를 선택하고 전체 선택 범위를 목록화하여 변경 불가능한 분할 소스·업무 지식 스냅샷을 생성합니다.
 - 선언·관계·호출 후보·의미 조각을 찾고, 소스 결속·지원 한계·변경·커버리지를 로컬 읽기 전용 MCP로 조회합니다.
@@ -92,7 +107,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## 로컬 설치와 호환성
 
-[GitHub 패키지](https://github.com/battle-doll/code-ontology-companion/releases) · [디렉터리 항목](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c) · [로컬 MCP 설정](skills/manage-code-ontology/references/local-mcp.md)
+[소스](https://github.com/battle-doll/code-ontology-companion) · [설치와 확인](docs/ko/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 전체 패키지는 읽기 전용 stdio MCP 서버를 포함하며 기존 12개+파이프라인 8개, 총 20개 도구를 제공합니다. **Skills-only**는 적용/관리 스킬·분석기·workbench·설정 안내를 포함하지만 MCP 서버는 포함하지 않습니다. 클라우드 endpoint는 필요하지 않습니다. 디렉터리 가용 버전은 별도 심사 절차에 따르며 이 소스 후보는 공식 제출·승인·보증·제출 자격을 주장하지 않습니다.
 
@@ -108,6 +123,6 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## 더 보기
 
-[품질 작업 흐름](docs/ko/QUALITY_0_9_3.md) · [커버리지](docs/ko/COVERAGE_0_9_2.md) · [파이프라인 안내](docs/ko/PIPELINE_0_9_0.md) · [공개 자체 온톨로지 데모](https://battle-doll.github.io/code-ontology-companion/) · [번역 범위](docs/TRANSLATION_COVERAGE.md)
+[품질 작업 흐름](docs/ko/QUALITY_0_9_3.md) · [커버리지](docs/ko/COVERAGE_0_9_2.md) · [파이프라인 안내](docs/ko/PIPELINE_0_9_0.md) · [Demo](https://battle-doll.github.io/code-ontology-companion/) · [번역 범위](docs/TRANSLATION_COVERAGE.md)
 
 Apache-2.0 · [개인정보](PRIVACY.md) · [보안](SECURITY.md) · [지원](SUPPORT.md) · [약관](TERMS.md) · [변경 기록](CHANGELOG.md)

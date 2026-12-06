@@ -14,3 +14,5 @@ Foundation の商標です。Apache および Apache Jena は The Apache Softwar
 その他の名称は、それぞれの権利者に帰属します。
 
 第三者のロゴ、トレードドレス、スポンサーシップ、提携、または推奨を主張するものではありません。
+
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).

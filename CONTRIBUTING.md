@@ -22,16 +22,7 @@ python3 scripts/validate_package.py
 
 ## Version and release record
 
-Every tracked release change requires a new A.B.C product version and a dated
-`CHANGELOG.md` entry. A identifies a completely different product; B identifies
-a major change to the same product; C identifies a partial feature improvement
-or correction. A new capability alone does not require a B increase. Current
-work remains in the 0.8.x series. CI compares pull requests with their base
-branch and main-branch pushes with their previous revision; the candidate must
-exceed the canonical baseline and its dated changelog entry must be first.
-Only the explicitly recorded unpublished 0.9.0 candidate baseline maps to 0.8.2;
-this is not general permission to decrease versions. Preserve already released
-tags, commit hashes, archive identifiers and their historical evidence.
+The Enterprise source version is 0.10.0. Every tracked release change requires a new A.B.C product version and a dated `CHANGELOG.md` entry; A means a different product, B a major change to the same product, and C a partial improvement or correction. Documentation-only maintenance is exempt: regular-file additions/edits to the named root documentation or `docs/**/*.md` may keep the existing version. Only `scripts/validate_version_bump.py` and `tests/test_version_bump.py` may accompany such documentation edits without a bump. Runtime, manifests, executable skills/instructions, non-Markdown files, deletions, symlinks and mode changes remain subject to the version-bump rule. CI compares PRs with their base and main pushes with the previous revision. The pinned historical unpublished 0.9.0 baseline maps to 0.8.2 only; downgrades and rewriting published tags, commit hashes or archives remain forbidden.
 
 Before publishing a release:
 
@@ -70,3 +61,5 @@ Configured private HMAC-SHA256 profiles can reject selected identity text in sup
 Before a public PR, require a fresh trusted verification receipt for the actual GitHub account's email privacy and audit every selected source/provider-generated commit ref. Local git settings, manual claims, test fixtures and HEAD-only checks are not substitutes. Existing provider-retained ref exposure remains unresolved until confirmed removed. Official upload/submission/publication stays HOLD when the public developer identity would expose personal information rather than battle-doll only. The privacy guards do not create an identity-upload feature, a telemetry service, or a separate HTML report.
 
 See the [privacy operations guide](skills/manage-code-ontology/references/privacy-operations.md). Tests, provider verification, upload, submission, approval and publication remain separate evidence states.
+
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).

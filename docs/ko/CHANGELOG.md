@@ -260,3 +260,5 @@ Java 선언은 제네릭 인자, 애너테이션, throws와 헤더·선언·본�
 - 자체 완결형 offline graph를 추가합니다.
 - 등록된 workspace만 대상으로 하는 read-only local MCP tool 7개를 추가합니다.
 - privacy, terms, security, threat model, SBOM, reviewer eval, deterministic release packaging을 추가합니다.
+
+일반 파일인 지정된 루트 README·changelog·정책 문서와 docs Markdown의 추가/수정만 있는 문서 갱신은 0.10.0을 유지할 수 있습니다. 문서 변경과 함께 버전 검사기·해당 테스트만 동반할 수 있습니다. 실행 코드·매니페스트·실행 스킬·비 Markdown·삭제·심볼릭 링크·파일 모드 변경은 기존 버전 증가 규칙을 유지합니다.

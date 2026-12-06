@@ -1,24 +1,16 @@
 # 安全政策
 
-[English](../../SECURITY.md) | [한국어](../ko/SECURITY.md) | [日本語](../ja/SECURITY.md) | [简体中文](SECURITY.md)
+[English](../../SECURITY.md) | [한국어](../ko/SECURITY.md) | [日本語](../ja/SECURITY.md) | [简体中文](SECURITY.md) | [Русский](../ru/SECURITY.md)
 
 ## 支持的版本
 
-安全修复仅提供给最新发布版本。截至 2026-08-29 的核验结果，版本 0.5.3 已发布，并会出现在公开目录的精确名称搜索结果中。
+此政策适用于 Code Ontology Companion 0.10.0。请分别确认源码和安装版本。
 
 ## 报告漏洞
 
-请勿在公开 issue 中包含私有源代码、机密、凭据、本地绝对路径或本体制品。
-
-请通过 GitHub 私有漏洞报告功能向以下仓库报告：
-
-https://github.com/battle-doll/code-ontology-companion
-
-如果私有报告不可用，请仅创建一个最小公开 issue，请求建立私密沟通渠道，不要包含利用细节或机密数据。
+不要在公开issue发布漏洞或机密数据。使用[Code Ontology Companion 仓库](https://github.com/battle-doll/code-ontology-companion)已授权的私密安全渠道。若GitHub私密报告可用则使用，否则通过已授权的私密渠道联系仓库所有者。此处不确认该报告功能当前可用。
 
 ## 安全模型
-
-以下是 0.9.1 发布候选版的安全模型。上面的公开核验属于历史记录，不表示此候选版已公开发布。
 
 - 执行静态解析，绝不导入或执行目标代码；
 - 拒绝属于链接/重解析点的仓库和工作区根目录；
@@ -49,3 +41,5 @@ https://github.com/battle-doll/code-ontology-companion
 公开PR前需要实际GitHub账户邮箱保护的最新可信确认记录，并审计全部选定源码与服务生成commit ref。本地git设置、手动声明、合成测试和仅HEAD检查不能替代。保留ref泄露在服务确认移除之前仍未解决。公开开发者身份可能显示battle-doll之外个人信息时，官方上传、提交和发布使用HOLD。不创建身份上传功能、telemetry或额外HTML报告。
 
 参见[隐私操作](PRIVACY_OPERATIONS.md)。测试、服务确认、上传、提交、批准和发布分别作为证据。
+
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
