@@ -27,7 +27,7 @@ from privacy_guard import PrivacyError, ensure_public_safe
 EXPECTED_NAME = "code-ontology-companion"
 EXPECTED_VERSION = "1.0.0"
 PREFIX = f"{EXPECTED_NAME}/"
-RELEASE_DATE = "2026-11-06"
+RELEASE_DATE = "2026-12-07"
 ARCHIVE_TIMESTAMP = tuple(int(part) for part in RELEASE_DATE.split("-")) + (0, 0, 0)
 MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 MAX_EXPANDED_BYTES = 256 * 1024 * 1024
