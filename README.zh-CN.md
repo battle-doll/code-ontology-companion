@@ -1,4 +1,4 @@
-> 源码版本为 0.10.0。本地安装、CI 和公开发布分别验证。
+> 源码版本为 1.0.0。本地安装、CI 和公开发布分别验证。
 
 # Code Ontology Companion
 
@@ -6,11 +6,11 @@
 
 Code Ontology Companion 是 **AI 数据管道平台的初始 MVP**，将获准的本地代码转换为供 AI 查询、与源码关联的知识，以及供人阅读的轻量离线概览。它进行静态分析，不执行目标项目，也不要求模型或云服务。
 
-**源码版本 0.10.0** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
+**源码版本 1.0.0** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
 
-[适用范围与本地安装](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## 版本 0.10.0 的支持功能
+## 版本 1.0.0 的支持功能
 
 处理普通 MyBatis DOCTYPE 时不下载外部 DTD，也不解析外部/本地文件实体。畸形 XML 与深度/节点超限会被阻止，保留原始字节 hash 和物理源码行号。
 
@@ -107,7 +107,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## 本地安装与兼容性
 
-[源码](https://github.com/battle-doll/code-ontology-companion) · [安装与确认](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
+[源码](https://github.com/battle-doll/code-ontology-companion) · [安装与确认](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 完整包包含只读 stdio MCP 服务器，共有旧版 12 个+管道 8 个，合计 20 个工具。**Skills-only** 包含应用/管理技能、分析器、workbench、设置指南，不包含 MCP 服务器。无需云端 endpoint。目录可用版本有独立审核流程；此源码候选不声称已正式提交、批准、获背书或具备提交资格。
 

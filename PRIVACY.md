@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/PRIVACY.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/PRIVACY.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/PRIVACY.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/PRIVACY.md)
 
-Effective / updated: **2026-10-30** · Version **0.10.0** · Developer: **battle-doll**
+Effective / updated: **2026-10-30** · Version **1.0.0** · Developer: **battle-doll**
 
 Code Ontology Companion processes explicitly selected, authorized local code using static analysis. It does not execute the target project. This policy describes the plugin's local data handling; authorization to analyze is separate from permission to disclose or publish the results.
 
@@ -49,4 +49,4 @@ Reported Ollama metadata checks do not authenticate the service or model weights
 
 Privacy support: [GitHub issues](https://github.com/battle-doll/code-ontology-companion/issues). Do not post personal names/emails, secrets, protection profiles or private artifacts in public issues. The public developer alias is **battle-doll**.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).

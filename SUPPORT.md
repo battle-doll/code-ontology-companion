@@ -14,6 +14,6 @@ Before filing:
 
 Do not post confidential repositories or security vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md) for vulnerabilities.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 Use synthetic examples in reports. Keep company source, SQL, schemas, credentials and generated knowledge private.

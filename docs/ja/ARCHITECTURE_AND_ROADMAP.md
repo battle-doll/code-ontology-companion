@@ -2,9 +2,9 @@
 
 [English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](../ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](ARCHITECTURE_AND_ROADMAP.md) | [简体中文](../zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](../ru/ARCHITECTURE_AND_ROADMAP.md)
 
-<a id="release-0100"></a>
+<a id="release-100"></a>
 
-## リリース 0.10.0
+## リリース 1.0.0
 ソース層は宣言と根拠、business ビューは未承認の構造化候補、人向け文書はレビュー可能な説明を担います。セマンティック知識の基盤であり、Palantir/Foundry 接続や別システムを操作する権限を提供しません。
 
 | 入力 | 記録するソース根拠 | 境界 |
@@ -56,7 +56,7 @@ workspace の予算は `pipeline.json` に保存します。`skills/manage-code-
 
 実際の社内ソース、SQL、スキーマ、接続情報、非公開 inventory/review、生成知識は Git の外に保存します。共有例と fixture は合成データのみです。
 
-通常ファイルの 指定されたルート README・changelog・方針文書と docs Markdown の追加/修正のみなら版 0.10.0 を維持できます。文書と同時に変更できる補助は版検査器とその test のみです。runtime、manifest、実行 skill、非 Markdown、削除、symlink、mode の変更には従来の版更新規則が適用されます。
+通常ファイルの 指定されたルート README・changelog・方針文書と docs Markdown の追加/修正のみなら版 1.0.0 を維持できます。文書と同時に変更できる補助は版検査器とその test のみです。runtime、manifest、実行 skill、非 Markdown、削除、symlink、mode の変更には従来の版更新規則が適用されます。
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

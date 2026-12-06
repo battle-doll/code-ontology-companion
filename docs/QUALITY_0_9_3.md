@@ -1,4 +1,4 @@
-# Quality loop and faithful delivery — 0.10.0
+# Quality loop and faithful delivery — 1.0.0
 
 [English](QUALITY_0_9_3.md) | [한국어](ko/QUALITY_0_9_3.md) | [日本語](ja/QUALITY_0_9_3.md) | [简体中文](zh-CN/QUALITY_0_9_3.md) | [Русский](ru/QUALITY_0_9_3.md)
 

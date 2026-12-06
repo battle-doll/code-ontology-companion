@@ -1,15 +1,15 @@
 # Public Plugin Submission Notes
 
-> This document describes Code Ontology Companion 0.10.0. Earlier listings and submission records are historical. The full package provides 20 read-only MCP tools (12 legacy and 8 pipeline). Public submission and publication require separate approval.
+> This document describes Code Ontology Companion 1.0.0. Earlier listings and submission records are historical. The full package provides 20 read-only MCP tools (12 legacy and 8 pipeline). Public submission and publication require separate approval.
 
 [English](SUBMISSION.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/SUBMISSION.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/SUBMISSION.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/SUBMISSION.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/SUBMISSION.md)
 
 ## Historical upstream public listing
 
 - Name: Code Ontology Companion
-- Version: 0.10.0
-- Candidate status: version 0.10.0 release preparation; OpenAI directory approval and publication remain separate steps
-- Published baseline: version 0.6.0 was verified as **Published** in OpenAI Platform on 2026-09-06; this verification is not a 0.10.0 approval
+- Version: 1.0.0
+- Candidate status: version 1.0.0 release preparation; OpenAI directory approval and publication remain separate steps
+- Published baseline: version 0.6.0 was verified as **Published** in OpenAI Platform on 2026-09-06; this verification is not a 1.0.0 approval
 - Directory verification: the prior exact-name public search and version detail page succeeded; candidate routing, automatic selector invocation, and broader-query routing remain unmeasured
 - Directory: https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c
 - Developer: battle-doll
@@ -273,4 +273,4 @@ The new pipeline retains explicitly supported typed policy constants and conditi
 
 The 0.9.0 pipeline additionally retains supported typed boolean, integer and Decimal policy constants and condition IR, source spans/digests, opaque resource identifiers and coverage. It does not retain arbitrary source strings, shell arguments, prompts or secrets. Policy-only access withholds source locators; HTML and portable exports require all read grants plus the specific export grant and a private identity-deny profile. Local access permissions do not revoke already copied exports.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).

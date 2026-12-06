@@ -2,9 +2,9 @@
 
 [English](ARCHITECTURE_AND_ROADMAP.md) | [한국어](ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](ru/ARCHITECTURE_AND_ROADMAP.md)
 
-<a id="release-0100"></a>
+<a id="release-100"></a>
 
-## Release 0.10.0
+## Release 1.0.0
 Use the source layer for declarations and evidence, the business view for unapproved structured candidates, and curated prose for explanations people can review. This is a foundation for semantic knowledge, not a Palantir/Foundry connector or authorization to operate another system.
 
 | Input | Recorded source evidence | Boundary |
@@ -56,7 +56,7 @@ Use the host-supported local plugin workflow. If the personal marketplace alread
 
 Keep actual company source, SQL, schema documents, connection details, private inventory/review inputs and generated knowledge outside Git. Shared examples and fixtures must be synthetic.
 
-Documentation-only updates keep 0.10.0 when changes are regular additions/modifications to named root README/changelog/policy documents and docs Markdown. Only the paired version-policy check and its tests may accompany them. Runtime, manifests, executable skills, non-Markdown files, deletions, symlinks or mode changes retain the version-bump requirement.
+Documentation-only updates keep 1.0.0 when changes are regular additions/modifications to named root README/changelog/policy documents and docs Markdown. Only the paired version-policy check and its tests may accompany them. Runtime, manifests, executable skills, non-Markdown files, deletions, symlinks or mode changes retain the version-bump requirement.
 
 [SQL / MyBatis](../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

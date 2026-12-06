@@ -22,7 +22,7 @@ python3 scripts/validate_package.py
 
 ## バージョンとリリース記録
 
-Enterprise ソースのバージョンは0.10.0です。リリース変更には新しい A.B.C と日付付き `CHANGELOG.md` 項目が必要です。Aは別製品、Bは同じ製品の大規模変更、Cは一部改善・修正です。指定されたルート文書と `docs/**/*.md` の通常ファイルの追加・編集は既存バージョンを維持できます。同伴できる検査コードは `scripts/validate_version_bump.py` と `tests/test_version_bump.py` のみです。実行コード、マニフェスト、実行スキル/指示、非Markdown、削除、シンボリックリンク、モード変更にはバージョン増加規則を維持します。CIはPRをベース、mainのpushを直前のrevisionと比較します。固定された過去の未公開0.9.0基準のみ0.8.2に対応し、任意の低下や公開済みタグ・ハッシュ・アーカイブの書き換えは認めません。
+Enterprise ソースのバージョンは1.0.0です。リリース変更には新しい A.B.C と日付付き `CHANGELOG.md` 項目が必要です。Aは別製品、Bは同じ製品の大規模変更、Cは一部改善・修正です。指定されたルート文書と `docs/**/*.md` の通常ファイルの追加・編集は既存バージョンを維持できます。同伴できる検査コードは `scripts/validate_version_bump.py` と `tests/test_version_bump.py` のみです。実行コード、マニフェスト、実行スキル/指示、非Markdown、削除、シンボリックリンク、モード変更にはバージョン増加規則を維持します。CIはPRをベース、mainのpushを直前のrevisionと比較します。固定された過去の未公開0.9.0基準のみ0.8.2に対応し、任意の低下や公開済みタグ・ハッシュ・アーカイブの書き換えは認めません。
 
 リリースを公開する前に、次を実施してください。
 
@@ -54,4 +54,4 @@ Enterprise ソースのバージョンは0.10.0です。リリース変更には
 
 [プライバシー運用](PRIVACY_OPERATIONS.md)を参照します。テスト、サービス確認、アップロード、提出、承認、公開は別証拠です。
 
-[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-100).

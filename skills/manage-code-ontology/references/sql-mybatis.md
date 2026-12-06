@@ -1,4 +1,4 @@
-# Enterprise SQL / MyBatis — 0.10.0
+# Enterprise SQL / MyBatis — 1.0.0
 
 Streaming Expat parses the original XML input. The exact inert external grammar
 catalog includes standard MyBatis mapper/configuration, legacy JSP TLD, Tiles
@@ -57,3 +57,5 @@ Retain original SHA-256, line ranges, file outcomes and omission causes in a
 private directory outside source and plugin repositories. Tests are synthetic.
 See [Enterprise source knowledge](enterprise-source-knowledge.md) for explicit
 capacity, scope, encoding and retained-failure modes.
+
+CTE names remain visible as `SQL_REFERENCES` with `relationKind=cte_or_relation_candidate`. The documented-schema linker skips those references. The bounded lexer recognizes complete WITH lists within one statement or subquery, including explicit WITH RECURSIVE and schema-qualified base names. Column aliases that bind to CTEs remain unresolved or ambiguous. This analysis does not evaluate SQL dialects, dynamic fragments or actual schemas. Refresh an existing pipeline workspace to recompute the derived links with the new analysis specification.

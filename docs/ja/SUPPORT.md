@@ -14,6 +14,6 @@ https://github.com/battle-doll/code-ontology-companion/issues
 
 機密リポジトリやセキュリティ脆弱性を公開 issue に投稿しないでください。脆弱性については [SECURITY.md](SECURITY.md) に従ってください。
 
-[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 報告には合成例を使い、社内コード、SQL、スキーマ、認証情報、生成知識は非公開で保管してください。

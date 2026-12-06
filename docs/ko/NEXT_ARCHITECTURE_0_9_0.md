@@ -1,4 +1,4 @@
-> 과거 설계 참고 문서입니다. 현재 Enterprise 동작은 위의 현행 안내를 따릅니다. 보존된 0.9.0 계획을 현재 런타임 버전이나 모든 계획 기능의 구현 증거로 해석하지 않습니다. [Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+> 과거 설계 참고 문서입니다. 현재 Enterprise 동작은 위의 현행 안내를 따릅니다. 보존된 0.9.0 계획을 현재 런타임 버전이나 모든 계획 기능의 구현 증거로 해석하지 않습니다. [Enterprise 1.0.0](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 # 다음 아키텍처: 계획된 0.9.0
 

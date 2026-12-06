@@ -223,40 +223,75 @@ def sql_tokens(text, lines, max_tokens=200000, max_depth=120):
     return tokens
 
 
-def sql_facts(text, lines, add, subject, *, conditional=False, emit_placeholders=True):
-    """Emit lexical relation candidates, never a DB binding or executed SQL.
+def _cte_visibility(tokens, upper):
+    """Index complete WITH lists within their enclosing statement or subquery."""
+    pairs, bounds, frames = {}, {}, [(None, [])]
+    for i, token in enumerate(tokens):
+        if upper[i] == "WITH":
+            frames[-1][1].append(i)
+        if token.kind != "punct":
+            continue
+        if token.value == "(":
+            frames.append((i, []))
+        elif token.value == ")" and len(frames) > 1:
+            opening, clauses = frames.pop()
+            pairs[opening] = i
+            bounds.update((clause, i) for clause in clauses)
+        elif token.value == ";":
+            clauses = frames[-1][1]
+            bounds.update((clause, i) for clause in clauses)
+            clauses.clear()
+    bounds.update((clause, len(tokens)) for clause in frames[0][1])
 
-    CTE names are explicitly distinguished as possible CTE references. SQL
-    dialect, alias/type/function resolution and query scope remain incomplete.
-    """
+    starts, ends = {}, {}
+    for clause, end in bounds.items():
+        j = clause + 1
+        recursive = j < end and upper[j] == "RECURSIVE"
+        j += recursive
+        definitions = []
+        while j < end and tokens[j].kind in {"word", "quoted"}:
+            name = tokens[j]
+            j += 1
+            if j in pairs:
+                j = pairs[j] + 1  # optional CTE column list
+            if j >= end or upper[j] != "AS":
+                break
+            j += 1
+            if upper[j:j+2] == ["NOT", "MATERIALIZED"]:
+                j += 2
+            elif j < end and upper[j] == "MATERIALIZED":
+                j += 1
+            if j not in pairs or pairs[j] >= end:
+                break
+            body = j + 1
+            j = pairs[j] + 1
+            definitions.append((name, body, j))
+            if j < end and tokens[j].kind == "punct" and tokens[j].value == ",":
+                j += 1
+                continue
+            if j < end and upper[j] in {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE", "VALUES", "TABLE"}:
+                # Nonrecursive definitions enter scope after their own body.
+                for token, _, following in definitions:
+                    key = _cte_name(token)
+                    first = definitions[0][1] if recursive else following
+                    starts.setdefault(first, []).append(key)
+                    ends.setdefault(end, []).append(key)
+            break
+    return starts, ends
+
+
+def _cte_name(token):
+    return token.value if token.kind == "quoted" else token.value.casefold()
+
+
+def sql_facts(text, lines, add, subject, *, conditional=False, emit_placeholders=True):
+    """Emit lexical relation candidates, never a DB binding or executed SQL."""
+    from collections import Counter
+
     tokens = sql_tokens(text, lines)
     upper = [t.value.upper() if t.kind == "word" else "" for t in tokens]
-    ctes = set()
-    for i, t in enumerate(tokens):
-        if upper[i] != "WITH":
-            continue
-        j = i + 1 + (i + 1 < len(tokens) and upper[i + 1] == "RECURSIVE")
-        while j < len(tokens) and tokens[j].kind in {"word", "quoted"}:
-            name, j = tokens[j].value, j + 1
-            if j < len(tokens) and tokens[j].value == "(":
-                depth = 1
-                j += 1
-                while j < len(tokens) and depth:
-                    depth += (tokens[j].value == "(") - (tokens[j].value == ")")
-                    j += 1
-            if j >= len(tokens) or upper[j] != "AS":
-                break
-            j += 1
-            if j >= len(tokens) or tokens[j].value != "(":
-                break
-            ctes.add(name.casefold())
-            depth, j = 1, j + 1
-            while j < len(tokens) and depth:
-                depth += (tokens[j].value == "(") - (tokens[j].value == ")")
-                j += 1
-            if j >= len(tokens) or tokens[j].value != ",":
-                break
-            j += 1
+    cte_starts, cte_ends = _cte_visibility(tokens, upper)
+    visible_ctes = Counter()
 
     def relation(j, allow_columns=False):
         if j >= len(tokens) or tokens[j].kind not in {"word", "quoted"}:
@@ -286,6 +321,9 @@ def sql_facts(text, lines, add, subject, *, conditional=False, emit_placeholders
     parens, from_active = [], {0: False}
     special_from = {"EXTRACT", "SUBSTRING", "TRIM", "OVERLAY", "POSITION"}
     for i, token in enumerate(tokens):
+        for name in cte_ends.get(i, ()):
+            visible_ctes[name] -= 1
+        visible_ctes.update(cte_starts.get(i, ()))
         kw, depth = upper[i], len(parens)
         if token.kind == "dynamic" and emit_placeholders:
             add("assertion", "SQL_UNRESOLVED", token.line, subject=subject, predicate="SQL_UNRESOLVED",
@@ -331,13 +369,16 @@ def sql_facts(text, lines, add, subject, *, conditional=False, emit_placeholders
                 name, first, end = result
                 if first not in emitted:
                     emitted.add(first)
+                    read_site = kw in {"FROM", "JOIN"} or token.value == ","
+                    write_target = kw == "FROM" and i > 0 and upper[i - 1] == "DELETE"
+                    cte = (read_site and not write_target and end == first + 1
+                           and visible_ctes[_cte_name(tokens[first])] > 0)
                     add("assertion", "SQL_REFERENCES", tokens[first].line, subject=subject, predicate="SQL_REFERENCES",
                         targetName=name, resolution="static_candidate", basis="lexical_candidate", conditional=conditional,
-                        relationKind="cte_or_relation_candidate" if name.casefold() in ctes else "relation_candidate",
+                        relationKind="cte_or_relation_candidate" if cte else "relation_candidate",
                         limitations=["static_reference_not_execution_or_db_binding", "sql_scope_dialect_alias_resolution_incomplete"])
                     references += 1
-                    if name.casefold() not in ctes:
-                        relation_sites.append((name, first, end))
+                    relation_sites.append((None if cte else name, first, end))
             else:
                 unresolved += 1
                 add("assertion", "SQL_UNRESOLVED", token.line, subject=subject, predicate="SQL_UNRESOLVED",

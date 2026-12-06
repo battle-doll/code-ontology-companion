@@ -22,7 +22,7 @@ python3 scripts/validate_package.py
 
 ## Version and release record
 
-The Enterprise source version is 0.10.0. Every tracked release change requires a new A.B.C product version and a dated `CHANGELOG.md` entry; A means a different product, B a major change to the same product, and C a partial improvement or correction. Documentation-only maintenance is exempt: regular-file additions/edits to the named root documentation or `docs/**/*.md` may keep the existing version. Only `scripts/validate_version_bump.py` and `tests/test_version_bump.py` may accompany such documentation edits without a bump. Runtime, manifests, executable skills/instructions, non-Markdown files, deletions, symlinks and mode changes remain subject to the version-bump rule. CI compares PRs with their base and main pushes with the previous revision. The pinned historical unpublished 0.9.0 baseline maps to 0.8.2 only; downgrades and rewriting published tags, commit hashes or archives remain forbidden.
+The Enterprise source version is 1.0.0. Every tracked release change requires a new A.B.C product version and a dated `CHANGELOG.md` entry; A means a different product, B a major change to the same product, and C a partial improvement or correction. Documentation-only maintenance is exempt: regular-file additions/edits to the named root documentation or `docs/**/*.md` may keep the existing version. Only `scripts/validate_version_bump.py` and `tests/test_version_bump.py` may accompany such documentation edits without a bump. Runtime, manifests, executable skills/instructions, non-Markdown files, deletions, symlinks and mode changes remain subject to the version-bump rule. CI compares PRs with their base and main pushes with the previous revision. The pinned historical unpublished 0.9.0 baseline maps to 0.8.2 only; downgrades and rewriting published tags, commit hashes or archives remain forbidden.
 
 Before publishing a release:
 
@@ -62,4 +62,4 @@ Before a public PR, require a fresh trusted verification receipt for the actual 
 
 See the [privacy operations guide](skills/manage-code-ontology/references/privacy-operations.md). Tests, provider verification, upload, submission, approval and publication remain separate evidence states.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).

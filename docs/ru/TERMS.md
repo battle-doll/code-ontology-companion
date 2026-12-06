@@ -29,4 +29,4 @@ Code Ontology Companion предоставляется «как есть», бе
 
 Независимый проект не связан с OpenAI, Broadcom, VMware, проектом Spring, Oracle или Python Software Foundation и не одобрен ими.
 
-[Возможности и локальная установка](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Возможности и локальная установка](ARCHITECTURE_AND_ROADMAP.md#release-100).

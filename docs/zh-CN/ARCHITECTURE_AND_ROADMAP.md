@@ -2,9 +2,9 @@
 
 [English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](../ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](../ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](ARCHITECTURE_AND_ROADMAP.md) | [Русский](../ru/ARCHITECTURE_AND_ROADMAP.md)
 
-<a id="release-0100"></a>
+<a id="release-100"></a>
 
-## 版本 0.10.0
+## 版本 1.0.0
 源码层保存声明与证据，business 视图保存未批准的结构化候选，人工文档提供可审查的解释。这是语义知识基础，不是 Palantir/Foundry 连接器，也不授予操作其他系统的权限。
 
 | 输入 | 记录的源码证据 | 边界 |
@@ -56,7 +56,7 @@ workspace 预算保存在 `pipeline.json`。`skills/manage-code-ontology/scripts
 
 真实公司源码、SQL、schema 文档、连接信息、私有 inventory/review 与生成知识保存在 Git 之外。共享示例及 fixture 只使用合成数据。
 
-仅对普通 指定根目录 README、changelog、政策文档和 docs Markdown 增加或修改可维持 0.10.0；可随文档更新的辅助文件仅限版本检查器与其测试。runtime、manifest、可执行 skill、非 Markdown、删除、符号链接或 mode 更改仍要求版本提升。
+仅对普通 指定根目录 README、changelog、政策文档和 docs Markdown 增加或修改可维持 1.0.0；可随文档更新的辅助文件仅限版本检查器与其测试。runtime、manifest、可执行 skill、非 Markdown、删除、符号链接或 mode 更改仍要求版本提升。
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

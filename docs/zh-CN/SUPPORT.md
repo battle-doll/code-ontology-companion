@@ -14,6 +14,6 @@ https://github.com/battle-doll/code-ontology-companion/issues
 
 请勿在公开 issue 中发布机密仓库或安全漏洞。漏洞请遵循 [SECURITY.md](SECURITY.md)。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 报告请使用合成示例，并将公司源码、SQL、schema、凭据和生成知识保密。

@@ -12,4 +12,4 @@ RDF は W3C RDF、RDFS、XML Schema、PROV-O 名前空間を参照するだけ�
 
 任意の開発検証環境では、`requirements-validation.txt` に記載した RDFLib 7.1.4 と pySHACL 0.30.1 をパッケージレジストリからインストールします。解析器、MCP サーバー、生成 HTML には同梱されず、それらから読み込まれません。完全パッケージの独立した検証器を使用するには、利用者がこれらを明示的にインストールします。各配布物の依存関係とライセンス通知が適用されます。
 
-[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-100).

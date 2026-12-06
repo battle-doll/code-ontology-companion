@@ -4,7 +4,7 @@
 
 ## Supported version
 
-This policy applies to version 0.10.0 of Code Ontology Companion. Verify the source and installed versions separately.
+This policy applies to version 1.0.0 of Code Ontology Companion. Verify the source and installed versions separately.
 
 ## Report a vulnerability
 
@@ -68,4 +68,4 @@ Before a public PR, require a fresh trusted verification receipt for the actual 
 
 See the [privacy operations guide](skills/manage-code-ontology/references/privacy-operations.md). Tests, provider verification, upload, submission, approval and publication remain separate evidence states.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).

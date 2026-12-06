@@ -4,7 +4,7 @@
 
 ## 支持的版本
 
-此政策适用于 Code Ontology Companion 0.10.0。请分别确认源码和安装版本。
+此政策适用于 Code Ontology Companion 1.0.0。请分别确认源码和安装版本。
 
 ## 报告漏洞
 
@@ -42,4 +42,4 @@
 
 参见[隐私操作](PRIVACY_OPERATIONS.md)。测试、服务确认、上传、提交、批准和发布分别作为证据。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).

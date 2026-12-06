@@ -11,4 +11,4 @@ RDF 仅引用 W3C RDF、RDFS、XML Schema 和 PROV-O 命名空间，不捆绑其
 
 可选开发验证环境从软件包注册表安装 `requirements-validation.txt` 中声明的 RDFLib 7.1.4 和 pySHACL 0.30.1。分析器、MCP 服务器和生成的 HTML 不捆绑或导入它们。完整软件包中的独立验证器要求使用者显式安装这些额外依赖。各发行版均附有自己的依赖和许可证声明。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).

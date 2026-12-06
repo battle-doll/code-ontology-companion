@@ -95,7 +95,8 @@ def resolve(db_list, scratch, identify, check=lambda:None):
                     link(row,'STATEMENT_CALL_OWNER_CANDIDATE',local=local)
                 if row.get('predicate') in {'MYBATIS_INCLUDE','MYBATIS_RESULT_MAP'} and 'object' not in row:
                     link(row,'MYBATIS_CROSS_FILE_REFERENCE_CANDIDATE','mapper',row.get('targetName'))
-                if row.get('predicate') in {'SQL_REFERENCES','SQL_COLUMN_REFERENCE'}:
+                if (row.get('predicate') == 'SQL_COLUMN_REFERENCE'
+                        or row.get('predicate') == 'SQL_REFERENCES' and row.get('relationKind') == 'relation_candidate'):
                     name=row.get('targetName');link(row,'SQL_DOCUMENT_SCHEMA_CANDIDATE','schema',name.casefold() if name else None)
             for row in additions:
                 db.execute('INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)',(row['id'],row['kind'],row['name'],facts['path'],facts['module'],json.dumps(row,ensure_ascii=False,sort_keys=True,separators=(',',':'))))

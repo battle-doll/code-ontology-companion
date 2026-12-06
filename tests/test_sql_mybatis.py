@@ -201,6 +201,43 @@ SELECT * FROM ${dynamic};
         self.assertEqual(2, facts['coverage']['sql']['declarations'])
         self.assertTrue(all(r['resolution'] == 'static_candidate' and r['status'] == 'runtime_unknown' for r in refs))
 
+    def test_cte_visibility_respects_query_blocks_statements_and_qualification(self):
+        source = """WITH recent AS (SELECT * FROM recent)
+SELECT * FROM recent JOIN sales.recent r ON 1=1;
+SELECT * FROM recent;
+SELECT * FROM (
+    WITH recent AS (SELECT * FROM inner_base) SELECT * FROM recent
+) sub JOIN recent r ON 1=1;
+WITH RECURSIVE recent AS (
+    SELECT * FROM seed UNION ALL SELECT * FROM recent
+), followup AS (SELECT * FROM recent)
+SELECT * FROM followup;
+WITH first_cte AS (SELECT * FROM later_cte),
+later_cte AS (SELECT * FROM seed) SELECT * FROM later_cte;
+"""
+        facts = analyze(source, 'scope.sql')
+        references = [row for row in facts['records'] if row.get('predicate') == 'SQL_REFERENCES']
+        observed = [(row['targetName'], row['relationKind']) for row in references]
+        physical, local = 'relation_candidate', 'cte_or_relation_candidate'
+        self.assertEqual([
+            ('recent', physical), ('recent', local), ('sales.recent', physical),
+            ('recent', physical), ('inner_base', physical), ('recent', local),
+            ('recent', physical), ('seed', physical), ('recent', local),
+            ('recent', local), ('followup', local), ('later_cte', physical),
+            ('seed', physical), ('later_cte', local),
+        ], observed)
+
+    def test_cte_alias_blocks_column_binding_to_another_relation(self):
+        facts = analyze(
+            "WITH recent AS (SELECT id FROM seed) "
+            "SELECT recent.id FROM recent JOIN sales.recent ON 1=1",
+            'alias.sql',
+        )
+        column = next(row for row in facts['records'] if row.get('predicate') == 'SQL_COLUMN_REFERENCE'
+                      and row.get('qualifier') == 'recent')
+        self.assertIsNone(column['targetName'])
+        self.assertEqual('ambiguous', column['resolution'])
+
     def test_comments_and_literals_are_never_sql_references(self):
         facts = analyze("-- FROM ghost\n/* FROM hidden */ SELECT 'JOIN secret' FROM actual;", 'x.sql')
         self.assertEqual(['actual'], [r['targetName'] for r in facts['records'] if r['name'] == 'SQL_REFERENCES'])

@@ -4,7 +4,7 @@
 
 ## 지원 버전
 
-이 정책은 Code Ontology Companion 0.10.0에 적용됩니다. 소스와 설치 버전을 각각 확인합니다.
+이 정책은 Code Ontology Companion 1.0.0에 적용됩니다. 소스와 설치 버전을 각각 확인합니다.
 
 ## 취약점 신고
 
@@ -42,4 +42,4 @@
 
 [개인정보 운영 가이드](PRIVACY_OPERATIONS.md)를 참조합니다. 테스트·서비스 확인·업로드·제출·승인·게시를 별도 증거로 유지합니다.
 
-[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-100).

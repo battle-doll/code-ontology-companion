@@ -8,4 +8,4 @@ OpenAI and Codex are associated with OpenAI. Java is associated with Oracle and/
 
 No third-party logo, trade dress, sponsorship, affiliation, or endorsement is claimed.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).

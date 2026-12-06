@@ -28,4 +28,4 @@ Code Ontology Companion 按“现状”提供，不就准确性、完整性、�
 
 本独立项目与 OpenAI、Broadcom、VMware、Spring project、Oracle 或 Python Software Foundation 无隶属关系，也未获得其认可。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).

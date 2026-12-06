@@ -29,4 +29,4 @@ The source is licensed under Apache-2.0. These terms govern use of the plugin se
 
 This independent project is not affiliated with or endorsed by OpenAI, Broadcom, VMware, the Spring project, Oracle, or the Python Software Foundation.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).

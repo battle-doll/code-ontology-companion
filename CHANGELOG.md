@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/CHANGELOG.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/CHANGELOG.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/CHANGELOG.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/CHANGELOG.md)
 
+## 1.0.0 - 2026-12-07
+
+Keep CTE references visible as source evidence while excluding them from documented physical-schema links. Bound CTE recognition to the statement and nested query, respect schema-qualified names and recursive visibility, and keep column aliases that touch a CTE unresolved or ambiguous.
+
 ## 0.10.0 - 2026-11-06
 
 Integrate the Enterprise source-analysis features into Code Ontology Companion using the general plugin identity and synchronized five-language installation and support documentation. Regular named root documentation and docs Markdown updates may keep the version; runtime, manifests, executable skill instructions, deletion/symlink/mode changes still require a bump.

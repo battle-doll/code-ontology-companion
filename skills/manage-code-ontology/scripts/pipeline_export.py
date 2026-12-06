@@ -211,7 +211,7 @@ def export_bundle(workspace_path, snapshot_id, output_dir, *, max_output_bytes=1
                     "status":"not_included","businessCompletion":"UNKNOWN"}
             artifacts = {file.relative_to(stage).as_posix(): {"sha256": _digest(file, checkpoint), "bytes": file.stat().st_size}
                          for file in sorted(stage.rglob("*")) if file.is_file()}
-            manifest = {"format": "code-ontology-bundle/1", "pluginVersion": "0.10.0", "developer": "battle-doll",
+            manifest = {"format": "code-ontology-bundle/1", "pluginVersion": "1.0.0", "developer": "battle-doll",
                 "snapshotId": snapshot_id, "analysisSpecId": reader.metadata["analysisSpecId"],
                 "sourceFingerprint": reader.metadata["sourceFingerprint"],
                 "sourceLastVerifiedAt": reader.metadata["sourceLastVerifiedAt"],

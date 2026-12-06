@@ -5,7 +5,7 @@
 
 > 本译文供参考。如有差异或冲突，以[英文原文](../../PRIVACY.md)为准。
 
-生效/更新日期：**2026-10-30** · 版本 **0.10.0** · 开发者：**battle-doll**
+生效/更新日期：**2026-10-30** · 版本 **1.0.0** · 开发者：**battle-doll**
 
 Code Ontology Companion 对明确选择并获准的本地代码进行静态分析，不执行目标项目。本政策说明插件的本地数据处理；分析许可与披露、公开结果的许可相互独立。
 
@@ -52,4 +52,4 @@ Ollama 报告的元数据检查不认证服务/模型权重，不证明本地推
 
 隐私支持：[GitHub issues](https://github.com/battle-doll/code-ontology-companion/issues)。不要在公开问题中发布真实姓名、个人邮箱、秘密、保护配置或私有产物。公开开发者别名为 **battle-doll**。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).

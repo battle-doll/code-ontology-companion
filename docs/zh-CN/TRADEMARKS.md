@@ -11,4 +11,4 @@ OpenAI 和 Codex 与 OpenAI 相关。Java 与 Oracle 和/或其关联公司相�
 
 本项目不主张拥有任何第三方 logo、trade dress、赞助、隶属或认可关系。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).

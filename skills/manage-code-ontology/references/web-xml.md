@@ -1,4 +1,4 @@
-# Servlet deployment descriptors — Enterprise 0.10.0
+# Servlet deployment descriptors — Enterprise 1.0.0
 
 The XML adapter recognizes a `web-app` root in no namespace, the Sun J2EE/JavaEE
 namespaces, the JCP JavaEE namespace and the JakartaEE namespace. It retains
@@ -33,7 +33,7 @@ An unsupported setting is counted by tag and gets a source-span evidence row.
 For example session/error/security/JSP/MIME settings are not interpreted by this
 subset. Supported inventory completeness does not mean all descriptor settings
 are analyzed. The adapter helper is included in the pipeline analysis-spec hash,
-so changing it invalidates cached file facts even without changing 0.10.0.
+so changing it invalidates cached file facts even without changing 1.0.0.
 
 Relationships describe the selected descriptor's declarations. They are not the
 container's effective request routes or filter chain. No default dispatchers,

@@ -17,7 +17,7 @@ python3 scripts/validate_package.py
 
 ## 版本与发布记录
 
-Enterprise 源码版本为0.10.0。发布变更需要新的 A.B.C 和带日期的 `CHANGELOG.md` 条目；A表示不同产品，B表示同一产品的大规模变更，C表示部分改进或修正。指定根文档和 `docs/**/*.md` 的普通文件新增或编辑可保留版本。只有 `scripts/validate_version_bump.py` 和 `tests/test_version_bump.py` 可随文档更新一同免于升版。运行代码、manifest、可执行技能/指令、非Markdown、删除、符号链接和模式变更仍须升版。CI将PR与基准、main push与上一revision比较。仅固定的历史未发布0.9.0基准对应0.8.2；禁止任意降版或改写已发布标签、提交哈希和归档历史。
+Enterprise 源码版本为1.0.0。发布变更需要新的 A.B.C 和带日期的 `CHANGELOG.md` 条目；A表示不同产品，B表示同一产品的大规模变更，C表示部分改进或修正。指定根文档和 `docs/**/*.md` 的普通文件新增或编辑可保留版本。只有 `scripts/validate_version_bump.py` 和 `tests/test_version_bump.py` 可随文档更新一同免于升版。运行代码、manifest、可执行技能/指令、非Markdown、删除、符号链接和模式变更仍须升版。CI将PR与基准、main push与上一revision比较。仅固定的历史未发布0.9.0基准对应0.8.2；禁止任意降版或改写已发布标签、提交哈希和归档历史。
 
 发布版本前：
 
@@ -41,4 +41,4 @@ Enterprise 源码版本为0.10.0。发布变更需要新的 A.B.C 和带日期�
 
 参见[隐私操作](PRIVACY_OPERATIONS.md)。测试、服务确认、上传、提交、批准和发布分别作为证据。
 
-[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[适用范围与本地安装](ARCHITECTURE_AND_ROADMAP.md#release-100).

@@ -1,4 +1,4 @@
-> ソース版は 0.10.0 です。ローカル導入、CI、公開リリースは個別に確認します。
+> ソース版は 1.0.0 です。ローカル導入、CI、公開リリースは個別に確認します。
 
 # Code Ontology Companion
 
@@ -6,11 +6,11 @@
 
 Code Ontology Companionは**AIデータパイプライン基盤の初期MVP**です。許可されたローカルコードから、AI用のソースに結び付いた知識と、人向けの軽量オフライン概要を生成します。対象プロジェクトを実行しない静的解析であり、モデルやクラウドサービスは必須ではありません。
 
-**ソース版 0.10.0** · 開発者: **battle-doll** · 日本語・英語・韓国語・簡体字中国語・ロシア語 · Windows・macOS・Linux。選択したGPT-6 AstraまたはGPT-6.1 Solと推論強度を維持し、自動変更しません。
+**ソース版 1.0.0** · 開発者: **battle-doll** · 日本語・英語・韓国語・簡体字中国語・ロシア語 · Windows・macOS・Linux。選択したGPT-6 AstraまたはGPT-6.1 Solと推論強度を維持し、自動変更しません。
 
-[対応範囲とローカル導入](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## バージョン 0.10.0 の対応機能
+## バージョン 1.0.0 の対応機能
 
 通常の MyBatis DOCTYPE は外部 DTD の取得や外部/ローカルファイル entity の解決なしで処理します。不正 XML と深さ/node 上限違反は拒否し、元バイト hash と物理ソース行を保持します。
 
@@ -107,7 +107,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 ## ローカル導入と互換性
 
-[ソース](https://github.com/battle-doll/code-ontology-companion) · [導入と確認](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
+[ソース](https://github.com/battle-doll/code-ontology-companion) · [導入と確認](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 完全パッケージには読み取り専用stdio MCPサーバーがあり、従来12個+パイプライン8個、計20個のツールを提供します。**Skills-only**には適用/管理スキル・解析器・workbench・設定案内がありますが、MCPサーバーはありません。クラウドendpointは不要です。ディレクトリの提供版には別の審査があり、このソース候補は公式提出・承認・推奨・提出資格を主張しません。
 

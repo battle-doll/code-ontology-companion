@@ -2,9 +2,9 @@
 
 [English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](../ko/ARCHITECTURE_AND_ROADMAP.md) | [日本語](../ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](../zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](ARCHITECTURE_AND_ROADMAP.md)
 
-<a id="release-0100"></a>
+<a id="release-100"></a>
 
-## Выпуск 0.10.0
+## Выпуск 1.0.0
 Исходный слой хранит объявления и свидетельства, business-view — неутверждённые структурированные кандидаты, документы — объяснения для проверки человеком. Это основа семантических знаний, а не коннектор Palantir/Foundry или разрешение управлять другой системой.
 
 | Вход | Свидетельства из исходников | Граница |
@@ -56,7 +56,7 @@ Source-view `ontology_pipeline_search` поддерживает `path`, `subject
 
 Настоящий корпоративный код, SQL, schema-документы, данные подключения, закрытые inventory/review и созданные знания храните вне Git. Общие примеры и fixtures должны быть синтетическими.
 
-Обновления обычных перечисленной корневой README/changelog/политик и docs Markdown могут сохранять 0.10.0 при добавлении/редактировании. Вместе с ними допускаются только проверка версии и её тесты. Runtime, manifest, исполняемые skills, иные форматы, удаление, symlinks и mode по-прежнему требуют повышения версии.
+Обновления обычных перечисленной корневой README/changelog/политик и docs Markdown могут сохранять 1.0.0 при добавлении/редактировании. Вместе с ними допускаются только проверка версии и её тесты. Runtime, manifest, исполняемые skills, иные форматы, удаление, symlinks и mode по-прежнему требуют повышения версии.
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

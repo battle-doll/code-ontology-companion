@@ -15,4 +15,4 @@ Foundation の商標です。Apache および Apache Jena は The Apache Softwar
 
 第三者のロゴ、トレードドレス、スポンサーシップ、提携、または推奨を主張するものではありません。
 
-[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-100).

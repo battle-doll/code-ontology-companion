@@ -5,7 +5,7 @@
 
 > 편의를 위한 정보 번역입니다. 내용이 다르거나 상충하면 [영어 원문](../../PRIVACY.md)이 우선합니다.
 
-시행·갱신일: **2026-10-30** · 버전 **0.10.0** · 개발자: **battle-doll**
+시행·갱신일: **2026-10-30** · 버전 **1.0.0** · 개발자: **battle-doll**
 
 Code Ontology Companion은 명시적으로 선택하고 허가한 로컬 코드를 정적으로 분석하며 대상 프로젝트를 실행하지 않습니다. 이 문서는 플러그인의 로컬 데이터 처리를 설명합니다. 분석 허가와 결과의 전달·공개 허가는 별개입니다.
 
@@ -52,4 +52,4 @@ Ollama가 보고한 메타데이터 검사는 서비스·모델 가중치 인증
 
 개인정보 지원: [GitHub issues](https://github.com/battle-doll/code-ontology-companion/issues). 공개 문의에 실명·개인 이메일·비밀·보호 프로필·비공개 산출물을 올리지 마세요. 공개 개발자 별칭은 **battle-doll**입니다.
 
-[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-100).

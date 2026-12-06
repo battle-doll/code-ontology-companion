@@ -1,4 +1,4 @@
-> 履歴として残す設計文書です。現在の Enterprise 動作は上の現行案内を参照してください。0.9.0 の計画は現行ランタイム版や全計画機能の実装を示しません。 [Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+> 履歴として残す設計文書です。現在の Enterprise 動作は上の現行案内を参照してください。0.9.0 の計画は現行ランタイム版や全計画機能の実装を示しません。 [Enterprise 1.0.0](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 # 次期アーキテクチャ：計画中の 0.9.0
 

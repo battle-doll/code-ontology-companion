@@ -1,4 +1,4 @@
-> 这是保留的历史设计文档。当前 Enterprise 行为见上方现行说明。0.9.0 计划不代表当前运行时版本或所有计划功能已实现。 [Enterprise 0.10.0](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+> 这是保留的历史设计文档。当前 Enterprise 行为见上方现行说明。0.9.0 计划不代表当前运行时版本或所有计划功能已实现。 [Enterprise 1.0.0](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 # 下一代架构：计划中的 0.9.0
 

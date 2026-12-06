@@ -17,7 +17,7 @@ python3 scripts/validate_package.py
 
 ## 버전 및 릴리스 기록
 
-Enterprise 원본 버전은 0.10.0입니다. 릴리스 변경에는 새 A.B.C 제품 버전과 날짜가 있는 `CHANGELOG.md` 항목이 필요하며, A는 다른 제품, B는 같은 제품의 대규모 변경, C는 일부 개선·수정을 뜻합니다. 지정된 루트 문서와 `docs/**/*.md`의 일반 파일 추가·수정은 기존 버전을 유지할 수 있습니다. 문서 변경에 동반할 수 있는 검사 코드는 `scripts/validate_version_bump.py`와 `tests/test_version_bump.py`뿐입니다. 실행 코드·매니페스트·실행 스킬/지침·비 Markdown·삭제·심볼릭 링크·모드 변경에는 버전 증가 규칙을 유지합니다. CI는 PR을 기준 브랜치와, main push를 이전 revision과 비교합니다. 고정된 과거 미공개 0.9.0 기준만 0.8.2에 대응하며 임의 하향이나 공개 태그·커밋 해시·압축파일 이력 변경은 허용하지 않습니다.
+Enterprise 원본 버전은 1.0.0입니다. 릴리스 변경에는 새 A.B.C 제품 버전과 날짜가 있는 `CHANGELOG.md` 항목이 필요하며, A는 다른 제품, B는 같은 제품의 대규모 변경, C는 일부 개선·수정을 뜻합니다. 지정된 루트 문서와 `docs/**/*.md`의 일반 파일 추가·수정은 기존 버전을 유지할 수 있습니다. 문서 변경에 동반할 수 있는 검사 코드는 `scripts/validate_version_bump.py`와 `tests/test_version_bump.py`뿐입니다. 실행 코드·매니페스트·실행 스킬/지침·비 Markdown·삭제·심볼릭 링크·모드 변경에는 버전 증가 규칙을 유지합니다. CI는 PR을 기준 브랜치와, main push를 이전 revision과 비교합니다. 고정된 과거 미공개 0.9.0 기준만 0.8.2에 대응하며 임의 하향이나 공개 태그·커밋 해시·압축파일 이력 변경은 허용하지 않습니다.
 
 릴리스를 게시하기 전:
 
@@ -42,4 +42,4 @@ network access, target execution, package installation, authentication, telemetr
 
 [개인정보 운영 가이드](PRIVACY_OPERATIONS.md)를 참조합니다. 테스트·서비스 확인·업로드·제출·승인·게시를 별도 증거로 유지합니다.
 
-[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[지원 범위와 로컬 설치](ARCHITECTURE_AND_ROADMAP.md#release-100).

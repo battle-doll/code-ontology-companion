@@ -59,7 +59,7 @@ def column_candidates(tokens, relations, add, subject, *, conditional=False):
             subject=subject, predicate='SQL_COLUMN_REFERENCE',
             targetName=table + '.' + right.value if table else None,
             columnName=right.value, tableName=table, qualifier=left.value,
-            resolution='static_candidate' if table else 'ambiguous' if targets else 'unresolved',
+            resolution='static_candidate' if table else 'ambiguous' if len(targets) > 1 else 'unresolved',
             conditional=conditional, basis='flat_query_qualified_column_candidate',
             limitations=['column_presence_type_nullability_and_keys_not_proven',
                          'derived_tables_ctes_correlated_dynamic_and_cross_fragment_aliases_not_bound'])
@@ -90,6 +90,8 @@ def column_candidates(tokens, relations, add, subject, *, conditional=False):
             physicalSchemaVerified=False,limitations=['source_column_reference_not_live_schema_presence_type_nullability_or_key'])
         writes+=1
     for table,first,end in relations:
+        if table is None:
+            continue
         before=[t.value.upper() for t in tokens[max(0,first-4):first] if t.kind=='word']
         if before and before[-1]=='INTO' and any(t in {'INSERT','REPLACE'} for t in before[:-1]) and end<len(tokens) and tokens[end].value=='(':
             at=end+1;selected=[];expect=True

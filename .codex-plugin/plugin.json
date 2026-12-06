@@ -1,6 +1,6 @@
 {
   "name": "code-ontology-companion",
-  "version": "0.10.0",
+  "version": "1.0.0",
   "description": "A local code-to-ontology data pipeline with bounded multilingual analysis, typed policy knowledge, snapshot lineage and access-controlled local MCP, plus offline human HTML.",
   "author": {
     "name": "battle-doll",
@@ -82,7 +82,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "0.10.0 improves source-linked business knowledge, typed policy evidence and review boundaries, bounded partitioned exports, source-to-document coverage checks, and lightweight five-language offline human views. Local MCP stays read-only. Static evidence, unresolved analysis and actual runtime behavior remain distinct."
+        "release_notes": "1.0.0 brings the Enterprise source adapters into the general plugin and scopes SQL CTE references so they do not link to documented physical tables. The local MCP remains read-only."
       }
     }
   }

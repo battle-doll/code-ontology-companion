@@ -1,4 +1,4 @@
-> Source version 0.10.0. Local installation, CI and public release have separate verification.
+> Source version 1.0.0. Local installation, CI and public release have separate verification.
 
 # Code Ontology Companion
 
@@ -6,11 +6,11 @@
 
 Code Ontology Companion is an **initial MVP of an AI data-pipeline platform**: it turns authorized local code into source-linked knowledge for AI and a lightweight offline overview for people. It analyzes code statically, without executing the target project or requiring a model or cloud service.
 
-**source version 0.10.0** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
+**source version 1.0.0** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
 
-[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## Version 0.10.0 capabilities
+## Version 1.0.0 capabilities
 
 Standard MyBatis DOCTYPE declarations are handled without fetching external DTDs or resolving external/local-file entities. Malformed XML and depth/node budget violations fail closed; original byte hashes and physical source lines are preserved.
 
@@ -107,7 +107,7 @@ The ordinary policy projection is limited to 10,000 records and 1 GiB. For an ex
 
 ## Local installation and compatibility
 
-[Source](https://github.com/battle-doll/code-ontology-companion) · [Installation and verification](docs/ARCHITECTURE_AND_ROADMAP.md#release-0100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
+[Source](https://github.com/battle-doll/code-ontology-companion) · [Installation and verification](docs/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
 The full package includes the read-only stdio MCP server: 12 legacy tools plus 8 pipeline tools, 20 total. **Skills-only** contains the application/management skills, analyzer, workbench and setup guidance, but no MCP server. No cloud endpoint is required. Directory availability/version has a separate review process; this source candidate does not claim official submission, approval, endorsement or eligibility.
 

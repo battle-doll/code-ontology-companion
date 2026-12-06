@@ -159,6 +159,24 @@ class EnterpriseModeTests(unittest.TestCase):
         with patch.object(store,'INVENTORY_JSON_MAX',1024):
             with self.assertRaisesRegex(store.PipelineError,'file_boundary_or_budget_invalid'):store._receipts(self.workspace)
 
+    def test_cte_references_do_not_link_to_documented_schema_tables(self):
+        self.write('query.sql', 'WITH recent AS (SELECT id FROM seed) SELECT recent.id FROM recent; '
+                   'SELECT id FROM recent;')
+        self.write('schema.md', '## RECENT\n|column|type|\n|---|---|\n|ID|INT|\n\n'
+                   '## SEED\n|column|type|\n|---|---|\n|ID|INT|\n')
+        result = store.initialize(self.repo, self.workspace)
+        references = store.query(self.workspace, result['snapshotId'], predicate='SQL_REFERENCES')['records']
+        schema_links = store.query(self.workspace, result['snapshotId'],
+                                   predicate='SQL_DOCUMENT_SCHEMA_CANDIDATE')['records']
+        recent = [row for row in references if row['targetName'] == 'recent']
+        self.assertEqual({'cte_or_relation_candidate', 'relation_candidate'},
+                         {row['relationKind'] for row in recent})
+        linked_refs = {row['sourceRecordId'] for row in schema_links if 'object' in row}
+        self.assertEqual({row['id'] for row in references if row['relationKind'] == 'relation_candidate'},
+                         linked_refs)
+        cte_id = next(row['id'] for row in recent if row['relationKind'] == 'cte_or_relation_candidate')
+        self.assertFalse(any(row['sourceRecordId'] == cte_id for row in schema_links))
+
     def test_scoped_duplicate_fqns_and_candidate_links_are_source_bound(self):
         source='''package synthetic;
 import org.springframework.web.bind.annotation.GetMapping;

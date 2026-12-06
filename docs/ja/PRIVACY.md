@@ -5,7 +5,7 @@
 
 > 便宜のための参考訳です。内容に相違・矛盾がある場合は[英語原文](../../PRIVACY.md)を優先します。
 
-施行・更新日: **2026-10-30** · バージョン **0.10.0** · 開発者: **battle-doll**
+施行・更新日: **2026-10-30** · バージョン **1.0.0** · 開発者: **battle-doll**
 
 Code Ontology Companionは明示的に選択・許可されたローカルコードを静的に解析し、対象プロジェクトを実行しません。本書はプラグインのローカルデータ処理を説明します。解析の許可と結果の共有・公開許可は別です。
 
@@ -52,4 +52,4 @@ AIホストは選択表示で許されたソース由来文章や位置等のコ
 
 プライバシーの問い合わせ: [GitHub issues](https://github.com/battle-doll/code-ontology-companion/issues)。公開質問に実名、個人メール、秘密、保護プロファイル、非公開成果物を載せないでください。公開開発者名は**battle-doll**です。
 
-[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-100).

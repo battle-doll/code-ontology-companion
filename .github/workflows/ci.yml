@@ -144,33 +144,33 @@ jobs:
           python -c "import sys,hashlib; sys.path.insert(0,'scripts'); import build_release as builder; builder.build_archive(builder.OUTPUT); builder.OUTPUT.with_suffix('.zip.sha256').write_text(hashlib.sha256(builder.OUTPUT.read_bytes()).hexdigest()+'  '+builder.OUTPUT.name+'\n',encoding='ascii')"
           python -c "import sys,hashlib; sys.path.insert(0,'scripts'); import build_skills_only_release as builder; builder.build_archive(builder.OUTPUT); builder.OUTPUT.with_suffix('.zip.sha256').write_text(hashlib.sha256(builder.OUTPUT.read_bytes()).hexdigest()+'  '+builder.OUTPUT.name+'\n',encoding='ascii')"
           sha256sum --check /tmp/code-ontology-first-build.sha256
-          cmp "$RUNNER_TEMP/code-ontology-first-build/code-ontology-companion-0.10.0.zip" dist/code-ontology-companion-0.10.0.zip
-          cmp "$RUNNER_TEMP/code-ontology-first-build/code-ontology-companion-skills-only-0.10.0.zip" dist/code-ontology-companion-skills-only-0.10.0.zip
+          cmp "$RUNNER_TEMP/code-ontology-first-build/code-ontology-companion-1.0.0.zip" dist/code-ontology-companion-1.0.0.zip
+          cmp "$RUNNER_TEMP/code-ontology-first-build/code-ontology-companion-skills-only-1.0.0.zip" dist/code-ontology-companion-skills-only-1.0.0.zip
           git diff --exit-code
       - name: Validate both extracted profiles and application routing
         run: |
           python scripts/validate_release_artifact.py \
-            dist/code-ontology-companion-0.10.0.zip \
+            dist/code-ontology-companion-1.0.0.zip \
             --profile full \
             --checksum
           python scripts/validate_release_artifact.py \
-            dist/code-ontology-companion-skills-only-0.10.0.zip \
+            dist/code-ontology-companion-skills-only-1.0.0.zip \
             --profile skills-only \
             --checksum
       - name: Validate public release archives for private data
         run: >-
           python scripts/validate_public_privacy.py
-          --archive dist/code-ontology-companion-0.10.0.zip
-          --archive dist/code-ontology-companion-skills-only-0.10.0.zip
+          --archive dist/code-ontology-companion-1.0.0.zip
+          --archive dist/code-ontology-companion-skills-only-1.0.0.zip
       - name: Upload full and skills-only release candidates
         uses: actions/upload-artifact@v4
         with:
           name: code-ontology-companion-release
           path: |
-            dist/code-ontology-companion-0.10.0.zip
-            dist/code-ontology-companion-0.10.0.zip.sha256
-            dist/code-ontology-companion-skills-only-0.10.0.zip
-            dist/code-ontology-companion-skills-only-0.10.0.zip.sha256
+            dist/code-ontology-companion-1.0.0.zip
+            dist/code-ontology-companion-1.0.0.zip.sha256
+            dist/code-ontology-companion-skills-only-1.0.0.zip
+            dist/code-ontology-companion-skills-only-1.0.0.zip.sha256
 
   windows-diagnostic:
     if: github.event_name == 'workflow_dispatch' && (github.event.inputs.validation_scope == 'windows_probe' || github.event.inputs.validation_scope == 'windows_focused')

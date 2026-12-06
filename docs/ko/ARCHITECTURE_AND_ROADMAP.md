@@ -2,9 +2,9 @@
 
 [English](../ARCHITECTURE_AND_ROADMAP.md) | [한국어](ARCHITECTURE_AND_ROADMAP.md) | [日本語](../ja/ARCHITECTURE_AND_ROADMAP.md) | [简体中文](../zh-CN/ARCHITECTURE_AND_ROADMAP.md) | [Русский](../ru/ARCHITECTURE_AND_ROADMAP.md)
 
-<a id="release-0100"></a>
+<a id="release-100"></a>
 
-## 릴리스 0.10.0
+## 릴리스 1.0.0
 소스 계층은 선언과 근거, 업무 뷰는 미승인 구조화 후보, 사람용 문서는 검토 가능한 설명을 담당합니다. 시맨틱 지식의 기반이며 Palantir/Foundry 연동이나 다른 시스템의 운영 권한을 제공하는 기능은 아닙니다.
 
 | 입력 | 추출하는 소스 근거 | 지원 경계 |
@@ -56,7 +56,7 @@ python3 skills/manage-code-ontology/scripts/companion.py pipeline-search --works
 
 실제 사내 소스·SQL·스키마 문서·접속정보·비공개 분류/검토 입력·생성 지식은 Git 밖에 보관합니다. 공유 예시와 fixture는 합성 데이터만 사용합니다.
 
-일반 파일인 지정된 루트 README·changelog·정책 문서와 docs Markdown의 추가/수정만 있는 문서 갱신은 0.10.0을 유지할 수 있습니다. 문서 변경과 함께 버전 검사기·해당 테스트만 동반할 수 있습니다. 실행 코드·매니페스트·실행 스킬·비 Markdown·삭제·심볼릭 링크·파일 모드 변경은 기존 버전 증가 규칙을 유지합니다.
+일반 파일인 지정된 루트 README·changelog·정책 문서와 docs Markdown의 추가/수정만 있는 문서 갱신은 1.0.0을 유지할 수 있습니다. 문서 변경과 함께 버전 검사기·해당 테스트만 동반할 수 있습니다. 실행 코드·매니페스트·실행 스킬·비 Markdown·삭제·심볼릭 링크·파일 모드 변경은 기존 버전 증가 규칙을 유지합니다.
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

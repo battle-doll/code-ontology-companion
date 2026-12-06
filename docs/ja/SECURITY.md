@@ -4,7 +4,7 @@
 
 ## サポート対象バージョン
 
-このポリシーは Code Ontology Companion 0.10.0 に適用されます。ソース版と導入版を個別に確認してください。
+このポリシーは Code Ontology Companion 1.0.0 に適用されます。ソース版と導入版を個別に確認してください。
 
 ## 脆弱性の報告
 
@@ -54,4 +54,4 @@ Companion の境界外です。ループバック限定の送信だけでは十�
 
 [プライバシー運用](PRIVACY_OPERATIONS.md)を参照します。テスト、サービス確認、アップロード、提出、承認、公開は別証拠です。
 
-[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-0100).
+[対応範囲とローカル導入](ARCHITECTURE_AND_ROADMAP.md#release-100).
