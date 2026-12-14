@@ -1,6 +1,6 @@
 # Optional read-only local MCP
 
-> 0.9.0 adds the disk-partitioned pipeline, sealed policy knowledge and owner-default access controls. In 1.0.1, the complete package has **20 read-only MCP tools (12 legacy + 8 pipeline)**. The workflow below describes legacy compatibility unless a pipeline command is named; use the implementation guide for new multilingual/policy workspaces. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/PIPELINE_0_9_0.md)
+> 0.9.0 adds the disk-partitioned pipeline, sealed policy knowledge and owner-default access controls. In 1.0.2, the complete package has **24 read-only MCP tools (12 legacy + 12 pipeline)**. The workflow below describes legacy compatibility unless a pipeline command is named; use the implementation guide for new multilingual/policy workspaces. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/PIPELINE_0_9_0.md)
 
 [English](local-mcp.md) | [한국어](../../../docs/ko/references/local-mcp.md) | [日本語](../../../docs/ja/references/local-mcp.md) | [简体中文](../../../docs/zh-CN/references/local-mcp.md) | [Русский](../../../docs/ru/references/local-mcp.md)
 
@@ -10,6 +10,26 @@ opens no listening port, accepts registered workspace IDs rather than arbitrary
 filesystem paths, and exposes read-only, idempotent tools. It never initializes
 or refreshes a workspace, appends lineage, modifies target code, installs
 software, uploads data, or invokes optional local-LLM enrichment.
+
+## Claude Code · [MCP](https://code.claude.com/docs/en/mcp)
+
+Use the full package and replace the absolute path. Choose one command for your platform.
+
+**macOS / Linux**
+
+```sh
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "/absolute/path/to/code-ontology-companion/mcp/launcher.mjs"
+```
+
+**Windows · PowerShell**
+
+```powershell
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "C:\absolute\path\to\code-ontology-companion\mcp\launcher.mjs"
+```
+
+The default auto profile shows pipeline tools and adds legacy tools when an accessible legacy workspace exists. Set CODE_ONTOLOGY_MCP_PROFILE in the server environment. The full profile includes output schemas. Use --label to override the default source folder name.
+
+`CODE_ONTOLOGY_MCP_PROFILE` → `auto` (13 / 24), `pipeline` (13), `policy` (5), `full` (24).
 
 ## Package boundary
 

@@ -785,7 +785,7 @@ _POLICY_RUNTIME_NAMES={
         'code_reference.py','companion.py','coverage_contract.py','java_resolution.py','large_project.py','local_llm.py',
         'parse_cache.py','pipeline_access.py','pipeline_acl.py','pipeline_adapters.py','pipeline_delivery.py',
         'pipeline_documentation.py','pipeline_export.py','pipeline_html.py','pipeline_java.py','pipeline_literals.py',
-        'pipeline_partitioned.py','pipeline_policy.py','pipeline_shell.py','pipeline_store.py','policy_java_contracts.py',
+        'pipeline_partitioned.py','pipeline_policy.py','pipeline_shell.py','java_decisions.py','pipeline_graph.py','pipeline_reference.py','pipeline_store.py','policy_java_contracts.py',
         'policy_java_flow.py','policy_java_platform.py','policy_semantics.py','privacy_guard.py','source_inventory.py',
         'source_lexical.py','inventory_policy.py','pipeline_ui.py','pipeline_build_schema.py','pipeline_java_scopes.py',
         'pipeline_sql_xml.py','pipeline_web_xml.py','pipeline_sql_columns.py','pipeline_sql_predicates.py',

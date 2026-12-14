@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](../ko/THREAT_MODEL.md) | [日本語](../ja/THREAT_MODEL.md) | [简体中文](THREAT_MODEL.md) | [Русский](../ru/THREAT_MODEL.md)
 
-版本 **1.0.1** · 开发者：**battle-doll**
+版本 **1.0.2** · 开发者：**battle-doll**
 
 ## 范围与保护资产
 

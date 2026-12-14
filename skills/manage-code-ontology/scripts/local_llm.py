@@ -28,7 +28,7 @@ import companion
 
 
 privacy_guard = companion.core.privacy_guard
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 PROVIDER = "ollama"
 HOST = "127.0.0.1"
 PORT = 11434

@@ -192,8 +192,9 @@ class StoreTests(unittest.TestCase):
         for invalid in (200001,True,0):
             with self.assertRaises(store.PipelineError):
                 store._budgets({'max_ast_nodes':invalid})
+        self.assertEqual(store._budgets({'workers': 2})['workers'], 2)
         with self.assertRaises(store.PipelineError):
-            store._budgets({'workers': 2})
+            store._budgets({'workers': 5})
 
     def test_extensionless_shell_discovered(self):
         self.write('build', '#!/usr/bin/env bash\nrun() { echo safe; }\n')

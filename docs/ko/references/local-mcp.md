@@ -1,10 +1,30 @@
 # 선택적 읽기 전용 로컬 MCP
 
-> 0.9.0은 디스크 파티션 파이프라인·확정된 정책 지식·기본 소유자 전용 접근권한을 추가합니다. 1.0.1 전체 패키지는 **읽기 전용 MCP 도구 20개(기존 12개 + 파이프라인 8개)**입니다. 아래 설명은 파이프라인 명령을 명시하지 않으면 기존 모드 호환 흐름이며, 새 다언어·정책 작업공간은 구현 안내서를 따릅니다. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/PIPELINE_0_9_0.md)
+> 0.9.0은 디스크 파티션 파이프라인·확정된 정책 지식·기본 소유자 전용 접근권한을 추가합니다. 1.0.2 전체 패키지는 **읽기 전용 MCP 도구 24개(기존 12개 + 파이프라인 12개)**입니다. 아래 설명은 파이프라인 명령을 명시하지 않으면 기존 모드 호환 흐름이며, 새 다언어·정책 작업공간은 구현 안내서를 따릅니다. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/PIPELINE_0_9_0.md)
 
 [English](../../../skills/manage-code-ontology/references/local-mcp.md) | [한국어](local-mcp.md) | [日本語](../../ja/references/local-mcp.md) | [简体中文](../../zh-CN/references/local-mcp.md) | [Русский](../../ru/references/local-mcp.md)
 
 Code Ontology Companion complete package에는 Companion CLI로 명시적으로 초기화한 workspace를 조회하는 로컬 stdio MCP 서버가 포함됩니다. 이 서버는 수신 port를 열지 않고 임의의 filesystem path 대신 등록된 workspace ID를 받으며, 읽기 전용이고 멱등인 tool만 제공합니다. Workspace를 초기화하거나 refresh하고, lineage를 추가하고, target code를 수정하고, software를 설치하고, data를 upload하거나 선택적 local LLM enrichment를 호출하지 않습니다.
+
+## Claude Code · [MCP](https://code.claude.com/docs/en/mcp)
+
+전체 패키지의 절대 경로로 바꾸고 운영체제에 맞는 명령 하나만 실행하세요.
+
+**macOS / Linux**
+
+```sh
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "/absolute/path/to/code-ontology-companion/mcp/launcher.mjs"
+```
+
+**Windows · PowerShell**
+
+```powershell
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "C:\absolute\path\to\code-ontology-companion\mcp\launcher.mjs"
+```
+
+기본 auto는 파이프라인 도구를 표시하고 접근 가능한 기존 방식의 작업 공간이 있을 때 해당 도구를 추가합니다. 서버 환경 변수 CODE_ONTOLOGY_MCP_PROFILE로 선택하세요. full은 출력 스키마도 제공합니다. 작업 공간 이름은 기본적으로 소스 폴더명이며 --label로 바꿀 수 있습니다.
+
+`CODE_ONTOLOGY_MCP_PROFILE` → `auto` (13 / 24), `pipeline` (13), `policy` (5), `full` (24).
 
 ## 패키지 경계
 

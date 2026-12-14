@@ -1,10 +1,30 @@
 # オプションの読み取り専用ローカル MCP
 
-> 0.9.0ではディスク分割パイプライン、確定ポリシー、初期所有者専用アクセスを追加します。1.0.1の完全版は**読み取り専用MCPツール20個（既存12個＋パイプライン8個）**です。以下はパイプラインコマンドを明示しない限り既存互換の説明です。新しい多言語・規則ワークスペースは実装ガイドを参照してください。 [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/PIPELINE_0_9_0.md)
+> 0.9.0ではディスク分割パイプライン、確定ポリシー、初期所有者専用アクセスを追加します。1.0.2の完全版は**読み取り専用MCPツール24個（既存12個＋パイプライン12個）**です。以下はパイプラインコマンドを明示しない限り既存互換の説明です。新しい多言語・規則ワークスペースは実装ガイドを参照してください。 [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/PIPELINE_0_9_0.md)
 
 [English](../../../skills/manage-code-ontology/references/local-mcp.md) | [한국어](../../ko/references/local-mcp.md) | [日本語](local-mcp.md) | [简体中文](../../zh-CN/references/local-mcp.md) | [Русский](../../ru/references/local-mcp.md)
 
 Code Ontology Companion の complete package には、Companion CLI で明示的に初期化された workspace を照会するローカル stdio MCP server が含まれます。待受 port を開かず、任意の filesystem path ではなく登録済み workspace ID を受け取り、読み取り専用で冪等な tool だけを公開します。Workspace の初期化や refresh、lineage の追記、target code の変更、software の install、data の upload、オプションの local LLM enrichment の呼び出しは行いません。
+
+## Claude Code · [MCP](https://code.claude.com/docs/en/mcp)
+
+完全版の絶対パスに置き換え、環境に合うコマンドを一つだけ実行します。
+
+**macOS / Linux**
+
+```sh
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "/absolute/path/to/code-ontology-companion/mcp/launcher.mjs"
+```
+
+**Windows · PowerShell**
+
+```powershell
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "C:\absolute\path\to\code-ontology-companion\mcp\launcher.mjs"
+```
+
+既定の auto はパイプライン用のツールを表示し、アクセス可能な旧形式の作業領域があれば対応ツールを追加します。サーバーの環境変数 CODE_ONTOLOGY_MCP_PROFILE で選択します。full は出力スキーマも含みます。既定のフォルダー名は --label で変更できます。
+
+`CODE_ONTOLOGY_MCP_PROFILE` → `auto` (13 / 24), `pipeline` (13), `policy` (5), `full` (24).
 
 ## Package の境界
 

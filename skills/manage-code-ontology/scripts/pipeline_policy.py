@@ -1,8 +1,8 @@
 """Bounded static policy compilation and source-free deterministic evaluation.
 
 This module never imports/executes target code or requests a model. Supported
-Python is a small typed fragment; Java/TypeScript support only pure boolean
-functions. Domain names
+Python is a small typed fragment. Java and TypeScript support pure boolean
+functions. Java also supports bounded numeric decisions. Domain names
 are lexical candidates, not business approval. Unknown syntax is not a rule.
 """
 from __future__ import annotations
@@ -14,11 +14,13 @@ import hashlib
 import itertools
 import json
 import re
-from decimal import Decimal, DecimalException, localcontext
+from decimal import Context, Decimal, DecimalException, localcontext
 from pathlib import PurePosixPath
 from typing import Any
 
 import privacy_guard
+if 'java_decisions' not in globals():
+    import java_decisions
 if 'source_lexical' not in globals():
     import source_lexical
 
@@ -63,9 +65,7 @@ class PolicyError(ValueError):
         super().__init__("Policy request rejected: " + self.code + ".")
 
 
-class _Unsupported(Exception):
-    def __init__(self, reason):
-        self.reason = reason
+_Unsupported = java_decisions.Unsupported
 
 
 def _canonical(value):
@@ -116,8 +116,10 @@ def _literal(kind, value):
 
 def _value(literal):
     kind = literal["type"]
-    if kind == "bool":
+    if kind in {"bool", "string", "enum"}:
         return literal["value"]
+    if kind == "double":
+        return float(literal["value"])
     if kind == "int":
         return int(literal["value"])
     return Decimal(literal["value"])
@@ -272,11 +274,13 @@ class _Compiler:
 
 
 def _boolean_tokens(source, language, budget):
-    """Lex source without retaining string/comment contents or preprocessing it."""
-    if re.search(r"\\u[0-9a-fA-F]{4}", source) or (language == "Java" and '"""' in source) or (language == "TypeScript" and "`" in source):
+    """Keep Java constructor and label candidates in memory only during parsing."""
+    if language == "Java":
+        source = source.replace("\r\n", "\n").replace("\r", "\n")
+    if re.search(r"\\u+[0-9a-fA-F]{4}", source) or (language == "Java" and '"""' in source) or (language == "TypeScript" and "`" in source):
         raise _Unsupported("unsupported_lexical_preprocessing")
     tokens = []; index = 0; line = 1
-    pattern = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9]+|===|!==|&&|\|\||==|!=|[{}();,:.!<>+*/=\[\]@?&|%-]")
+    pattern = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|[0-9]+(?:\.[0-9]+[dD]?)?|->|===|!==|&&|\|\||==|!=|[{}();,:.!<>+*/=\[\]@?&|%-]")
     while index < len(source):
         char = source[index]
         if char.isspace():
@@ -288,7 +292,7 @@ def _boolean_tokens(source, language, budget):
             if end < 0: raise _Unsupported("unterminated_comment")
             line += source[index:end + 2].count("\n"); index = end + 2; continue
         if char in "\"'":
-            start_line = line; quote = char; index += 1; closed = False
+            start = index; start_line = line; quote = char; index += 1; closed = False
             while index < len(source):
                 if source[index] == "\\":
                     if index + 1 < len(source) and source[index + 1] == "\n": line += 1
@@ -299,7 +303,8 @@ def _boolean_tokens(source, language, budget):
                     raise _Unsupported("multiline_literal")
                 else: index += 1
             if not closed: raise _Unsupported("unterminated_literal")
-            tokens.append(("#literal", start_line))
+            token = source[start:index] if language == "Java" and quote == '"' and index - start <= 98 else "#literal"
+            tokens.append((token, start_line))
         else:
             match = pattern.match(source, index)
             if not match: raise _Unsupported("unsupported_token")
@@ -329,7 +334,7 @@ class _BooleanGrammar:
 
     def take(self, expected=None):
         if self.at >= len(self.tokens) or (expected is not None and self.peek() != expected):
-            raise _Unsupported("unsupported_boolean_syntax")
+            raise _Unsupported(getattr(self, "syntax_error", "unsupported_boolean_syntax"))
         value = self.tokens[self.at]; self.at += 1; return value
 
     def identifier(self):
@@ -446,22 +451,6 @@ class _BooleanGrammar:
             function._policy_processing_reason = error.reason
         self.functions.append(function)
 
-    def java_class(self):
-        while self.peek() in {"public", "private", "protected", "final", "abstract", "static"}: self.take()
-        self.take("class"); class_name = self.identifier()
-        self.take("{")
-        while self.peek() and self.peek() != "}":
-            header = []; start = self.tokens[self.at][1]
-            while self.peek() and self.peek() not in {"{", "}", ";"}: header.append(self.take())
-            if self.peek() == ";":
-                self.take(); self.issues.add("unsupported_class_member"); continue
-            if self.peek() != "{": raise _Unsupported("unsupported_class_boundary")
-            body, _, end = self.balanced()
-            if any(token == "(" for token, _ in header) and not any(token in {"class", "interface", "enum", "@"} for token, _ in header):
-                self.function(header, body, start, end, class_name)
-            else: self.issues.add("unsupported_class_member")
-        self.take("}")
-
     def typescript_class(self, start):
         """Observe a bounded declaration; never discard an arbitrary class body."""
         name = None; fields = None; boundary = "UNKNOWN"; reason = None
@@ -513,20 +502,10 @@ class _BooleanGrammar:
             else:self.issues.add("typescript_declaration_inventory_budget")
 
     def module(self):
-        while self.peek():
-            if self.language == "Java":
-                if self.peek() in {"package", "import"}:
-                    self.take()
-                    while self.peek() and self.peek() != ";":
-                        value = self.take()[0]
-                        if not (_IDENTIFIER.fullmatch(value) or value in {".", "*"}): raise _Unsupported("unsupported_import")
-                    self.take(";"); continue
-                if self.peek() == "@":
-                    self.take(); self.identifier()
-                    if self.peek() == "(": self.balanced("(", ")")
-                    self.issues.add("java_annotation_semantics_unresolved"); continue
-                self.java_class()
-            else:
+        if self.language == "Java":
+            java_decisions.java_module(self)
+        else:
+            while self.peek():
                 declaration_start = self.at
                 if self.peek()=="export":
                     self.typescript_exported = True
@@ -685,7 +664,7 @@ def extract_policy_rules(source: str, language: str, relative_path: str, source_
     functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
     coverage.update(detectedRules=len(all_functions), unknownDenominator=False)
     reasons = set(language_issues)
-    if 'unsupported_typescript_declaration' in reasons:
+    if reasons & {'unsupported_typescript_declaration', 'unsupported_java_enum', 'unsupported_class_member'}:
         coverage['unknownDenominator']=True
     if len(functions) != len(all_functions):
         reasons.add("nested_class_or_async_function")
@@ -734,28 +713,34 @@ def extract_policy_rules(source: str, language: str, relative_path: str, source_
                 raise _Unsupported("shadowed_builtin_type")
             if function.args.vararg or function.args.kwarg or len(function.args.args + function.args.posonlyargs + function.args.kwonlyargs) > 16:
                 raise _Unsupported("unsupported_signature")
-            compiler = _Compiler(imports, global_values, function)
-            return_type = compiler.annotation(function.returns)
-            parameters = []; env = {}
-            positional = function.args.posonlyargs + function.args.args
-            defaults = [None] * (len(positional) - len(function.args.defaults)) + list(function.args.defaults)
-            for argument, default in zip(positional + function.args.kwonlyargs, defaults + function.args.kw_defaults):
-                if not _identifier(argument.arg):
-                    raise _Unsupported("unsupported_parameter")
-                kind = compiler.annotation(argument.annotation)
-                parameter = {"name": argument.arg, "type": kind, "finiteValues": [False, True] if kind == "bool" else None}
-                if default is not None:
-                    value = compiler.expression(default, {})
-                    if value["op"] != "literal" or value["type"] != kind:
-                        raise _Unsupported("unsupported_default")
-                    parameter["default"] = {key: val for key, val in value.items() if key != "op"}
-                parameters.append(parameter); env[argument.arg] = {"op": "input", "name": argument.arg, "type": kind}
-            if decimal_context_mutated and (return_type == "decimal" or any(p["type"] == "decimal" for p in parameters)):
-                raise _Unsupported("mutable_decimal_context")
-            body = function.body
-            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
-                body = body[1:]
-            program = compiler.sequence(body, env, return_type); _count_tree(program)
+            java = getattr(function, "java_decision", None)
+            if java is not None:
+                parameters, return_type, program = java
+            elif hasattr(function, "java_decision"):
+                raise _Unsupported(function._policy_processing_reason)
+            else:
+                compiler = _Compiler(imports, global_values, function)
+                return_type = compiler.annotation(function.returns)
+                parameters = []; env = {}
+                positional = function.args.posonlyargs + function.args.args
+                defaults = [None] * (len(positional) - len(function.args.defaults)) + list(function.args.defaults)
+                for argument, default in zip(positional + function.args.kwonlyargs, defaults + function.args.kw_defaults):
+                    if not _identifier(argument.arg):
+                        raise _Unsupported("unsupported_parameter")
+                    kind = compiler.annotation(argument.annotation)
+                    parameter = {"name": argument.arg, "type": kind, "finiteValues": [False, True] if kind == "bool" else None}
+                    if default is not None:
+                        value = compiler.expression(default, {})
+                        if value["op"] != "literal" or value["type"] != kind:
+                            raise _Unsupported("unsupported_default")
+                        parameter["default"] = {key: val for key, val in value.items() if key != "op"}
+                    parameters.append(parameter); env[argument.arg] = {"op": "input", "name": argument.arg, "type": kind}
+                if decimal_context_mutated and (return_type == "decimal" or any(p["type"] == "decimal" for p in parameters)):
+                    raise _Unsupported("mutable_decimal_context")
+                body = function.body
+                if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+                    body = body[1:]
+                program = compiler.sequence(body, env, return_type); _count_tree(program)
             evidence_id = "assertion:policy:" + hashlib.sha256((path + ":" + digest + ":" + str(function.lineno) + ":" + function.name).encode()).hexdigest()[:32]
             identifier = "policy:" + hashlib.sha256((path + ":" + function.name).encode()).hexdigest()[:32]
             words = set(re.findall(r"[a-z]+", re.sub(r"([a-z])([A-Z])", r"\1_\2", function.name + "_" + path).lower()))
@@ -772,6 +757,10 @@ def extract_policy_rules(source: str, language: str, relative_path: str, source_
                 "numericContext": {"precision": 28, "rounding": "ROUND_HALF_EVEN", "unit": "unspecified", "currency": None},
                 "combinations": {"stackability": "unknown", "precedence": "source-control-flow", "caps": "expression-only"},
                 "complete": True, "modelIdentity": "modelNotUsed", "repeatability": "N/A"}
+            if java is not None:
+                rule["numericContext"] = java_decisions.context(return_type)
+                _count_tree(rule)
+                java_decisions.validate(rule, _identifier)
             _safe(rule); _safe(evidence)
             result["rules"].append(rule); result["evidence"].append(evidence)
             function_outcomes[id(function)] = ("extracted", None, identifier)
@@ -1010,19 +999,26 @@ def _snapshot(records, catalog_snapshot_id=None, policy_snapshot_id=None, rulese
                 raise PolicyError("invalid_snapshot")
         for rule in rules:
             _count_tree(rule)
-            if not _OPAQUE.fullmatch(rule["id"]) or not _identifier(rule["name"]) or rule["returnType"] not in TYPES or rule["ruleVersion"] != RULE_VERSION:
+            java = rule.get("language") == "Java" and rule["returnType"] in {"decimal", "double"}
+            if not _OPAQUE.fullmatch(rule["id"]) or not _identifier(rule["name"]) or (not java and rule["returnType"] not in TYPES) or rule["ruleVersion"] != RULE_VERSION:
                 raise PolicyError("invalid_ir")
             params = rule["parameters"]
             if not isinstance(params, list) or len(params) > 16 or len({p["name"] for p in params}) != len(params):
                 raise PolicyError("invalid_ir")
-            for parameter in params:
-                if not _identifier(parameter["name"]) or parameter["type"] not in TYPES or parameter.get("finiteValues") != ([False, True] if parameter["type"] == "bool" else None):
-                    raise PolicyError("invalid_ir")
-                if "default" in parameter:
-                    if parameter["default"].get("type") != parameter["type"]:
+            if java:
+                try:
+                    java_decisions.validate(rule, _identifier)
+                except _Unsupported:
+                    raise PolicyError("invalid_ir") from None
+            else:
+                for parameter in params:
+                    if not _identifier(parameter["name"]) or parameter["type"] not in TYPES or parameter.get("finiteValues") != ([False, True] if parameter["type"] == "bool" else None):
                         raise PolicyError("invalid_ir")
-                    _validate_expression({"op": "literal", **parameter["default"]}, {}, [0])
-            _validate_program(rule["program"], {p["name"]: p["type"] for p in params}, rule["returnType"], [0])
+                    if "default" in parameter:
+                        if parameter["default"].get("type") != parameter["type"]:
+                            raise PolicyError("invalid_ir")
+                        _validate_expression({"op": "literal", **parameter["default"]}, {}, [0])
+                _validate_program(rule["program"], {p["name"]: p["type"] for p in params}, rule["returnType"], [0])
             refs = rule["sourceAssertionIds"]
             if not isinstance(refs, list) or not refs or len(refs) != len(set(refs)):
                 raise PolicyError("invalid_snapshot")
@@ -1032,7 +1028,7 @@ def _snapshot(records, catalog_snapshot_id=None, policy_snapshot_id=None, rulese
                     raise PolicyError("invalid_snapshot")
             if not rule["domains"] or any(d["name"] not in DOMAINS + ("unclassified",) or set(d["evidenceIds"]) - set(refs) for d in rule["domains"]):
                 raise PolicyError("invalid_snapshot")
-            if rule.get("numericContext") != {"precision": 28, "rounding": "ROUND_HALF_EVEN", "unit": "unspecified", "currency": None}:
+            if not java and rule.get("numericContext") != {"precision": 28, "rounding": "ROUND_HALF_EVEN", "unit": "unspecified", "currency": None}:
                 raise PolicyError("invalid_ir")
         return records
     except PolicyError:
@@ -1102,6 +1098,9 @@ def _expression(expr, context, trace, budget):
     if budget[0] > MAX_IR_NODES:
         raise _Unsupported("evaluation_budget")
     op = expr["op"]
+    if op == "java_value":
+        trace.append({"lineStart": expr["lineStart"], "lineEnd": expr["lineEnd"], "op": "selected_literal"})
+        return _value(expr["value"])
     if op == "literal": return _value(expr)
     if op == "input": return context[expr["name"]]
     if op == "not": return not _expression(expr["arg"], context, trace, budget)
@@ -1109,8 +1108,11 @@ def _expression(expr, context, trace, budget):
     if op == "pos": return +_expression(expr["arg"], context, trace, budget)
     if op == "and": return all(_expression(e, context, trace, budget) for e in expr["args"])
     if op == "or": return any(_expression(e, context, trace, budget) for e in expr["args"])
-    if op == "select":
-        return _expression(expr["then"] if _expression(expr["condition"], context, trace, budget) else expr["else"], context, trace, budget)
+    if op in {"select", "java_select"}:
+        verdict = _expression(expr["condition"], context, trace, budget)
+        if op == "java_select":
+            trace.append({"condition": copy.deepcopy(expr["condition"]), "matched": verdict})
+        return _expression(expr["then"] if verdict else expr["else"], context, trace, budget)
     if op == "quantize":
         return _expression(expr["value"], context, trace, budget).quantize(_expression(expr["quantum"], context, trace, budget), rounding=expr["rounding"])
     left, right = _expression(expr["left"], context, trace, budget), _expression(expr["right"], context, trace, budget)
@@ -1145,21 +1147,36 @@ def _run(rule, context):
                 missing.append(name); continue
             converted[name] = _value(parameter["default"]); continue
         else: raw = context[name]
+        if kind in {"string", "enum"}:
+            if not _identifier(raw) or (kind == "enum" and raw not in parameter["finiteValues"]):
+                raise PolicyError("invalid_arguments")
+            converted[name] = raw
+            continue
         if (kind == "bool" and type(raw) is not bool) or (kind == "int" and type(raw) is not int) or (kind == "decimal" and type(raw) not in {str, int}):
             raise PolicyError("invalid_arguments")
         try: converted[name] = _value(_literal(kind, raw))
         except PolicyError: raise PolicyError("invalid_arguments") from None
     if missing:
         return {"status": "needs_context", "missingInputs": missing, "value": None, "trace": []}
+    java = rule.get("language") == "Java" and rule["returnType"] in {"decimal", "double"}
     trace = []; budget = [0]; node = rule["program"]
     try:
-        with localcontext() as decimal_context:
-            decimal_context.prec = 28; decimal_context.rounding = "ROUND_HALF_EVEN"
+        # Each checked operand has at most 38 integer and 28 fractional
+        # digits. A product fits 132 digits exactly before the next bound.
+        with localcontext(Context(prec=132) if java else None) as decimal_context:
+            if not java:
+                decimal_context.prec = 28; decimal_context.rounding = "ROUND_HALF_EVEN"
             while node["op"] == "if":
                 verdict = _expression(node["condition"], converted, trace, budget)
                 trace.append({"condition": copy.deepcopy(node["condition"]), "matched": verdict})
                 node = node["then"] if verdict else node["else"]
-            value = _typed(_expression(node["value"], converted, trace, budget), rule["returnType"])
+            raw = _expression(node["value"], converted, trace, budget)
+            if java and rule["returnType"] == "double":
+                value = {"type": "double", "value": repr(raw)}
+            else:
+                if java and raw.is_zero():
+                    raw = raw.copy_abs()
+                value = _typed(raw, rule["returnType"])
         return {"status": "evaluated", "missingInputs": [], "value": value, "trace": trace}
     except (DecimalException, ZeroDivisionError, OverflowError, _Unsupported, PolicyError):
         return {"status": "unknown_evaluation", "missingInputs": [], "value": None, "trace": trace,
@@ -1197,8 +1214,13 @@ def explain_policy_result(snapshot, rule_id, context, *, policy_view="verified_i
     snapshot = _snapshot(snapshot, catalog_snapshot_id, policy_snapshot_id, ruleset_digest)
     rule, blocked = _evaluation_setup(snapshot, rule_id, policy_view, ruleset_authority, config_profile, as_of)
     result = {"status": blocked, "value": None, "missingInputs": ["as_of"] if blocked == "needs_context" else [], "trace": []} if blocked else _run(rule, context)
+    assumptions = ["source_function_semantics", "decimal_precision_28_half_even"]
+    if rule.get("language") == "Java" and rule["returnType"] in {"decimal", "double"}:
+        assumptions = ["source_function_semantics", "non_null_java_inputs", "standard_java_types",
+                       "bounded_exact_bigdecimal" if rule["returnType"] == "decimal" else "binary64_literals_only"]
+        result["evidence"] = [copy.deepcopy(e) for e in snapshot["evidence"] if e["id"] in rule["sourceAssertionIds"]]
     return _safe({**_summary(snapshot, policy_view, ruleset_authority), **result, "ruleId": rule["id"], "asOf": as_of,
-        "configProfile": config_profile, "evidenceIds": rule["sourceAssertionIds"], "assumptions": ["source_function_semantics", "decimal_precision_28_half_even"],
+        "configProfile": config_profile, "evidenceIds": rule["sourceAssertionIds"], "assumptions": assumptions,
         "scope": "selected_source_function", "businessPolicyApproved": policy_view == "approved_business",
         "combinations": rule["combinations"], "optimality": {"optimum": False, "scope": "not_compared"}})
 

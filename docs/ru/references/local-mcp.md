@@ -1,10 +1,30 @@
 # Необязательный локальный MCP только для чтения
 
-> В 0.9.0 добавлены дисковые разделы, запечатанные правила и доступ только владельцу по умолчанию. Полный пакет 1.0.1 содержит **20 MCP-инструментов только для чтения (12 прежних + 8 новых)**. Ниже описана прежняя совместимость, если явно не названа команда конвейера. Для новых многоязычных пространств и правил используйте руководство реализации. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/PIPELINE_0_9_0.md)
+> В 0.9.0 добавлены дисковые разделы, запечатанные правила и доступ только владельцу по умолчанию. Полный пакет 1.0.2 содержит **24 MCP-инструментов только для чтения (12 прежних + 12 новых)**. Ниже описана прежняя совместимость, если явно не названа команда конвейера. Для новых многоязычных пространств и правил используйте руководство реализации. [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/PIPELINE_0_9_0.md)
 
 [English](../../../skills/manage-code-ontology/references/local-mcp.md) | [한국어](../../ko/references/local-mcp.md) | [日本語](../../ja/references/local-mcp.md) | [简体中文](../../zh-CN/references/local-mcp.md) | [Русский](local-mcp.md)
 
 Полный пакет Code Ontology Companion включает локальный stdio MCP для пространств, явно инициализированных CLI. Он не слушает порт, принимает зарегистрированные ID вместо произвольных путей и предоставляет идемпотентное чтение. Инициализация, обновление, запись происхождения, изменение целевого кода, установка, загрузка и вызов необязательного LLM через MCP не выполняются.
+
+## Claude Code · [MCP](https://code.claude.com/docs/en/mcp)
+
+Укажите абсолютный путь к полному пакету и выполните одну команду для своей системы.
+
+**macOS / Linux**
+
+```sh
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "/absolute/path/to/code-ontology-companion/mcp/launcher.mjs"
+```
+
+**Windows · PowerShell**
+
+```powershell
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "C:\absolute\path\to\code-ontology-companion\mcp\launcher.mjs"
+```
+
+Профиль auto показывает инструменты конвейера и добавляет прежние инструменты при наличии доступной рабочей области старого формата. Задайте CODE_ONTOLOGY_MCP_PROFILE в окружении сервера. Профиль full включает выходные схемы. Параметр --label заменяет имя исходного каталога.
+
+`CODE_ONTOLOGY_MCP_PROFILE` → `auto` (13 / 24), `pipeline` (13), `policy` (5), `full` (24).
 
 ## Граница пакета
 

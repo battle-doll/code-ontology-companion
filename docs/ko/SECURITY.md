@@ -4,7 +4,7 @@
 
 ## 지원 버전
 
-이 정책은 Code Ontology Companion 1.0.1에 적용됩니다. 소스와 설치 버전을 각각 확인합니다.
+이 정책은 Code Ontology Companion 1.0.2에 적용됩니다. 소스와 설치 버전을 각각 확인합니다.
 
 ## 취약점 신고
 

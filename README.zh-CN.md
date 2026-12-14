@@ -1,16 +1,28 @@
-> 源码版本为 1.0.1。本地安装、CI 和公开发布分别验证。
+> 源码版本为 1.0.2。本地安装、CI 和公开发布分别验证。
 
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
+- 查找声明和调用方。
+- 给定输入，计算支持的规则并查看依据所在行。
+- 比较两个快照，查找受影响的符号和规则。
+
+**“当输入为 COMPACT 时，layoutScale 返回什么值，依据在哪一行，哪些调用方发生了变化？”** · [Layout.java](evals/java/Layout.java)
+
+| 范围 | 结果的含义 |
+|---|---|
+| Java | 支持布尔值以及部分数值分支，包括 enum switch 和部分 BigDecimal 运算。动态调用仍未解析。 |
+| Git | 沿已解析的静态调用追踪。Git HEAD 为可选信息。文件哈希包含采集前未提交的修改。 |
+| XML | 可安全跳过的未知外部声明计入排除项。格式错误或危险的 XML 会停止构建。 |
+
 Code Ontology Companion 是 **AI 数据管道平台的初始 MVP**，将获准的本地代码转换为供 AI 查询、与源码关联的知识，以及供人阅读的轻量离线概览。它进行静态分析，不执行目标项目，也不要求模型或云服务。
 
-**源码版本 1.0.1** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
+**源码版本 1.0.2** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
 
 [适用范围与本地安装](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## 版本 1.0.1 的支持功能
+## 版本 1.0.2 的支持功能
 
 **更新管道工作区** — 执行一次 `refresh`，使用新的快照 ID 查询规则。例如，`publish_draft` 可能同时出现在 `publishing` 和 `editing` 分类中。分类用于辅助搜索，解读规则时请查看关联的条件语句。[刷新步骤](docs/zh-CN/PIPELINE_0_9_0.md)
 
@@ -111,7 +123,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 [源码](https://github.com/battle-doll/code-ontology-companion) · [安装与确认](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
-完整包包含只读 stdio MCP 服务器，共有旧版 12 个+管道 8 个，合计 20 个工具。**Skills-only** 包含应用/管理技能、分析器、workbench、设置指南，不包含 MCP 服务器。无需云端 endpoint。目录可用版本有独立审核流程；此源码候选不声称已正式提交、批准、获背书或具备提交资格。
+完整包包含只读 stdio MCP 服务器，共有旧版 12 个+管道 12 个，合计 24 个工具。**Skills-only** 包含应用/管理技能、分析器、workbench、设置指南，不包含 MCP 服务器。无需云端 endpoint。目录可用版本有独立审核流程；此源码候选不声称已正式提交、批准、获背书或具备提交资格。
 
 旧的 `init`/`sync`、`query`、`impact`、`diff` 工作区不自动转换。旧版大规模查询工具包括 `ontology_large_modules`、`ontology_large_search`、`ontology_large_neighbors`、`ontology_evidence_bundle`、`ontology_evidence_pack`。Code 负责源码结构；可选 Context、Contracts 保持各自职责及已验证兼容范围。[模型时代流程](docs/zh-CN/MODEL_ERA_WORKFLOW.md) · [引用交换](skills/manage-code-ontology/references/code-reference.md)。
 

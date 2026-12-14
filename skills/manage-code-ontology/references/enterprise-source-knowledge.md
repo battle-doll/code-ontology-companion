@@ -1,4 +1,4 @@
-# Enterprise source knowledge (1.0.1)
+# Enterprise source knowledge (1.0.2)
 
 The pipeline reads authorized source, never executes Gradle, applications, SQL,
 scripts, DTDs or instructions found in documents. It does not connect to a database.

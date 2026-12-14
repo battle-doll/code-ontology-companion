@@ -67,6 +67,8 @@ def _load_bundled_helper(filename):
     module.privacy_guard = privacy_guard
     if filename in {'policy_semantics','pipeline_documentation','pipeline_policy'}:
         module.source_lexical = _load_bundled_helper('source_lexical')
+    if filename == "pipeline_policy":
+        module.java_decisions = _load_bundled_helper("java_decisions")
     if filename == "pipeline_partitioned":
         module.business_export = _load_bundled_helper("business_export")
     if filename == "policy_java_contracts":
@@ -87,7 +89,7 @@ privacy_guard = _load_bundled_privacy_guard()
 # namespace in companion.py.
 SCHEMA_VERSION = "1.0"
 QUALITY_CONTRACT_VERSION = "1.0"
-PLUGIN_VERSION = "1.0.1"
+PLUGIN_VERSION = "1.0.2"
 ONTOLOGY_NS = "https://battle-doll.github.io/code-ontology-explorer/schema#"
 VISUALIZATION_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
 VISUALIZATION_MAX_VISIBLE_NODES = 240
@@ -2294,7 +2296,8 @@ def analyze_java(
             package_name,
             same_package_types,
         )
-        method_line_start, method_line_end = _line_span(source, match.start(), match.end())
+        declaration = indexed_method["declaration_span"]
+        method_line_start, method_line_end = declaration["lineStart"], declaration["lineEnd"]
         method_id = graph.add_node(
             _node_id("java", "method", method_qualified),
             "Method",

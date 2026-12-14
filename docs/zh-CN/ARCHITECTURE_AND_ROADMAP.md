@@ -4,7 +4,7 @@
 
 <a id="release-100"></a>
 
-## 版本 1.0.1
+## 版本 1.0.2
 源码层保存声明与证据，business 视图保存未批准的结构化候选，人工文档提供可审查的解释。这是语义知识基础，不是 Palantir/Foundry 连接器，也不授予操作其他系统的权限。
 
 | 输入 | 记录的源码证据 | 边界 |
@@ -52,9 +52,9 @@ workspace 预算保存在 `pipeline.json`。`skills/manage-code-ontology/scripts
 
 ### 安装与确认
 
-使用宿主支持的本地插件安装流程。如果 personal marketplace 已指向此 checkout，使用 `codex plugin add code-ontology-companion@personal --json`。在新的 MCP 进程中验证源码和安装版本、20 个工具以及固定快照的无害查询。注册表和权限文件应保持私密。
+使用宿主支持的本地插件安装流程。如果 personal marketplace 已指向此 checkout，使用 `codex plugin add code-ontology-companion@personal --json`。在新的 MCP 进程中验证源码和安装版本、24 个工具以及固定快照的无害查询。注册表和权限文件应保持私密。
 
-仅对普通 指定根目录 README、changelog、政策文档和 docs Markdown 增加或修改可维持 1.0.1；可随文档更新的辅助文件仅限版本检查器与其测试。runtime、manifest、可执行 skill、非 Markdown、删除、符号链接或 mode 更改仍要求版本提升。
+仅对普通 指定根目录 README、changelog、政策文档和 docs Markdown 增加或修改可维持 1.0.2；可随文档更新的辅助文件仅限版本检查器与其测试。runtime、manifest、可执行 skill、非 Markdown、删除、符号链接或 mode 更改仍要求版本提升。
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

@@ -7,7 +7,9 @@ description: Generate a local ontology pipeline from authorized code, query seal
 
 [English](SKILL.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/SKILL_GUIDE.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/SKILL_GUIDE.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/SKILL_GUIDE.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/SKILL_GUIDE.md)
 
-Version 1.0.1 provides a human-facing 3D workbench and structured evidence for AI clients. Use it to reverse-engineer an existing authorized codebase without importing, building, testing, or running the target. Deterministic analysis and local MCP make no direct network requests.
+Version 1.0.2 provides a human-facing 3D workbench and structured evidence for AI clients. Use it to reverse-engineer an existing authorized codebase without importing, building, testing, or running the target. Deterministic analysis and local MCP make no direct network requests.
+
+For a pipeline workspace, pin the ID from `ontology_pipeline_status`. Check `ontology_pipeline_coverage` for exclusions. Use `ontology_pipeline_search` with a name or numeric literal, then `ontology_pipeline_neighbors` or `ontology_pipeline_impact` for a record. Use `ontology_pipeline_history` and `ontology_pipeline_changes` to compare captured files and affected rules. Report HEAD as context only. Use the matching CLI commands if the selected MCP profile omits a tool. Keep legacy tools for legacy workspaces.
 
 ## Resolve the trusted bundle
 

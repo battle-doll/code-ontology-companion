@@ -4,7 +4,7 @@
 
 <a id="release-100"></a>
 
-## 릴리스 1.0.1
+## 릴리스 1.0.2
 소스 계층은 선언과 근거, 업무 뷰는 미승인 구조화 후보, 사람용 문서는 검토 가능한 설명을 담당합니다. 시맨틱 지식의 기반이며 Palantir/Foundry 연동이나 다른 시스템의 운영 권한을 제공하는 기능은 아닙니다.
 
 | 입력 | 추출하는 소스 근거 | 지원 경계 |
@@ -52,9 +52,9 @@ python3 skills/manage-code-ontology/scripts/companion.py pipeline-search --works
 
 ### 설치와 확인
 
-호스트가 지원하는 로컬 플러그인 절차를 사용합니다. personal marketplace가 이미 이 체크아웃을 가리키면 `codex plugin add code-ontology-companion@personal --json`을 사용합니다. 새 MCP 프로세스에서 소스와 설치 버전, 20개 도구, 스냅샷을 고정한 조회를 확인합니다. 등록부와 권한 파일은 비공개로 보관합니다.
+호스트가 지원하는 로컬 플러그인 절차를 사용합니다. personal marketplace가 이미 이 체크아웃을 가리키면 `codex plugin add code-ontology-companion@personal --json`을 사용합니다. 새 MCP 프로세스에서 소스와 설치 버전, 24개 도구, 스냅샷을 고정한 조회를 확인합니다. 등록부와 권한 파일은 비공개로 보관합니다.
 
-일반 파일인 지정된 루트 README·changelog·정책 문서와 docs Markdown의 추가/수정만 있는 문서 갱신은 1.0.1을 유지할 수 있습니다. 문서 변경과 함께 버전 검사기·해당 테스트만 동반할 수 있습니다. 실행 코드·매니페스트·실행 스킬·비 Markdown·삭제·심볼릭 링크·파일 모드 변경은 기존 버전 증가 규칙을 유지합니다.
+일반 파일인 지정된 루트 README·changelog·정책 문서와 docs Markdown의 추가/수정만 있는 문서 갱신은 1.0.2을 유지할 수 있습니다. 문서 변경과 함께 버전 검사기·해당 테스트만 동반할 수 있습니다. 실행 코드·매니페스트·실행 스킬·비 Markdown·삭제·심볼릭 링크·파일 모드 변경은 기존 버전 증가 규칙을 유지합니다.
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 

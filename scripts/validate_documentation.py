@@ -109,11 +109,11 @@ PIPELINE_GUIDE_TOKENS = (
     "SQLite", "Decimal", "SHACL", "PROV-O", "CODE_ONTOLOGY_PRINCIPAL", "local-owner", "access.json",
     "read_structure", "read_policy", "read_evidence", "export_html", "export_bundle", "manage_access",
     "CODE_ONTOLOGY_PRIVACY_FILE", "verified_implemented", "AI-proposed", "approved_business",
-    "proven_maximum", "best_found", "modelNotUsed", "N/A", "20", "workers=1", "battle-doll",
+    "proven_maximum", "best_found", "modelNotUsed", "N/A", "24", "workers=1", "battle-doll",
     "ontology_pipeline_coverage",
 )
 QUALITY_GUIDE_PATHS = ("docs/QUALITY_0_9_3.md", *(f"docs/{locale}/QUALITY_0_9_3.md" for locale in README_LOCALES))
-QUALITY_GUIDE_TOKENS = ("1.0.1", "battle-doll", "Windows", "macOS", "Linux", "MCP", "HTML", "companion.flat-json.v1", "$ref", "nodes", "root", "originalSha256", "sourceBinding", "UNKNOWN", "PARTIAL")
+QUALITY_GUIDE_TOKENS = ("1.0.2", "battle-doll", "Windows", "macOS", "Linux", "MCP", "HTML", "companion.flat-json.v1", "$ref", "nodes", "root", "originalSha256", "sourceBinding", "UNKNOWN", "PARTIAL")
 COVERAGE_GUIDE_PATHS = ("docs/COVERAGE_0_9_2.md", *(f"docs/{locale}/COVERAGE_0_9_2.md" for locale in README_LOCALES))
 COVERAGE_GUIDE_TOKENS = (
     "0.9.2", "battle-doll", "Windows", "macOS", "Linux", "MCP", "HTML", "Python 3.9",

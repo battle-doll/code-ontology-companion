@@ -1,16 +1,28 @@
-> ソース版は 1.0.1 です。ローカル導入、CI、公開リリースは個別に確認します。
+> ソース版は 1.0.2 です。ローカル導入、CI、公開リリースは個別に確認します。
 
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
+- 宣言と呼び出し元を探します。
+- 入力を指定して規則の結果と根拠の行を確認します。
+- 二つのスナップショットを比較し、影響を受けるシンボルと規則を探します。
+
+**“COMPACT の場合の layoutScale の値と根拠の行、変更された呼び出し元は？”** · [Layout.java](evals/java/Layout.java)
+
+| 対象 | 結果の範囲 |
+|---|---|
+| Java | 真偽値と enum switch、一部の BigDecimal 演算などの数値分岐に対応します。動的呼び出しは未解決です。 |
+| Git | 解決済みの静的呼び出しをたどります。Git HEAD は任意です。取得前の未コミットの編集も含みます。 |
+| XML | 安全にスキップできる未対応の外部宣言は除外して集計します。不正または危険な XML は処理を停止します。 |
+
 Code Ontology Companionは**AIデータパイプライン基盤の初期MVP**です。許可されたローカルコードから、AI用のソースに結び付いた知識と、人向けの軽量オフライン概要を生成します。対象プロジェクトを実行しない静的解析であり、モデルやクラウドサービスは必須ではありません。
 
-**ソース版 1.0.1** · 開発者: **battle-doll** · 日本語・英語・韓国語・簡体字中国語・ロシア語 · Windows・macOS・Linux。選択したGPT-6 AstraまたはGPT-6.1 Solと推論強度を維持し、自動変更しません。
+**ソース版 1.0.2** · 開発者: **battle-doll** · 日本語・英語・韓国語・簡体字中国語・ロシア語 · Windows・macOS・Linux。選択したGPT-6 AstraまたはGPT-6.1 Solと推論強度を維持し、自動変更しません。
 
 [対応範囲とローカル導入](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## バージョン 1.0.1 の対応機能
+## バージョン 1.0.2 の対応機能
 
 **パイプラインのワークスペースを更新するには** — `refresh` を一度実行し、新しいスナップショット ID で規則を検索します。例えば `publish_draft` は `publishing` と `editing` の両方に表示される場合があります。分類は検索の手がかりです。規則の解釈にはリンク先の条件を確認してください。[更新手順](docs/ja/PIPELINE_0_9_0.md)
 
@@ -111,7 +123,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 [ソース](https://github.com/battle-doll/code-ontology-companion) · [導入と確認](docs/ja/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
-完全パッケージには読み取り専用stdio MCPサーバーがあり、従来12個+パイプライン8個、計20個のツールを提供します。**Skills-only**には適用/管理スキル・解析器・workbench・設定案内がありますが、MCPサーバーはありません。クラウドendpointは不要です。ディレクトリの提供版には別の審査があり、このソース候補は公式提出・承認・推奨・提出資格を主張しません。
+完全パッケージには読み取り専用stdio MCPサーバーがあり、従来12個+パイプライン12個、計24個のツールを提供します。**Skills-only**には適用/管理スキル・解析器・workbench・設定案内がありますが、MCPサーバーはありません。クラウドendpointは不要です。ディレクトリの提供版には別の審査があり、このソース候補は公式提出・承認・推奨・提出資格を主張しません。
 
 従来の`init`/`sync`、`query`、`impact`、`diff`ワークスペースは自動変換しません。従来の大規模照会には`ontology_large_modules`、`ontology_large_search`、`ontology_large_neighbors`、`ontology_evidence_bundle`、`ontology_evidence_pack`があります。Codeはソース構造を担当し、任意のContext・Contractsは固有の役割と検証済み互換範囲を保ちます。[モデル環境の手順](docs/ja/MODEL_ERA_WORKFLOW.md) · [参照交換](skills/manage-code-ontology/references/code-reference.md)。
 

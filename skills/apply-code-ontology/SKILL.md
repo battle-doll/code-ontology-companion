@@ -7,6 +7,8 @@ description: Apply Code Ontology Companion to the current conversation or task, 
 
 Apply the requested companions to the work already underway. Execute the applicable checks and continue that work; a generated prompt, proposed setup, or capability plan alone is not an application result. Code Ontology Companion works independently. Context Ontology Companion and Ontology Companion Contracts are optional products with separate execution paths and evidence boundaries.
 
+For a pipeline workspace, pin the ID from `ontology_pipeline_status`. Check `ontology_pipeline_coverage` for exclusions. Use `ontology_pipeline_search` with a name or numeric literal, then `ontology_pipeline_neighbors` or `ontology_pipeline_impact` for a record. Use `ontology_pipeline_history` and `ontology_pipeline_changes` to compare captured files and affected rules. Report HEAD as context only. Use the matching CLI commands if the selected MCP profile omits a tool. Keep legacy tools for legacy workspaces.
+
 ## Establish scope and usable paths
 
 1. Read the current request and active task constraints. “Here” defaults to this conversation. This default changes how you perform the task; it does not write `AGENTS.md`, global settings, an activation marker, or a permanent session-active flag. If the user explicitly requests another scope, use the available configuration workflow for that named scope only and distinguish any persistent change from conversation use. Preserve working setup and existing restrictions.

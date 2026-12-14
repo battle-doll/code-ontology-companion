@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](../ko/THREAT_MODEL.md) | [日本語](../ja/THREAT_MODEL.md) | [简体中文](../zh-CN/THREAT_MODEL.md) | [Русский](THREAT_MODEL.md)
 
-Версия **1.0.1** · Разработчик: **battle-doll**
+Версия **1.0.2** · Разработчик: **battle-doll**
 
 ## Область и защищаемые активы
 

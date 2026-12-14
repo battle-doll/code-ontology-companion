@@ -39,13 +39,17 @@ New pipeline workspaces use `pipeline.json` and immutable partitioned SQLite sna
 
 Each file exposes language, adapter/rule version, source digest, evidence span, analysis level and limitations. An unsupported construct is never silently promoted to resolved knowledge. The broader framework backlog in the archived design remains a roadmap, not a claim that every SDK or version is supported.
 
-The engine uses bounded file batches, one writer and disk partitions. `workers=1` is the implemented execution profile. Explicit higher file/byte/record budgets are available through the engine API; larger limits are safety ceilings, not demonstrated capacity. Graph queries are paged. Complete policy evaluation has a separate rule budget and fails instead of calculating with a silently truncated ruleset.
+`workers=1` · `analyze --workers 1..4` · Initial parsing can use 1–4 workers. Writing stays serial. Use --max-run-seconds for larger inputs. Limits are ceilings, not throughput estimates.
 
 ## Policy knowledge and AI use
 
-The six domain candidates are `storage`, `editing`, `preview`, `review`, `layout` and `publishing`. Classification from identifiers is a candidate, not business ownership approval. Policies retain conditions, typed inputs, program order, source assertions and unsupported boundaries. The supported Python fragment includes typed booleans/integers/Decimal, assignment, early returns, boolean conditions and explicitly supported arithmetic/rounding. Unsupported calls, exceptions and loops do not become verified policies. Java and TypeScript support pure, explicitly typed boolean condition functions; numeric, framework-driven, and dynamically dispatched policies remain unsupported. See the generated coverage for the exact supported fragment.
+`storage`, `editing`, `preview`, `review`, `layout`, `publishing`. Domain names are search hints. Python supports typed Boolean, int and Decimal expressions. TypeScript supports typed Boolean conditions. Java also supports selected same-file enums, literal choices and BigDecimal expressions with explicit imports. Check coverage for omissions.
 
-The four policy MCP tools are `list_domain_policies`, `query_policy_rules`, `compare_policy_cases` and `explain_policy_result`. Four additional tools are `ontology_pipeline_status`, `ontology_pipeline_search`, `ontology_pipeline_modules` and `ontology_pipeline_coverage`. The full package has 20 read-only tools, including the 12 existing tools. Skills-only includes setup guidance and the analyzer, not the MCP server.
+MCP · `full` (24) · `pipeline` (13) · `policy` (5)
+
+- `ontology_list_workspaces`, `ontology_pipeline_status`, `ontology_pipeline_search`, `ontology_pipeline_modules`, `ontology_pipeline_coverage`
+- `ontology_pipeline_neighbors`, `ontology_pipeline_impact`, `ontology_pipeline_history`, `ontology_pipeline_changes`
+- `list_domain_policies`, `query_policy_rules`, `compare_policy_cases`, `explain_policy_result`
 
 1. Use `ontology_list_workspaces` and choose a `pipeline` workspace.
 2. Obtain a concrete snapshot ID from `ontology_pipeline_status`.
@@ -178,3 +182,26 @@ The expression limit remains 512 tokens and 32 parser recursion entries, not 32 
 Possible pattern names conservatively suppress conflicting outer or platform bindings within the enclosing callable, or a local block/expression when callable ownership is unavailable. An exhausted scan or unresolved owner retains a local uncertainty reason; it does not block unrelated methods or files. Existing source identities and CALLS remain separate from this syntax capability. Raw JSON/MCP/HTML and source-bundle SQLite preserve the syntax; graph/RDF projections do not certify its full meaning. A consumer that cannot interpret the required node/version must keep UNKNOWN or reject interpretation rather than drop the type or binder. Independent policy-writer validation and native-browser behavior are separate gates. These rules use language syntax and provenance, without application-specific file, method or business-word conditions.
 
 A nested lambda is its own callable boundary: a pattern inside it cannot suppress an independent outer invocation. API operands use their actual lexical occurrence; flattened name-only reference summaries may remain UNKNOWN when occurrences belong to different scopes.
+
+## 1.0.2 · CLI
+
+Use IDs from status and search. Changes compare captured files, including uncommitted edits. A standard .git directory can supply HEAD and branch. Linked worktrees may omit them. CSV values document a reference for a numeric rule and never override it. Use --files for individual exclusions.
+
+Unknown safe external declarations are excluded and counted. Invalid or unsafe XML stops the build.
+
+```sh
+python3 "$COMPANION" pipeline-history --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-search --workspace "$WS" --snapshot "$ID" --term 0.75
+python3 "$COMPANION" pipeline-neighbors --workspace "$WS" --snapshot "$ID" --record-id "$RECORD"
+python3 "$COMPANION" pipeline-impact --workspace "$WS" --snapshot "$ID" --record-id "$RECORD" --depth 2
+python3 "$COMPANION" pipeline-changes --workspace "$WS" --snapshot "$ID" --base-snapshot-id "$BASE"
+python3 "$COMPANION" pipeline-coverage --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-reference --workspace "$WS" --snapshot "$ID" --csv values.csv --authorized
+```
+
+`values.csv` · UTF-8 · ≤ 256 KiB · ≤ 100
+
+```csv
+snapshot_id,rule_id,value
+<SNAPSHOT_ID>,<RULE_ID>,0.75
+```

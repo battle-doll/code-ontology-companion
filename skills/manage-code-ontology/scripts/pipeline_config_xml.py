@@ -39,6 +39,20 @@ def configuration_facts(root, add, file_id):
             pending.append((row, target_kind, value))
         counts['references'] += 1
 
+    if root.tag == 'sqlMap':
+        # iBATIS 2 uses different statement syntax and binding semantics.
+        # Stay at the declaration boundary, without interpreting SQL bodies.
+        counts.update(framework='iBATIS', statementBodiesAnalyzed=False)
+        for child in root.content:
+            if getattr(child, 'tag', None) in {
+                    'statement', 'select', 'insert', 'update', 'delete', 'procedure',
+                    'sql', 'parameterMap', 'resultMap', 'cacheModel'}:
+                declare('IBatisDeclaration', child.attrs.get('id'), child, element=child.tag)
+        return counts
+    if root.tag == 'suppressions':
+        counts.update(framework='Checkstyle', structureOnly=True)
+        return counts
+
     stack = [(root, file_id)]
     while stack:
         node, owner = stack.pop()

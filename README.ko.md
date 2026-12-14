@@ -1,16 +1,28 @@
-> 소스 버전 1.0.1입니다. 로컬 설치, CI, 공개 출시는 각각 확인합니다.
+> 소스 버전 1.0.2입니다. 로컬 설치, CI, 공개 출시는 각각 확인합니다.
 
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
+- 선언 위치와 호출자를 찾습니다.
+- 입력값에 따라 규칙을 계산하고 근거가 된 코드 줄을 확인합니다.
+- 두 스냅샷을 비교해 영향을 받는 심볼과 규칙을 찾습니다.
+
+**“COMPACT일 때 layoutScale의 값은 얼마이고, 근거는 몇 번째 줄이며, 어떤 호출자가 바뀌었나요?”** · [Layout.java](evals/java/Layout.java)
+
+| 대상 | 결과를 읽는 기준 |
+|---|---|
+| Java | 불리언과 enum switch, 일부 BigDecimal 연산 등 제한된 수치 분기를 지원합니다. 동적 호출 대상은 확정하지 않습니다. |
+| Git | 확인된 정적 호출을 따라갑니다. Git HEAD는 선택 정보이며 캡처 전 미커밋 수정도 파일 해시에 반영됩니다. |
+| XML | 안전하게 건너뛸 수 있는 미지원 외부 선언은 제외 건수에 포함합니다. 손상되거나 위험한 XML은 분석을 중단합니다. |
+
 Code Ontology Companion은 **AI 데이터 파이프라인 플랫폼의 초기 MVP**입니다. 허가된 로컬 코드를 AI가 조회할 소스 연결 지식과 사람이 볼 가벼운 오프라인 개요로 만듭니다. 대상 프로젝트를 실행하지 않는 정적 분석이며, 모델이나 클라우드 서비스가 필수는 아닙니다.
 
-**소스 버전 1.0.1** · 개발자: **battle-doll** · 한국어·영어·일본어·중국어 간체·러시아어 · Windows·macOS·Linux. 사용자가 선택한 GPT-6 Astra 또는 GPT-6.1 Sol과 추론 강도를 유지하며 자동 변경하지 않습니다.
+**소스 버전 1.0.2** · 개발자: **battle-doll** · 한국어·영어·일본어·중국어 간체·러시아어 · Windows·macOS·Linux. 사용자가 선택한 GPT-6 Astra 또는 GPT-6.1 Sol과 추론 강도를 유지하며 자동 변경하지 않습니다.
 
 [지원 범위와 로컬 설치](docs/ko/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## 버전 1.0.1 지원 기능
+## 버전 1.0.2 지원 기능
 
 **파이프라인 작업 공간 업데이트** — `refresh`를 한 번 실행하고 새 스냅샷 ID로 정책을 조회하세요. 예를 들어 `publish_draft`는 `publishing`과 `editing`에 함께 나타날 수 있습니다. 분류는 검색에 쓰는 단서입니다. 규칙을 해석할 때는 연결된 조건문을 확인하세요. [새로고침 안내](docs/ko/PIPELINE_0_9_0.md)
 
@@ -111,7 +123,7 @@ python3 skills/manage-code-ontology/scripts/companion.py business-html --workspa
 
 [소스](https://github.com/battle-doll/code-ontology-companion) · [설치와 확인](docs/ko/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
-전체 패키지는 읽기 전용 stdio MCP 서버를 포함하며 기존 12개+파이프라인 8개, 총 20개 도구를 제공합니다. **Skills-only**는 적용/관리 스킬·분석기·workbench·설정 안내를 포함하지만 MCP 서버는 포함하지 않습니다. 클라우드 endpoint는 필요하지 않습니다. 디렉터리 가용 버전은 별도 심사 절차에 따르며 이 소스 후보는 공식 제출·승인·보증·제출 자격을 주장하지 않습니다.
+전체 패키지는 읽기 전용 stdio MCP 서버를 포함하며 기존 12개+파이프라인 12개, 총 24개 도구를 제공합니다. **Skills-only**는 적용/관리 스킬·분석기·workbench·설정 안내를 포함하지만 MCP 서버는 포함하지 않습니다. 클라우드 endpoint는 필요하지 않습니다. 디렉터리 가용 버전은 별도 심사 절차에 따르며 이 소스 후보는 공식 제출·승인·보증·제출 자격을 주장하지 않습니다.
 
 기존 `init`/`sync`, `query`, `impact`, `diff` 작업 공간을 자동 변환하지 않습니다. 기존 대규모 조회 도구에는 `ontology_large_modules`, `ontology_large_search`, `ontology_large_neighbors`, `ontology_evidence_bundle`, `ontology_evidence_pack`이 있습니다. Code는 소스 구조를 담당하고 선택적 Context·Contracts는 각자의 책임과 검증된 호환 범위를 유지합니다. [모델 환경별 흐름](docs/ko/MODEL_ERA_WORKFLOW.md) · [참조 교환](skills/manage-code-ontology/references/code-reference.md).
 

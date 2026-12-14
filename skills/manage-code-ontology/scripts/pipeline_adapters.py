@@ -35,6 +35,10 @@ class AdapterError(ValueError):
     pass
 
 
+class ExcludedXmlDeclaration(AdapterError):
+    """Only a fully checked XML document can receive this exclusion."""
+
+
 def canonical(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
@@ -253,8 +257,11 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
         limitations.update(("dynamic_dispatch_unresolved", "runtime_unknown"))
     elif language == "UI":
         from pipeline_ui import analyze_ui
+        from pipeline_sql_xml import UncataloguedDtd
         try:
             adapter_coverage['ui']=analyze_ui(relative_path,source,source_digest,add,file_id,max_nodes=max_ast_nodes)
+        except UncataloguedDtd:
+            raise ExcludedXmlDeclaration("xml_external_doctype_excluded") from None
         except ValueError as error:
             raise AdapterError(str(error)) from None
         limitations.update(('ui_declared_subset','dynamic_dispatch_and_rendering_unresolved'))
@@ -277,9 +284,11 @@ def analyze_file(relative_path: str, source: str, source_digest: str, *, resourc
             limitations=['css_cascade_and_computed_style_unresolved'])
         limitations.add('style_metadata_only')
     elif language == "XML":
-        from pipeline_sql_xml import xml_facts, SqlXmlError
+        from pipeline_sql_xml import xml_facts, SqlXmlError, UncataloguedDtd
         try:
             adapter_coverage["xml"] = xml_facts(source, add, file_id, max_ast_nodes)
+        except UncataloguedDtd:
+            raise ExcludedXmlDeclaration("xml_external_doctype_excluded") from None
         except SqlXmlError as error:
             raise AdapterError(str(error)) from None
         if "webApp" in adapter_coverage["xml"]:

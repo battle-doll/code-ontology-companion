@@ -47,6 +47,67 @@ class PipelineMcpIntegrationTests(unittest.TestCase):
                                    "params": {"name": name, "arguments": arguments if arguments is not None else self.args}})
         return response["result"]
 
+    def test_catalog_profiles_and_guidance(self):
+        for profile, expected in (("auto", 13), ("pipeline", 13), ("policy", 5), ("full", 24)):
+            with mock.patch.dict(os.environ, {"CODE_ONTOLOGY_MCP_PROFILE": profile}):
+                response = server._handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+                definitions = response["result"]["tools"]
+                self.assertEqual(len(definitions), expected, profile)
+                if profile != "full":
+                    self.assertLess(len(json.dumps(response)), 32000)
+                    self.assertFalse(any("outputSchema" in item for item in definitions))
+                if profile == "policy":
+                    self.assertTrue(self.call("compare_policy_cases")["isError"])
+        with mock.patch.dict(os.environ, {"CODE_ONTOLOGY_MCP_PROFILE": "auto"}):
+            catalog = self.call("ontology_list_workspaces", {})["structuredContent"]
+            self.assertEqual(catalog["workspaces"][0]["label"], "source")
+            self.assertIn("ontology_pipeline_status", json.dumps(self.call("ontology_status", {"workspace_id": self.workspace_id})))
+            self.assertIn("limit", json.dumps(self.call("ontology_pipeline_search", {**self.args, "limit": -2})))
+            self.assertFalse(self.call("ontology_pipeline_history")["isError"])
+
+    def test_reference_and_locations_follow_permissions(self):
+        import pipeline_reference
+        row = self.call("query_policy_rules")["structuredContent"]["data"]["rules"][0]
+        args = {**self.args, "rule_id": row["id"], "context": {"reviewed": True, "draft": False}}
+        explanation = self.call("explain_policy_result", args)["structuredContent"]["data"]
+        self.assertEqual(explanation["locations"][0]["relativePath"], "editing.py")
+        csv = self.base / "values.csv"
+        header = "snapshot_id,rule_id,value\n"
+        line = self.snapshot + "," + row["id"] + ",16\n"
+        csv.write_text(header + line)
+        result = pipeline_reference.read_values(self.workspace, self.snapshot, csv)
+        self.assertEqual(result["records"][0]["value"], "16")
+        self.assertFalse(result["appliedToRules"])
+        self.assertFalse(result["runtimeVerified"])
+        csv.write_text(header + line + line)
+        with self.assertRaises(store.PipelineError):
+            pipeline_reference.read_values(self.workspace, self.snapshot, csv)
+        acl.update_access(self.workspace, "policy-reader", ["read_policy"], [self.snapshot])
+        with mock.patch.dict(os.environ, {acl.PRINCIPAL_ENV: "policy-reader"}):
+            self.assertNotIn("locations", json.dumps(self.call("explain_policy_result", args)))
+            with self.assertRaises(acl.AccessDenied):
+                pipeline_reference.read_values(self.workspace, self.snapshot, csv)
+
+    def test_exact_numeric_search_grouped_coverage_parallel_build(self):
+        shutil.copyfile(ROOT / "evals/java/Layout.java", self.repo / "Layout.java")
+        ignored = self.repo / ".git"
+        ignored.mkdir()
+        for name in ("HEAD", "config"):
+            (ignored / name).write_text("ignored")
+        results = []
+        for workers in (1, 4):
+            ws = self.base / ("build" + str(workers))
+            pin = store.initialize(self.repo, ws, workers=workers)["snapshotId"]
+            with store.open_reader(ws, pin) as reader:
+                rows = reader.query(term="0.750", kind="policy_rule")["records"]
+                self.assertTrue(any("layoutScale" in item["name"] for item in rows))
+                self.assertFalse(reader.query(term="0.7501", kind="policy_rule")["records"])
+                results.append([item["id"] for item in rows])
+                compact = reader.coverage(compact=True)
+                self.assertEqual([item["fileCount"] for item in compact["entries"] if item["path"] == ".git"], [2])
+                self.assertEqual(reader.coverage()["total"], compact["total"] + 1)
+        self.assertEqual(*results)
+
     def test_registered_source_free_policy_and_snapshot_identity(self):
         before = self.call("query_policy_rules")
         self.assertFalse(before["isError"], before)
@@ -101,7 +162,7 @@ class PipelineMcpIntegrationTests(unittest.TestCase):
 
     def test_tool_catalog_readonly_boundaries_and_source_free_status(self):
         tools = {x["name"]: x for x in server.TOOLS}
-        self.assertEqual(len(tools), 20)
+        self.assertEqual(len(tools), 24)
         for name in access.PIPELINE_TOOLS:
             self.assertTrue(tools[name]["annotations"]["readOnlyHint"])
             self.assertFalse(tools[name]["inputSchema"]["additionalProperties"])

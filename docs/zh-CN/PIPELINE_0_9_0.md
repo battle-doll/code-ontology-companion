@@ -39,13 +39,17 @@ python3 "$COMPANION" pipeline-status --workspace /path/to/knowledge
 
 每个文件都会呈现语言、适配器和规则版本、源摘要、证据位置范围、分析级别及限制。不支持的结构不会被悄悄提升为已解析知识。归档设计中更广泛的框架待办仍是路线图，不代表支持所有SDK或版本。
 
-引擎使用有界文件批次、单写入者和磁盘分区。已实现的执行配置为`workers=1`。引擎API允许明确提高文件数、字节数和记录数预算；较大限制是安全上限，不是已验证容量。图查询使用分页。完整策略评估另有规则预算，超限会失败，而不是用悄悄截断的规则集进行计算。
+`workers=1` · `analyze --workers 1..4` · 初次解析可用 1 到 4 个工作线程，串行写入。大输入可用 --max-run-seconds 指定时限。上限不代表实际吞吐量。
 
 ## 策略知识与AI使用
 
-六个领域候选为`storage`、`editing`、`preview`、`review`、`layout`和`publishing`。基于标识符的分类只是候选，并非业务归属批准。策略保留条件、类型化输入、程序顺序、源断言和不支持的边界。支持的Python子集包括带类型的布尔值、整数和Decimal、赋值、提前返回、布尔条件，以及明确支持的算术和舍入。Java和TypeScript支持具有显式类型的纯布尔条件函数；数值策略、框架驱动的策略和动态分派的策略仍不受支持。不支持的调用、异常和循环不会成为已验证策略。确切支持的子集请查看生成的覆盖信息。
+`storage`, `editing`, `preview`, `review`, `layout`, `publishing`. 领域名可用于搜索。Python 支持有类型的布尔、int 和 Decimal 表达式。TypeScript 支持有类型的布尔条件。Java 还支持同文件的部分 enum、字面量选择和显式导入的 BigDecimal 表达式。请检查覆盖情况。
 
-四个策略MCP工具为`list_domain_policies`、`query_policy_rules`、`compare_policy_cases`和`explain_policy_result`。另外四个工具是`ontology_pipeline_status`、`ontology_pipeline_search`、`ontology_pipeline_modules`和`ontology_pipeline_coverage`。完整软件包共有20个只读工具，包含原有的12个。Skills-only包含配置指引和分析器，不包含MCP服务器。
+MCP · `full` (24) · `pipeline` (13) · `policy` (5)
+
+- `ontology_list_workspaces`, `ontology_pipeline_status`, `ontology_pipeline_search`, `ontology_pipeline_modules`, `ontology_pipeline_coverage`
+- `ontology_pipeline_neighbors`, `ontology_pipeline_impact`, `ontology_pipeline_history`, `ontology_pipeline_changes`
+- `list_domain_policies`, `query_policy_rules`, `compare_policy_cases`, `explain_policy_result`
 
 1. 使用`ontology_list_workspaces`并选择一个`pipeline`工作区。
 2. 从`ontology_pipeline_status`取得具体快照ID。
@@ -81,3 +85,26 @@ HTML导出需要`export_html`及全部三种读取权限。可移植导出需要
 RDF 1.1 Turtle使用[PROV-O](https://www.w3.org/TR/prov-o/)表示断言与来源。[SHACL](https://www.w3.org/TR/shacl/)检查必需的形状属性，不认证事实真实性。快照清单关联产物校验和、分析规范、覆盖信息和源验证时间。校验和是完整性证据，不是可信签名。私有源清单、缓存、访问策略和本地配置不包含在可移植导出中。可移植性从不意味着获得上传权限。
 
 此前的[0.9.0设计基线](NEXT_ARCHITECTURE_0_9_0.md)记录了预期架构和验收目标。本实现指南和生成的验证记录说明实际支持范围；未实测性能、原生设备检查和未来适配器明确保持未验证。官方提交、批准和发布不属于本地工作流程。
+
+## 1.0.2 · CLI
+
+使用状态和搜索结果中的 ID。比较采集的文件，包括未提交的编辑。一般可从 .git 目录读取 HEAD 和分支，关联工作树可能省略。CSV 仅为数值规则提供参考值，不改变计算。用 --files 查看各个排除文件。
+
+可安全跳过的未知外部声明计入排除项。格式错误或危险的 XML 会停止构建。
+
+```sh
+python3 "$COMPANION" pipeline-history --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-search --workspace "$WS" --snapshot "$ID" --term 0.75
+python3 "$COMPANION" pipeline-neighbors --workspace "$WS" --snapshot "$ID" --record-id "$RECORD"
+python3 "$COMPANION" pipeline-impact --workspace "$WS" --snapshot "$ID" --record-id "$RECORD" --depth 2
+python3 "$COMPANION" pipeline-changes --workspace "$WS" --snapshot "$ID" --base-snapshot-id "$BASE"
+python3 "$COMPANION" pipeline-coverage --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-reference --workspace "$WS" --snapshot "$ID" --csv values.csv --authorized
+```
+
+`values.csv` · UTF-8 · ≤ 256 KiB · ≤ 100
+
+```csv
+snapshot_id,rule_id,value
+<SNAPSHOT_ID>,<RULE_ID>,0.75
+```

@@ -2,7 +2,7 @@
 
 [English](THREAT_MODEL.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/THREAT_MODEL.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/THREAT_MODEL.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/THREAT_MODEL.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/THREAT_MODEL.md)
 
-Version **1.0.1** · Developer: **battle-doll**
+Version **1.0.2** · Developer: **battle-doll**
 
 ## Scope and assets
 

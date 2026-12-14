@@ -35,7 +35,7 @@ ONTOLOGY_QUALITY_VALIDATOR_PATH = ROOT / "scripts" / "validate_ontology_quality.
 VISUALIZATION_QUALITY_VALIDATOR_PATH = (
     ROOT / "scripts" / "validate_visualization_quality.py"
 )
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 sys.path.insert(0, str(SKILL_PATH / "scripts"))
 from privacy_guard import PrivacyError, ensure_public_safe
 REMOVED_VENDOR_ASSETS = (
@@ -74,7 +74,14 @@ REQUIRED_FILES = [
     "skills/manage-code-ontology/scripts/pipeline_export.py",
     "skills/manage-code-ontology/scripts/pipeline_html.py",
     "skills/manage-code-ontology/scripts/pipeline_policy.py",
+    "skills/manage-code-ontology/scripts/java_decisions.py",
+    "skills/manage-code-ontology/scripts/pipeline_graph.py",
+    "skills/manage-code-ontology/scripts/pipeline_reference.py",
+    "evals/java/Layout.java",
     "skills/manage-code-ontology/scripts/pipeline_shell.py",
+    "skills/manage-code-ontology/scripts/java_decisions.py",
+    "skills/manage-code-ontology/scripts/pipeline_graph.py",
+    "skills/manage-code-ontology/scripts/pipeline_reference.py",
     "skills/manage-code-ontology/scripts/pipeline_store.py",
     "skills/manage-code-ontology/scripts/pipeline_delivery.py",
     "skills/manage-code-ontology/scripts/pipeline_literals.py",
@@ -388,6 +395,7 @@ def validate_manifest() -> None:
         "ontology_evidence_pack",
     }
     expected_tools.update({"ontology_pipeline_status", "ontology_pipeline_search", "ontology_pipeline_modules", "ontology_pipeline_coverage",
+                "ontology_pipeline_neighbors", "ontology_pipeline_impact", "ontology_pipeline_history", "ontology_pipeline_changes",
                            "list_domain_policies", "query_policy_rules", "compare_policy_cases", "explain_policy_result"})
     if set(application_submission.get("tools", {})) != expected_tools:
         fail("App submission tool declarations are incomplete")

@@ -4,7 +4,7 @@
 
 ## 支持的版本
 
-此政策适用于 Code Ontology Companion 1.0.1。请分别确认源码和安装版本。
+此政策适用于 Code Ontology Companion 1.0.2。请分别确认源码和安装版本。
 
 ## 报告漏洞
 

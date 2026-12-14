@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](THREAT_MODEL.md) | [日本語](../ja/THREAT_MODEL.md) | [简体中文](../zh-CN/THREAT_MODEL.md) | [Русский](../ru/THREAT_MODEL.md)
 
-버전 **1.0.1** · 개발자: **battle-doll**
+버전 **1.0.2** · 개발자: **battle-doll**
 
 ## 범위와 보호 자산
 

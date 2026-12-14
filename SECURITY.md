@@ -4,7 +4,7 @@
 
 ## Supported version
 
-This policy applies to version 1.0.1 of Code Ontology Companion. Verify the source and installed versions separately.
+This policy applies to version 1.0.2 of Code Ontology Companion. Verify the source and installed versions separately.
 
 ## Report a vulnerability
 

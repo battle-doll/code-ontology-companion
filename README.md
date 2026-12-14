@@ -1,16 +1,28 @@
-> Source version 1.0.1. Local installation, CI and public release have separate verification.
+> Source version 1.0.2. Local installation, CI and public release have separate verification.
 
 # Code Ontology Companion
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
+- Find a declaration and its callers.
+- Evaluate a supported rule with explicit inputs and inspect the source lines.
+- Compare two snapshots to find affected symbols and rules.
+
+**“For COMPACT, what does layoutScale return, where is it defined, and which callers changed?”** · [Layout.java](evals/java/Layout.java)
+
+| Scope | What the result covers |
+|---|---|
+| Java | Typed booleans and selected numeric branches, including enum switches and bounded BigDecimal operations. Dynamic dispatch is unresolved. |
+| Git | Callers follow resolved static links. Git HEAD is optional metadata. File hashes include edits made before capture. |
+| XML | Unknown safe external declarations are excluded and counted. Invalid or unsafe XML stops the build. |
+
 Code Ontology Companion is an **initial MVP of an AI data-pipeline platform**: it turns authorized local code into source-linked knowledge for AI and a lightweight offline overview for people. It analyzes code statically, without executing the target project or requiring a model or cloud service.
 
-**source version 1.0.1** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
+**source version 1.0.2** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
 
 [Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## Version 1.0.1 capabilities
+## Version 1.0.2 capabilities
 
 **Updating a pipeline workspace** — Run `refresh` once and use the new snapshot ID for policy queries. For example, `publish_draft` can appear under both `publishing` and `editing`. A category is a search hint. Check the linked conditions before interpreting a rule. [Refresh instructions](docs/PIPELINE_0_9_0.md)
 
@@ -111,7 +123,7 @@ The ordinary policy projection is limited to 10,000 records and 1 GiB. For an ex
 
 [Source](https://github.com/battle-doll/code-ontology-companion) · [Installation and verification](docs/ARCHITECTURE_AND_ROADMAP.md#release-100) · [Local MCP](skills/manage-code-ontology/references/local-mcp.md)
 
-The full package includes the read-only stdio MCP server: 12 legacy tools plus 8 pipeline tools, 20 total. **Skills-only** contains the application/management skills, analyzer, workbench and setup guidance, but no MCP server. No cloud endpoint is required. Directory availability/version has a separate review process; this source candidate does not claim official submission, approval, endorsement or eligibility.
+The full package includes the read-only stdio MCP server: 12 legacy tools plus 12 pipeline tools, 24 total. **Skills-only** contains the application/management skills, analyzer, workbench and setup guidance, but no MCP server. No cloud endpoint is required. Directory availability/version has a separate review process; this source candidate does not claim official submission, approval, endorsement or eligibility.
 
 Legacy `init`/`sync`, `query`, `impact` and `diff` workspaces are not silently converted. Legacy large-query tools include `ontology_large_modules`, `ontology_large_search`, `ontology_large_neighbors`, `ontology_evidence_bundle` and `ontology_evidence_pack`. Code handles source structure; optional Context and Contracts companions retain their own responsibilities and verified compatibility limits. [Model-era workflow](skills/manage-code-ontology/references/model-era-workflow.md) · [Reference exchange](skills/manage-code-ontology/references/code-reference.md).
 

@@ -78,14 +78,14 @@ def latency(values):
             'p95Seconds': ordered[min(len(ordered)-1, int(len(ordered)*.95))], 'maxSeconds': max(values)}
 
 
-def worker(folder, phase, count):
+def worker(folder, phase, count, workers=1):
     repo, workspace = folder / 'source', folder / 'workspace'
     started = time.perf_counter()
     extra = {}
     if phase == 'full':
         result = store.initialize(repo, workspace, label='Synthetic scale fixture', max_files=count,
             max_total_bytes=4 * 1024**3, max_records=5000000, max_output_bytes=8 * 1024**3,
-            max_run_seconds=7200)
+            max_run_seconds=7200, workers=workers)
     elif phase in ('no_change', 'incremental', 'delete_rename'):
         result = store.sync(workspace)
     elif phase == 'forced_full':
@@ -145,9 +145,10 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--counts', type=int, nargs='+', default=[1000,10000,100000])
     parser.add_argument('--worker', choices=['full','no_change','incremental','delete_rename','forced_full','query','cancel_recover'])
+    parser.add_argument('--workers', default=1, type=int, choices=range(1, 5))
     args = parser.parse_args()
     if args.worker:
-        worker(args.output, args.worker, args.counts[0]); return
+        worker(args.output, args.worker, args.counts[0], args.workers); return
     args.output.mkdir(mode=0o700, parents=True, exist_ok=True)
     for count in args.counts:
         if not 1 <= count <= 100000:
@@ -159,7 +160,7 @@ def main():
         for index in range(count):
             write_sample(repo,index)
         summary = {'schemaVersion':1,'corpus':'synthetic-five-language-50-lines-comment-padded', 'files':count,
-            'physicalLines':count*50,'languages':['Python','Java','TypeScript','Go','Shell'],'workers':1,
+            'physicalLines':count*50,'languages':['Python','Java','TypeScript','Go','Shell'],'workers':args.workers,
             'generationSeconds':time.perf_counter()-started,'platform':sys.platform,
             'capacityClaim':'synthetic_only_real_repositories_unverified','phases':[]}
         print(json.dumps({'phase':'generated','count':count,'wallSeconds':summary['generationSeconds']}),flush=True)
@@ -178,7 +179,7 @@ def main():
                     relative,_=sample_file(index); path=repo/relative
                     path.rename(path.with_name('renamed-'+path.name))
             print(json.dumps({'phase':phase,'count':count,'state':'started'}),flush=True)
-            completed = subprocess.run([sys.executable,__file__,'--output',str(folder),'--counts',str(count),'--worker',phase],check=False)
+            completed = subprocess.run([sys.executable,__file__,'--output',str(folder),'--counts',str(count),'--worker',phase,'--workers',str(args.workers)],check=False)
             if completed.returncode:
                 summary['failure']={'phase':phase,'exitCode':completed.returncode}
                 persist(folder/'summary.json',summary)

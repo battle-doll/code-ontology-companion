@@ -1,6 +1,6 @@
 # ドキュメント
 
-[Enterprise 1.0.1](ARCHITECTURE_AND_ROADMAP.md#release-100) · [Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
+[Enterprise 1.0.2](ARCHITECTURE_AND_ROADMAP.md#release-100) · [Pipeline / MCP / HTML / ACL](PIPELINE_0_9_0.md)
 
 [English](../README.md) | [한국어](../ko/README.md) | [日本語](README.md) | [简体中文](../zh-CN/README.md) | [Русский](../ru/README.md)
 

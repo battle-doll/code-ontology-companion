@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/CHANGELOG.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/CHANGELOG.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/CHANGELOG.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/CHANGELOG.md)
 
+## 1.0.2 - 2026-12-15
+
+Evaluate supported Java numeric decisions, trace callers and compare pinned snapshots. Add compact MCP profiles, explicit file diagnostics, local reference values and bounded parallel parsing.
+
 ## 1.0.1 - 2026-12-14
 
 Use document editing and publishing examples across the analyzer, guides, and sample app. Refresh the workspace to rebuild policy categories. Snapshots with retired categories may require a refresh before policy queries.

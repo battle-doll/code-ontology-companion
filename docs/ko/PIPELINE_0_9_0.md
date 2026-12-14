@@ -39,13 +39,17 @@ python3 "$COMPANION" pipeline-status --workspace /path/to/knowledge
 
 파일마다 언어·어댑터/규칙 버전·소스 지문·근거 위치·분석 수준·한계를 제공합니다. 미지원 구문을 확인된 지식으로 승격하지 않습니다. 과거 설계의 더 넓은 프레임워크 목록은 로드맵이며 모든 SDK·버전 지원을 뜻하지 않습니다.
 
-엔진은 제한된 파일 배치·단일 writer·디스크 분할을 사용하며 구현된 실행 설정은 `workers=1`입니다. 엔진 API에서 명시적으로 파일·바이트·레코드 예산을 높일 수 있지만 상한은 실측 용량이 아닙니다. 그래프 질의는 페이지 단위입니다. 정책 계산은 별도 전체 규칙 예산을 사용하며 규칙을 몰래 잘라 계산하지 않고 초과 시 실패합니다.
+`workers=1` · `analyze --workers 1..4` · 최초 파싱 작업자는 1~4개이며 저장은 순차 처리합니다. 큰 입력에는 --max-run-seconds로 시간을 지정하세요. 상한은 처리량을 보장하지 않습니다.
 
 ## 정책 지식과 AI 사용
 
-도메인 후보는 `storage`, `editing`, `preview`, `review`, `layout`, `publishing`입니다. 식별자 기반 분류는 업무 소유권 승인이 아닙니다. 정책에는 조건·형식화 입력·실행 순서·소스 Assertion·미지원 경계가 남습니다. Python 지원 범위는 typed bool/int/Decimal, 대입, 조기 return, boolean 조건과 명시적으로 지원하는 산술·반올림입니다. 미지원 호출·예외·반복문을 검증된 정책으로 내보내지 않습니다. 정확한 범위는 생성된 coverage를 확인합니다. Java·TypeScript는 명시적으로 타입이 지정된 순수 불리언 조건 함수를 지원하며 수치 계산·프레임워크 기반·동적 디스패치 정책은 미지원입니다.
+`storage`, `editing`, `preview`, `review`, `layout`, `publishing`. 도메인 이름은 검색 단서입니다. Python은 타입이 지정된 불리언·int·Decimal 식을, TypeScript는 타입이 지정된 불리언 조건을 지원합니다. Java는 같은 파일의 일부 enum, 리터럴 선택, 명시적으로 import한 BigDecimal 식도 지원합니다. 미지원 항목은 처리 범위에서 확인하세요.
 
-정책 MCP 도구는 `list_domain_policies`, `query_policy_rules`, `compare_policy_cases`, `explain_policy_result`입니다. 새 구조 조회 도구는 `ontology_pipeline_status`, `ontology_pipeline_search`, `ontology_pipeline_modules`, `ontology_pipeline_coverage`이며 기존 12개와 합쳐 전체 패키지에는 읽기 전용 도구 20개가 있습니다. Skills-only에는 분석기·설정 안내가 있고 MCP 서버는 없습니다.
+MCP · `full` (24) · `pipeline` (13) · `policy` (5)
+
+- `ontology_list_workspaces`, `ontology_pipeline_status`, `ontology_pipeline_search`, `ontology_pipeline_modules`, `ontology_pipeline_coverage`
+- `ontology_pipeline_neighbors`, `ontology_pipeline_impact`, `ontology_pipeline_history`, `ontology_pipeline_changes`
+- `list_domain_policies`, `query_policy_rules`, `compare_policy_cases`, `explain_policy_result`
 
 1. `ontology_list_workspaces`에서 `pipeline` 워크스페이스를 선택합니다.
 2. `ontology_pipeline_status`에서 구체적인 snapshot ID를 확인합니다.
@@ -81,3 +85,26 @@ HTML은 `export_html`과 3개 조회 권한, 이동용 번들은 `export_bundle`
 RDF 1.1 Turtle은 [PROV-O](https://www.w3.org/TR/prov-o/)를 사용하여 주장과 계보를 표현합니다. [SHACL](https://www.w3.org/TR/shacl/)은 필수 형태를 검사하며 진실을 인증하지 않습니다. 매니페스트는 산출물 체크섬·분석 명세·coverage·소스 확인 시간을 연결합니다. 체크섬은 무결성 근거이며 신뢰된 서명이 아닙니다. 비공개 소스 매니페스트·캐시·접근 정책·로컬 설정은 이동용 번들에서 제외합니다. 이동 가능한 형식이 업로드 권한을 부여하지 않습니다.
 
 과거 [0.9.0 설계 기준](NEXT_ARCHITECTURE_0_9_0.md)은 목표 아키텍처와 수용 기준을 보존합니다. 실제 지원은 이 구현 안내와 검증 기록으로 판단하며 미측정 성능·실기기 검사·후속 어댑터는 미확인으로 구분합니다. 공식 제출·승인·공개는 이 로컬 작업에 포함되지 않습니다.
+
+## 1.0.2 · CLI
+
+상태와 검색 결과의 ID를 사용합니다. 변경 조회는 미커밋 편집을 포함해 캡처된 파일을 비교합니다. 일반 .git 디렉터리에서는 HEAD와 브랜치도 기록하며 연결된 작업 트리에서는 생략될 수 있습니다. CSV는 수치 규칙에 참고값만 연결하며 계산을 바꾸지 않습니다. 개별 제외 파일은 --files로 확인하세요.
+
+안전하게 건너뛸 수 있는 미지원 외부 선언은 제외 건수에 포함합니다. 손상되거나 위험한 XML은 분석을 중단합니다.
+
+```sh
+python3 "$COMPANION" pipeline-history --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-search --workspace "$WS" --snapshot "$ID" --term 0.75
+python3 "$COMPANION" pipeline-neighbors --workspace "$WS" --snapshot "$ID" --record-id "$RECORD"
+python3 "$COMPANION" pipeline-impact --workspace "$WS" --snapshot "$ID" --record-id "$RECORD" --depth 2
+python3 "$COMPANION" pipeline-changes --workspace "$WS" --snapshot "$ID" --base-snapshot-id "$BASE"
+python3 "$COMPANION" pipeline-coverage --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-reference --workspace "$WS" --snapshot "$ID" --csv values.csv --authorized
+```
+
+`values.csv` · UTF-8 · ≤ 256 KiB · ≤ 100
+
+```csv
+snapshot_id,rule_id,value
+<SNAPSHOT_ID>,<RULE_ID>,0.75
+```

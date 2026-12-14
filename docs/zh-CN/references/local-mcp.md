@@ -1,10 +1,30 @@
 # 可选只读本地 MCP
 
-> 0.9.0新增磁盘分区流水线、已封存策略知识和默认仅所有者访问控制。1.0.1完整包共有**20个只读MCP工具（既有12个＋流水线8个）**。下文未明确指出流水线命令时描述既有兼容流程；新多语言与策略工作区请使用实现指南。 [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/PIPELINE_0_9_0.md)
+> 0.9.0新增磁盘分区流水线、已封存策略知识和默认仅所有者访问控制。1.0.2完整包共有**24个只读MCP工具（既有12个＋流水线12个）**。下文未明确指出流水线命令时描述既有兼容流程；新多语言与策略工作区请使用实现指南。 [0.9.0](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/PIPELINE_0_9_0.md)
 
 [English](../../../skills/manage-code-ontology/references/local-mcp.md) | [한국어](../../ko/references/local-mcp.md) | [日本語](../../ja/references/local-mcp.md) | [简体中文](local-mcp.md)
 
 Code Ontology Companion complete package 包含一个本地 stdio MCP server，用于查询通过 Companion CLI 明确初始化的工作区。它不开放监听端口，只接受已注册的工作区 ID，而不接受任意 filesystem path；它仅提供只读、幂等工具。它不会初始化或刷新工作区、追加血缘、修改目标代码、安装软件、上传数据或调用可选本地 LLM 增强。
+
+## Claude Code · [MCP](https://code.claude.com/docs/en/mcp)
+
+使用完整包，将路径替换为实际绝对路径，只运行适用于本机的命令。
+
+**macOS / Linux**
+
+```sh
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "/absolute/path/to/code-ontology-companion/mcp/launcher.mjs"
+```
+
+**Windows · PowerShell**
+
+```powershell
+claude mcp add --transport stdio --scope local code-ontology-companion -- node "C:\absolute\path\to\code-ontology-companion\mcp\launcher.mjs"
+```
+
+默认 auto 显示管道工具，有可访问的旧版工作区时再添加旧工具。设置服务器环境变量 CODE_ONTOLOGY_MCP_PROFILE 即可选择。full 包含输出模式。可用 --label 覆盖默认的源码目录名。
+
+`CODE_ONTOLOGY_MCP_PROFILE` → `auto` (13 / 24), `pipeline` (13), `policy` (5), `full` (24).
 
 ## 包边界
 

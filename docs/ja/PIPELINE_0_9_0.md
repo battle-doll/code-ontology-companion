@@ -39,13 +39,17 @@ python3 "$COMPANION" pipeline-status --workspace /path/to/knowledge
 
 各ファイルには、言語、アダプター・ルールのバージョン、ソースダイジェスト、根拠範囲、解析レベル、制限を示します。未対応の構文を解決済み知識へ暗黙に昇格させることはありません。保存された設計にある広範なフレームワークのバックログはロードマップであり、すべてのSDKやバージョンへの対応を主張するものではありません。
 
-エンジンは制限付きのファイルバッチ、単一ライター、ディスク分割を使います。実装されている実行プロファイルは`workers=1`です。エンジンAPIからファイル数・バイト数・記録数の上限を明示的に増やせますが、大きい上限は安全上の制約値であり、実証済みの容量ではありません。グラフクエリはページ分割されます。完全なポリシー評価には別のルール数上限があり、ルール集合を暗黙に切り詰めて計算する代わりに失敗します。
+`workers=1` · `analyze --workers 1..4` · 初期解析には 1～4 個のワーカーを使用できます。書き込みは逐次処理です。大きな入力では --max-run-seconds で制限時間を指定できます。処理量の保証はありません。
 
 ## ポリシー知識とAIの利用
 
-6つのドメイン候補は`storage`、`editing`、`preview`、`review`、`layout`、`publishing`です。識別子に基づく分類は候補であり、業務上の所管の承認ではありません。ポリシーは条件、型付き入力、プログラムの順序、ソースの主張、未対応の境界を保持します。対応するPythonの部分集合には、型付きの真偽値・整数・Decimal、代入、早期return、真偽条件、明示的に対応する算術・丸め処理を含みます。JavaとTypeScriptは、型が明示された純粋な真偽条件関数に対応します。数値を扱うポリシー、フレームワークが制御するポリシー、動的にディスパッチされるポリシーは未対応です。未対応の呼び出し、例外、ループを検証済みポリシーにしません。正確な対応範囲は生成されたカバレッジを参照してください。
+`storage`, `editing`, `preview`, `review`, `layout`, `publishing`. ドメインは検索の手掛かりです。Python は型付き真偽値、int、Decimal の式、TypeScript は型付き真偽条件に対応します。Java では同一ファイルの一部の enum、リテラル選択、明示的に import した BigDecimal 式も扱えます。対象外はカバレッジで確認します。
 
-4つのポリシーMCPツールは`list_domain_policies`、`query_policy_rules`、`compare_policy_cases`、`explain_policy_result`です。さらに`ontology_pipeline_status`、`ontology_pipeline_search`、`ontology_pipeline_modules`、`ontology_pipeline_coverage`があります。完全パッケージには既存の12個を含めて20個の読み取り専用ツールがあります。Skills-onlyにはセットアップ案内とアナライザーを含み、MCPサーバーは含みません。
+MCP · `full` (24) · `pipeline` (13) · `policy` (5)
+
+- `ontology_list_workspaces`, `ontology_pipeline_status`, `ontology_pipeline_search`, `ontology_pipeline_modules`, `ontology_pipeline_coverage`
+- `ontology_pipeline_neighbors`, `ontology_pipeline_impact`, `ontology_pipeline_history`, `ontology_pipeline_changes`
+- `list_domain_policies`, `query_policy_rules`, `compare_policy_cases`, `explain_policy_result`
 
 1. `ontology_list_workspaces`を使い、`pipeline`ワークスペースを選びます。
 2. `ontology_pipeline_status`から具体的なスナップショットIDを取得します。
@@ -81,3 +85,26 @@ HTMLエクスポートには`export_html`と3つすべての読み取り権限�
 RDF 1.1 Turtleは、[PROV-O](https://www.w3.org/TR/prov-o/)を使って主張と来歴を表現します。[SHACL](https://www.w3.org/TR/shacl/)は必要な形状プロパティを検査するもので、真実性を認証しません。スナップショットのマニフェストは、成果物のチェックサム、解析仕様、カバレッジ、ソース確認時刻を結び付けます。チェックサムは完全性の根拠であり、信頼された署名ではありません。非公開のソースマニフェスト、キャッシュ、アクセス方針、ローカル設定は、移行可能な形式のエクスポートから除外します。移行可能であっても、アップロードの許可にはなりません。
 
 以前の[0.9.0設計基準](NEXT_ARCHITECTURE_0_9_0.md)には、意図したアーキテクチャと受け入れ目標を記録しています。この実装ガイドと生成された検証記録が実際の対応を示し、未測定の性能、実機確認、将来のアダプターは明示的に未確認とします。公式提出、承認、公開は、このローカル手順の対象外です。
+
+## 1.0.2 · CLI
+
+状態と検索結果の ID を使います。比較には取得時の未コミット変更も含みます。通常の .git ディレクトリから HEAD とブランチを記録しますが、リンクされた作業ツリーでは省略する場合があります。CSV は数値規則の参考値で計算には使いません。各除外ファイルは --files で確認できます。
+
+安全にスキップできる未対応の外部宣言は除外して集計します。不正または危険な XML は処理を停止します。
+
+```sh
+python3 "$COMPANION" pipeline-history --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-search --workspace "$WS" --snapshot "$ID" --term 0.75
+python3 "$COMPANION" pipeline-neighbors --workspace "$WS" --snapshot "$ID" --record-id "$RECORD"
+python3 "$COMPANION" pipeline-impact --workspace "$WS" --snapshot "$ID" --record-id "$RECORD" --depth 2
+python3 "$COMPANION" pipeline-changes --workspace "$WS" --snapshot "$ID" --base-snapshot-id "$BASE"
+python3 "$COMPANION" pipeline-coverage --workspace "$WS" --snapshot "$ID"
+python3 "$COMPANION" pipeline-reference --workspace "$WS" --snapshot "$ID" --csv values.csv --authorized
+```
+
+`values.csv` · UTF-8 · ≤ 256 KiB · ≤ 100
+
+```csv
+snapshot_id,rule_id,value
+<SNAPSHOT_ID>,<RULE_ID>,0.75
+```

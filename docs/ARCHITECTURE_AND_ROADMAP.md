@@ -4,7 +4,7 @@
 
 <a id="release-100"></a>
 
-## Release 1.0.1
+## Release 1.0.2
 Use the source layer for declarations and evidence, the business view for unapproved structured candidates, and curated prose for explanations people can review. This is a foundation for semantic knowledge, not a Palantir/Foundry connector or authorization to operate another system.
 
 | Input | Recorded source evidence | Boundary |
@@ -52,9 +52,9 @@ The generated human HTML is a bounded overview, not an automatically complete ar
 
 ### Installation and verification
 
-Use the host-supported local plugin workflow. If the personal marketplace already points to this checkout, use `codex plugin add code-ontology-companion@personal --json`. In a new MCP process, verify the source and installed versions, the 20 tools and a harmless pinned read. Keep the registry and permission files private.
+Use the host-supported local plugin workflow. If the personal marketplace already points to this checkout, use `codex plugin add code-ontology-companion@personal --json`. In a new MCP process, verify the source and installed versions, the 24 tools and a harmless pinned read. Keep the registry and permission files private.
 
-Documentation-only updates keep 1.0.1 when changes are regular additions/modifications to named root README/changelog/policy documents and docs Markdown. Only the paired version-policy check and its tests may accompany them. Runtime, manifests, executable skills, non-Markdown files, deletions, symlinks or mode changes retain the version-bump requirement.
+Documentation-only updates keep 1.0.2 when changes are regular additions/modifications to named root README/changelog/policy documents and docs Markdown. Only the paired version-policy check and its tests may accompany them. Runtime, manifests, executable skills, non-Markdown files, deletions, symlinks or mode changes retain the version-bump requirement.
 
 [SQL / MyBatis](../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 
@@ -68,7 +68,7 @@ Documentation-only updates keep 1.0.1 when changes are regular additions/modific
 | `manage-code-ontology` skill | Authorization, preflight, workspace lifecycle, query, evidence, local MCP setup, and optional local-LLM consent workflow |
 | `code_ontology_core.py` | Deterministic Java/Spring and Python static extraction, relationship-evidence attribution, adapter coverage, and bounded JSON, RDF, report, and workbench data |
 | `companion.py` | Read-only checks, immutable snapshot creation, atomic refresh, query, impact, history, diff, and lineage |
-| `mcp/server.py` | 20 read-only MCP tools: 12 legacy + 8 pipeline; registered workspaces only |
+| `mcp/server.py` | 24 read-only MCP tools: 12 legacy + 12 pipeline; registered workspaces only |
 | `local_llm.py` | Separately authorized, fixed-loopback Ollama metadata enrichment stored as inferred sidecars |
 | Offline workbench | Full-index search, primary 3D source atlas, Structure / Impact / Changes navigation, bounded module groups, evidence inspection, and accessible text-list fallback |
 

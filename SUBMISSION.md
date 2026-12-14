@@ -1,15 +1,15 @@
 # Public Plugin Submission Notes
 
-> This document describes Code Ontology Companion 1.0.1. Earlier listings and submission records are historical. The full package provides 20 read-only MCP tools (12 legacy and 8 pipeline). Public submission and publication require separate approval.
+> This document describes Code Ontology Companion 1.0.2. Earlier listings and submission records are historical. The full package provides 24 read-only MCP tools (12 legacy and 12 pipeline). Public submission and publication require separate approval.
 
 [English](SUBMISSION.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/SUBMISSION.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/SUBMISSION.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/SUBMISSION.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/SUBMISSION.md)
 
 ## Historical upstream public listing
 
 - Name: Code Ontology Companion
-- Version: 1.0.1
-- Candidate status: version 1.0.1 release preparation; OpenAI directory approval and publication remain separate steps
-- Published baseline: version 0.6.0 was verified as **Published** in OpenAI Platform on 2026-09-06; this verification is not a 1.0.1 approval
+- Version: 1.0.2
+- Candidate status: version 1.0.2 release preparation; OpenAI directory approval and publication remain separate steps
+- Published baseline: version 0.6.0 was verified as **Published** in OpenAI Platform on 2026-09-06; this verification is not a 1.0.2 approval
 - Directory verification: the prior exact-name public search and version detail page succeeded; candidate routing, automatic selector invocation, and broader-query routing remain unmeasured
 - Directory: https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c
 - Developer: battle-doll

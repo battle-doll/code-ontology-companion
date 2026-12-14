@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import re
-from urllib.parse import urlsplit
 from xml.parsers import expat
 
 _DOLLAR = re.compile(r"\$(?:[A-Za-z_]\w*)?\$")
@@ -18,6 +17,9 @@ _WORD = re.compile(r"[A-Za-z_](?:[A-Za-z0-9_#]|\$(?!\{))*")
 # fetched; ENTITY declarations, internal subsets and resolver callbacks remain
 # forbidden. A filename or a matching PUBLIC label alone grants no admission.
 _EXTERNAL_GRAMMARS = {
+    "sqlMap": {"http://ibatis.apache.org/dtd/sql-map-2.dtd", "https://ibatis.apache.org/dtd/sql-map-2.dtd"},
+    "beans": {"http://www.springframework.org/dtd/spring-beans-2.0.dtd", "https://www.springframework.org/dtd/spring-beans-2.0.dtd"},
+    "suppressions": {"http://checkstyle.org/dtds/suppressions_1_2.dtd", "https://checkstyle.org/dtds/suppressions_1_2.dtd"},
     "taglib": {"http://java.sun.com/dtd/web-jsptaglibrary_1_2.dtd", "https://java.sun.com/dtd/web-jsptaglibrary_1_2.dtd"},
     "mapper": {"http://mybatis.org/dtd/mybatis-3-mapper.dtd", "https://mybatis.org/dtd/mybatis-3-mapper.dtd"},
     "configuration": {"http://mybatis.org/dtd/mybatis-3-config.dtd", "https://mybatis.org/dtd/mybatis-3-config.dtd"},
@@ -26,9 +28,30 @@ _EXTERNAL_GRAMMARS = {
                "https://checkstyle.org/dtds/configuration_1_3.dtd", "http://checkstyle.org/dtds/configuration_1_3.dtd"},
 }
 
+_PUBLIC_IDS = {
+    "sqlMap": "-//ibatis.apache.org//DTD SQL Map 2.0//EN",
+    "beans": "-//SPRING//DTD BEAN 2.0//EN",
+    "suppressions": "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN",
+    "mapper": "-//mybatis.org//DTD Mapper 3.0//EN",
+    "configuration": "-//mybatis.org//DTD Config 3.0//EN",
+    "taglib": "-//Sun Microsystems, Inc.//DTD JSP Tag Library 1.2//EN",
+    "tiles-definitions": "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN",
+    "module": "-//Puppy Crawl//DTD Check Configuration 1.3//EN",
+}
+# Keep the complete authority and path. A URL parser can silently drop an
+# empty port, userinfo, query or fragment, incorrectly admitting a near-match.
+_HOST_PART = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+_DTD_LABEL = re.compile(rf"(https?://{_HOST_PART}(?:[.]{_HOST_PART})*)(/[a-z0-9_./~-]+[.]dtd)",
+                        re.ASCII | re.IGNORECASE)
+_ENTITY_CANDIDATE = re.compile(rb"&(?!#|amp;|lt;|gt;|quot;|apos;)")
+
 
 class SqlXmlError(ValueError):
     pass
+
+
+class UncataloguedDtd(SqlXmlError):
+    """Well-formed document with an unsupported inert external reference."""
 
 
 @dataclass
@@ -60,24 +83,17 @@ def parse_xml(source, max_nodes=20000, max_depth=100):
     def doctype(name, system, public, internal):
         if internal:
             raise SqlXmlError("xml_internal_subset_forbidden")
-        reference = system
-        if isinstance(system, str) and not any(c.isspace() for c in system):
-            try:
-                uri = urlsplit(system)
-                if (uri.scheme.lower() in {"http", "https"} and uri.hostname and uri.port is None
-                        and not uri.username and not uri.password and not uri.query and not uri.fragment):
-                    reference = uri.scheme.lower() + "://" + uri.hostname.lower() + uri.path
-            except ValueError:
-                reference = None
-        if reference not in _EXTERNAL_GRAMMARS.get(name, set()):
+        match = _DTD_LABEL.fullmatch(system) if system and len(system) <= 2048 else None
+        if not match or any(part in {"", ".", ".."} for part in match[2][1:].split("/")):
             raise SqlXmlError("external_xml_declaration_forbidden")
-        # PUBLIC is an inert label, never a resolver key or schema authority.
-        # Legacy/misspelled labels do not authorize any external input.
-        standard_public={"mapper":"-//mybatis.org//DTD Mapper 3.0//EN", "configuration":"-//mybatis.org//DTD Config 3.0//EN",
-                         "taglib":"-//Sun Microsystems, Inc.//DTD JSP Tag Library 1.2//EN",
-                         "tiles-definitions":"-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN",
-                         "module":"-//Puppy Crawl//DTD Check Configuration 1.3//EN"}
-        state["publicIdStandard"] = public in {None,standard_public.get(name)}
+        reference = match[1].lower() + match[2]
+        standard = public is None or public == _PUBLIC_IDS.get(name)
+        # Preserve the older catalog's inert legacy labels. For newly admitted
+        # PUBLIC declarations require both the exact ID and the catalog URL.
+        if (reference not in _EXTERNAL_GRAMMARS.get(name, ())
+                or (name in {"sqlMap", "beans", "suppressions"} and not standard)):
+            state["excluded"] = True
+        state["publicIdStandard"] = standard
         state["doctype"] = "mybatis_mapper_3_external_not_loaded" if name == "mapper" else name + "_external_not_loaded"
         state["doctypeRoot"] = name
 
@@ -93,6 +109,8 @@ def parse_xml(source, max_nodes=20000, max_depth=100):
             stack[-1].content.append(node)
         else:
             state["root"] = node
+            if state["doctype"]:
+                state["rootByte"] = parser.CurrentByteIndex
         stack.append(node)
 
     def end(tag):
@@ -115,6 +133,23 @@ def parse_xml(source, max_nodes=20000, max_depth=100):
         parser.Parse(source, True)
     except expat.ExpatError:
         raise SqlXmlError("xml_syntax_error") from None
+    if state["doctype"]:
+        # With an external subset Expat can silently replace undeclared
+        # attribute entities with empty strings, bypassing SkippedEntityHandler.
+        # Recheck only potential references, without the prolog, after the
+        # bounded parse. Comments, CDATA and predefined escapes remain legal.
+        wire = source.encode("utf-8") if isinstance(source, str) else source
+        offset = state.pop("rootByte")
+        if _ENTITY_CANDIDATE.search(wire, offset):
+            check = expat.ParserCreate()
+            check.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+            check.StartDoctypeDeclHandler = check.ExternalEntityRefHandler = forbidden
+            try:
+                check.Parse(wire[offset:], True)
+            except expat.ExpatError:
+                raise SqlXmlError("xml_entity_forbidden") from None
+        if state.get("excluded"):
+            raise UncataloguedDtd("external_xml_declaration_forbidden")
     return state["root"], {k: v for k, v in state.items() if k != "root"}
 
 
@@ -424,7 +459,13 @@ def xml_facts(source, add, file_id, max_nodes):
             from pipeline_web_xml import web_app_facts
             coverage["webApp"] = web_app_facts(root, add, file_id)
         from pipeline_config_xml import configuration_facts
-        coverage["configuration"] = configuration_facts(root, add, file_id)
+        config = configuration_facts(root, add, file_id)
+        coverage["configuration"] = config
+        if root.tag == "sqlMap":
+            coverage.update(declarationsDetected=config["declarations"] + config["unresolved"],
+                            declarationsExtracted=config["declarations"], declarationsOmitted=config["unresolved"])
+            if config["unresolved"]:
+                coverage["omissionReasons"]["missing_or_unsupported_id"] = config["unresolved"]
         return coverage
     namespace = root.attrs.get("namespace", "")
     valid_namespace = valid_name(namespace)

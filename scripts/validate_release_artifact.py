@@ -25,9 +25,9 @@ from validate_public_privacy import scan_bytes, scan_text, scan_zip
 sys.path.insert(0, str(ROOT / "skills" / "manage-code-ontology" / "scripts"))
 from privacy_guard import PrivacyError, ensure_public_safe
 EXPECTED_NAME = "code-ontology-companion"
-EXPECTED_VERSION = "1.0.1"
+EXPECTED_VERSION = "1.0.2"
 PREFIX = f"{EXPECTED_NAME}/"
-RELEASE_DATE = "2026-12-14"
+RELEASE_DATE = "2026-12-15"
 ARCHIVE_TIMESTAMP = tuple(int(part) for part in RELEASE_DATE.split("-")) + (0, 0, 0)
 MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 MAX_EXPANDED_BYTES = 256 * 1024 * 1024
@@ -112,6 +112,7 @@ FULL_REQUIRED = {
     "THREAT_MODEL.md",
     "SUPPORT.md",
     "SUBMISSION.md",
+    "evals/java/Layout.java",
     "evals/cases.json",
     "evals/discovery-cases.json",
     "evals/ontology-quality-cases.json",
@@ -173,6 +174,7 @@ FULL_ENTRIES = SKILLS_ONLY_ENTRIES | {
     "TERMS.md",
     "THREAT_MODEL.md",
     "TRADEMARKS.md",
+    "evals/java/Layout.java",
     "evals/cases.json",
     "evals/discovery-cases.json",
     "evals/ontology-quality-cases.json",
@@ -234,6 +236,7 @@ FULL_REQUIRED.update(V090_FULL)
 
 PIPELINE_COMMON = {
     *(f"skills/manage-code-ontology/scripts/{name}.py" for name in (
+        'java_decisions','pipeline_graph','pipeline_reference',
         'source_lexical','inventory_policy','pipeline_ui','pipeline_build_schema','pipeline_java_scopes',
         'pipeline_sql_xml','pipeline_web_xml','pipeline_sql_columns','pipeline_sql_predicates',
         'pipeline_config_xml','pipeline_java_routes','pipeline_source_links')),
@@ -267,7 +270,7 @@ SKILLS_ONLY_ENTRIES.update(PIPELINE_COMMON | PIPELINE_GUIDES)
 ROOT_FILES["skills-only"].update(PIPELINE_GUIDES)
 FULL_ENTRIES.update(PIPELINE_COMMON | PIPELINE_GUIDES)
 
-TEXT_SUFFIXES = {"", ".css", ".html", ".js", ".json", ".md", ".py", ".ttl", ".yaml", ".yml"}
+TEXT_SUFFIXES = {"", ".java", ".css", ".html", ".js", ".json", ".md", ".py", ".ttl", ".yaml", ".yml"}
 SKILLS_ONLY_FORBIDDEN_PRIVATE_PATTERNS = {
     "removed-project-name": re.compile(
         r"(?i)(?<![a-z0-9])" + "aeth" + r"er(?![a-z0-9])"
@@ -1000,6 +1003,7 @@ def _run_extracted_smoke(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo])
                 {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
             ]
             mcp_environment = {
+                "CODE_ONTOLOGY_MCP_PROFILE": "full",
                 **environment,
                 "CODE_ONTOLOGY_HOME": str(Path(temporary) / "empty-mcp-home"),
             }
@@ -1061,6 +1065,7 @@ def _run_extracted_smoke(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo])
                 "ontology_evidence_pack",
                 "ontology_pipeline_status", "ontology_pipeline_search", "ontology_pipeline_modules",
                 "ontology_pipeline_coverage",
+                "ontology_pipeline_neighbors", "ontology_pipeline_impact", "ontology_pipeline_history", "ontology_pipeline_changes",
                 "list_domain_policies", "query_policy_rules", "compare_policy_cases", "explain_policy_result",
             }
             actual_tools = {
@@ -1071,7 +1076,7 @@ def _run_extracted_smoke(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo])
                 or initialize.get("serverInfo")
                 != {"name": EXPECTED_NAME, "version": EXPECTED_VERSION}
                 or not isinstance(tools, list)
-                or len(tools) != 20
+                or len(tools) != 24
                 or actual_tools != expected_tools
                 or any(
                     not isinstance(item, dict)
