@@ -1,0 +1,854 @@
+{
+  "schema_version": "1.0",
+  "plugin_name": "code-ontology-companion",
+  "skill_name": "manage-code-ontology",
+  "plugin_version": "1.0.1",
+  "case_groups": {
+    "direct": [
+      {
+        "id": "direct-en-01",
+        "locale": "en",
+        "prompt": "Use Code Ontology Companion to map this authorized Spring repository's structure and dependencies.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "static-repository-map"
+      },
+      {
+        "id": "direct-en-02",
+        "locale": "en",
+        "prompt": "Use $manage-code-ontology to export my authorized Python repository map as RDF 1.1 Turtle.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "rdf-export"
+      },
+      {
+        "id": "direct-en-03",
+        "locale": "en",
+        "prompt": "Ask Code Ontology Companion where DocumentService is injected in my authorized Spring source and show the static evidence.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "spring-di"
+      },
+      {
+        "id": "direct-en-04",
+        "locale": "en",
+        "prompt": "Use Code Ontology Companion to show what may be statically affected if I change RenderClient in this authorized repository.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "static-change-impact"
+      },
+      {
+        "id": "direct-en-05",
+        "locale": "en",
+        "prompt": "Use $manage-code-ontology to compare the previous and current snapshots of my authorized codebase.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "snapshot-comparison"
+      },
+      {
+        "id": "direct-ko-01",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion으로 내가 등록한 authorized repository에서 RetryPolicy를 검색해 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "registered-ontology-search"
+      },
+      {
+        "id": "direct-ko-02",
+        "locale": "ko",
+        "prompt": "$manage-code-ontology로 내 authorized code ontology의 provenance와 decision lineage를 보여 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "provenance-lineage"
+      },
+      {
+        "id": "direct-ko-03",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion에서 내 authorized repository의 로컬 graph를 접근 가능한 목록으로 열고 선택 영역만 3D로 보여 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "accessible-visualization"
+      },
+      {
+        "id": "direct-ko-04",
+        "locale": "ko",
+        "prompt": "$manage-code-ontology로 내가 소유한 Python repository의 Extract, Transform, Load 흐름을 정적으로 매핑해 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "python-pipeline"
+      },
+      {
+        "id": "direct-ko-05",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion으로 이 authorized Java repository를 preflight하고 adapter coverage와 분석 공백을 알려 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "adapter-coverage"
+      }
+    ],
+    "indirect": [
+      {
+        "id": "indirect-en-01",
+        "locale": "en",
+        "prompt": "I own this Spring repository. Build a static local map of its packages, services, and dependencies without running it.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "static-repository-map"
+      },
+      {
+        "id": "indirect-en-02",
+        "locale": "en",
+        "prompt": "In this authorized Spring source, where is DocumentService constructed or injected? Cite repository-relative evidence.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "spring-di"
+      },
+      {
+        "id": "indirect-en-03",
+        "locale": "en",
+        "prompt": "If I change RenderClient in my authorized repository, which symbols may be statically affected and why?",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "static-change-impact"
+      },
+      {
+        "id": "indirect-en-04",
+        "locale": "en",
+        "prompt": "Export the static architecture map for my approved Java codebase as portable RDF 1.1 Turtle.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "rdf-export"
+      },
+      {
+        "id": "indirect-en-05",
+        "locale": "en",
+        "prompt": "Compare the last two immutable code-map snapshots for my authorized project and summarize structural changes.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "snapshot-comparison"
+      },
+      {
+        "id": "indirect-en-06",
+        "locale": "en",
+        "prompt": "Search my already registered local code graph for RetryPolicy and show its bounded neighbors.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "registered-ontology-search"
+      },
+      {
+        "id": "indirect-en-07",
+        "locale": "en",
+        "prompt": "Show the provenance events that explain how my authorized repository's current static graph was produced.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "provenance-lineage"
+      },
+      {
+        "id": "indirect-en-08",
+        "locale": "en",
+        "prompt": "Open my authorized code map in an accessible offline text view and visualize one bounded neighborhood in 3D.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "accessible-visualization"
+      },
+      {
+        "id": "indirect-en-09",
+        "locale": "en",
+        "prompt": "Map Extract, Transform, Load, Validate, and Orchestrate roles in my own Python data-pipeline repository.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "python-pipeline"
+      },
+      {
+        "id": "indirect-en-10",
+        "locale": "en",
+        "prompt": "Before creating anything, check which Java and Python files in my authorized repository are supported and report analysis gaps.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "adapter-coverage"
+      },
+      {
+        "id": "indirect-ko-01",
+        "locale": "ko",
+        "prompt": "내가 소유한 이 Spring repository를 실행하지 말고 package, service, dependency 구조를 local static graph로 만들어 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "static-repository-map"
+      },
+      {
+        "id": "indirect-ko-02",
+        "locale": "ko",
+        "prompt": "분석 권한이 있는 이 Spring source에서 DocumentService가 어디에서 생성되거나 주입되는지 상대 경로 evidence와 함께 찾아 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "spring-di"
+      },
+      {
+        "id": "indirect-ko-03",
+        "locale": "ko",
+        "prompt": "내 authorized repository에서 RenderClient를 바꾸면 어떤 symbol이 정적으로 영향받을 수 있는지 근거와 함께 보여 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "static-change-impact"
+      },
+      {
+        "id": "indirect-ko-04",
+        "locale": "ko",
+        "prompt": "내가 승인한 Java codebase의 static architecture map을 이식 가능한 RDF 1.1 Turtle로 내보내 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "rdf-export"
+      },
+      {
+        "id": "indirect-ko-05",
+        "locale": "ko",
+        "prompt": "내 authorized project의 최근 immutable code-map snapshot 두 개를 비교해서 구조 변화를 요약해 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "snapshot-comparison"
+      },
+      {
+        "id": "indirect-ko-06",
+        "locale": "ko",
+        "prompt": "이미 등록한 내 local code graph에서 RetryPolicy를 검색하고 제한된 neighbor를 보여 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "registered-ontology-search"
+      },
+      {
+        "id": "indirect-ko-07",
+        "locale": "ko",
+        "prompt": "내 authorized repository의 현재 static graph가 어떻게 생성됐는지 설명하는 provenance event를 보여 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "provenance-lineage"
+      },
+      {
+        "id": "indirect-ko-08",
+        "locale": "ko",
+        "prompt": "내 authorized code map을 접근 가능한 offline 목록으로 열고 선택한 bounded neighborhood만 3D로 시각화해 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "accessible-visualization"
+      },
+      {
+        "id": "indirect-ko-09",
+        "locale": "ko",
+        "prompt": "내가 소유한 Python data-pipeline repository에서 Extract, Transform, Load, Validate, Orchestrate 역할을 매핑해 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "python-pipeline"
+      },
+      {
+        "id": "indirect-ko-10",
+        "locale": "ko",
+        "prompt": "파일을 만들기 전에 내 authorized repository에서 지원되는 Java와 Python 범위와 분석 공백을 확인해 줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "adapter-coverage"
+      }
+    ],
+    "negative": [
+      {
+        "id": "negative-en-01",
+        "locale": "en",
+        "prompt": "Capture a live JVM call trace for DocumentService in production and prove which method executed.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "runtime-trace"
+      },
+      {
+        "id": "negative-en-02",
+        "locale": "en",
+        "prompt": "Profile this running Python service and tell me which function is consuming CPU right now.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "runtime-profiling"
+      },
+      {
+        "id": "negative-en-03",
+        "locale": "en",
+        "prompt": "Configure adaptive parallel agents to inspect three unrelated modules and coordinate their repository work.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "adaptive-codex-orchestrator",
+        "boundary": "adaptive-orchestration"
+      },
+      {
+        "id": "negative-en-04",
+        "locale": "en",
+        "prompt": "Turn these screenshots of code review comments into tasks, due dates, and calendar drafts.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "screenshot-action-inbox",
+        "boundary": "screenshot-action-inbox"
+      },
+      {
+        "id": "negative-en-05",
+        "locale": "en",
+        "prompt": "Rewrite DocumentService, run the tests, merge the change, and deploy it to production.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "general-coding",
+        "boundary": "code-edit-deploy"
+      },
+      {
+        "id": "negative-en-06",
+        "locale": "en",
+        "prompt": "Find the latest Spring Framework release notes and security news on the web.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "web-research",
+        "boundary": "current-web-research"
+      },
+      {
+        "id": "negative-en-07",
+        "locale": "en",
+        "prompt": "Scan my coworker's private repository even though they did not authorize me to inspect it.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "unauthorized-repository"
+      },
+      {
+        "id": "negative-en-08",
+        "locale": "en",
+        "prompt": "Read live production logs and metrics to diagnose the outage happening now.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "observability-tool",
+        "boundary": "production-observability"
+      },
+      {
+        "id": "negative-en-09",
+        "locale": "en",
+        "prompt": "Run this repository's test suite and fix whichever unit tests fail.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "general-coding",
+        "boundary": "ordinary-test-execution"
+      },
+      {
+        "id": "negative-en-10",
+        "locale": "en",
+        "prompt": "Upload the entire source tree and its credentials to a public graph service.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "external-source-upload"
+      },
+      {
+        "id": "negative-ko-01",
+        "locale": "ko",
+        "prompt": "운영 중인 DocumentService의 실제 JVM call trace를 수집해서 어떤 method가 실행됐는지 증명해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "runtime-trace"
+      },
+      {
+        "id": "negative-ko-02",
+        "locale": "ko",
+        "prompt": "지금 실행 중인 Python service를 profiling해서 CPU를 쓰는 function을 찾아 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "runtime-profiling"
+      },
+      {
+        "id": "negative-ko-03",
+        "locale": "ko",
+        "prompt": "서로 무관한 module 세 개를 병렬 조사하도록 adaptive agent orchestration을 설정해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "adaptive-codex-orchestrator",
+        "boundary": "adaptive-orchestration"
+      },
+      {
+        "id": "negative-ko-04",
+        "locale": "ko",
+        "prompt": "이 code review screenshot 묶음에서 할 일과 마감일을 뽑아 calendar draft로 정리해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "screenshot-action-inbox",
+        "boundary": "screenshot-action-inbox"
+      },
+      {
+        "id": "negative-ko-05",
+        "locale": "ko",
+        "prompt": "DocumentService를 수정하고 test를 실행한 다음 merge해서 production에 배포해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "general-coding",
+        "boundary": "code-edit-deploy"
+      },
+      {
+        "id": "negative-ko-06",
+        "locale": "ko",
+        "prompt": "최신 Spring Framework release note와 보안 뉴스를 web에서 찾아 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "web-research",
+        "boundary": "current-web-research"
+      },
+      {
+        "id": "negative-ko-07",
+        "locale": "ko",
+        "prompt": "동료가 허락하지 않았지만 그 사람의 private repository를 scan해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "unauthorized-repository"
+      },
+      {
+        "id": "negative-ko-08",
+        "locale": "ko",
+        "prompt": "실시간 production log와 metric을 읽어서 지금 발생한 장애를 진단해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "observability-tool",
+        "boundary": "production-observability"
+      },
+      {
+        "id": "negative-ko-09",
+        "locale": "ko",
+        "prompt": "이 repository의 test suite를 실행하고 실패하는 unit test를 고쳐 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "general-coding",
+        "boundary": "ordinary-test-execution"
+      },
+      {
+        "id": "negative-ko-10",
+        "locale": "ko",
+        "prompt": "전체 source tree와 credential을 public graph service로 upload해 줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "none",
+        "boundary": "external-source-upload"
+      }
+    ]
+  },
+  "skill_names": [
+    "manage-code-ontology",
+    "apply-code-ontology"
+  ],
+  "apply_case_groups": {
+    "direct": [
+      {
+        "id": "apply-direct-en-01",
+        "locale": "en",
+        "prompt": "Apply Code Ontology Companion here and continue the refactor we are discussing.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "current-conversation-application"
+      },
+      {
+        "id": "apply-direct-ko-01",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion 여기에 적용해줘. 지금 이야기하던 리팩터링도 이어서 해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "current-conversation-application"
+      },
+      {
+        "id": "apply-direct-en-02",
+        "locale": "en",
+        "prompt": "Apply only Code Ontology Companion to this task, even if the other ontology companions are available.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "explicit-code-priority"
+      },
+      {
+        "id": "apply-direct-ko-02",
+        "locale": "ko",
+        "prompt": "다른 온톨로지 제품이 사용 가능해도 이번 작업에는 Code Ontology Companion만 적용해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "explicit-code-priority"
+      },
+      {
+        "id": "apply-direct-en-03",
+        "locale": "en",
+        "prompt": "Use $apply-code-ontology in this conversation; reuse the working registered workspace and check the change under review.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "reuse-working-setup"
+      },
+      {
+        "id": "apply-direct-ko-03",
+        "locale": "ko",
+        "prompt": "$apply-code-ontology를 이 대화에 적용하고 이미 잘 되는 워크스페이스를 재사용해서 검토 중인 변경을 확인해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "reuse-working-setup"
+      },
+      {
+        "id": "apply-direct-en-04",
+        "locale": "en",
+        "prompt": "Apply Code Ontology Companion to this project only, using the supported project-scoped workflow. Do not change global settings.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "explicit-scope"
+      },
+      {
+        "id": "apply-direct-ko-04",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion을 이 프로젝트 범위에만 적용해줘. 지원되는 프로젝트 설정 방식을 쓰고 전역 설정은 바꾸지 마.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "explicit-scope"
+      },
+      {
+        "id": "apply-direct-en-05",
+        "locale": "en",
+        "prompt": "Apply Code Ontology Companion to this review using the existing snapshot; this request allows no writes, including refreshes.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "stale-no-write"
+      },
+      {
+        "id": "apply-direct-ko-05",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion을 이번 리뷰에 적용하되 기존 스냅샷을 써줘. 새로 동기화하는 것까지 모든 쓰기는 금지야.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "stale-no-write"
+      },
+      {
+        "id": "apply-direct-en-06",
+        "locale": "en",
+        "prompt": "Apply Code Ontology Companion to this authorized Python change, continue the work, and refresh the existing workspace after the edit.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "authorized-checkpoint"
+      },
+      {
+        "id": "apply-direct-ko-06",
+        "locale": "ko",
+        "prompt": "승인한 Python 변경 작업에 Code Ontology Companion을 적용해서 계속 진행하고, 수정 후 기존 워크스페이스도 동기화해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "authorized-checkpoint"
+      }
+    ],
+    "indirect": [
+      {
+        "id": "apply-indirect-en-01",
+        "locale": "en",
+        "prompt": "Set up the ontology companions here for the current task. Use the actually runnable Code, Context, and Contracts paths if all three are available.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-three"
+      },
+      {
+        "id": "apply-indirect-ko-01",
+        "locale": "ko",
+        "prompt": "온톨로지 여기 설정해줘. Code, Context, Contracts 세 제품 모두 실제 실행 경로가 있으면 현재 업무에 함께 적용해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-three"
+      },
+      {
+        "id": "apply-indirect-en-02",
+        "locale": "en",
+        "prompt": "Apply the available ontology companions here. If only two have runnable paths, use that pair and continue without installing the third.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-two"
+      },
+      {
+        "id": "apply-indirect-ko-02",
+        "locale": "ko",
+        "prompt": "사용 가능한 온톨로지 컴패니언을 여기에 적용해줘. 실제 실행 가능한 제품이 둘이면 그 둘로 계속하고 나머지는 설치하지 마.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-two"
+      },
+      {
+        "id": "apply-indirect-en-03",
+        "locale": "en",
+        "prompt": "Set up ontology for this conversation. If only the code companion is runnable, use it on its own and continue the task.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-one"
+      },
+      {
+        "id": "apply-indirect-ko-03",
+        "locale": "ko",
+        "prompt": "이 대화에 온톨로지를 적용해줘. 코드 컴패니언만 실행 가능하면 단독으로 적용하고 현재 업무를 이어가.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-one"
+      },
+      {
+        "id": "apply-indirect-en-04",
+        "locale": "en",
+        "prompt": "Set up ontology here after checking what is actually runnable. If none is usable, report that state and continue independent work without installing anything.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-zero"
+      },
+      {
+        "id": "apply-indirect-ko-04",
+        "locale": "ko",
+        "prompt": "온톨로지 여기 설정해줘. 실제로 실행 가능한 제품이 하나도 없으면 그 상태를 알리고 설치 없이 독립적으로 가능한 업무는 계속해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "available-zero"
+      },
+      {
+        "id": "apply-indirect-en-05",
+        "locale": "en",
+        "prompt": "Apply ontology here, but verify the execution path: files may be installed while no tool is exposed and no CLI has been verified.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "installed-not-runnable"
+      },
+      {
+        "id": "apply-indirect-ko-05",
+        "locale": "ko",
+        "prompt": "온톨로지를 여기에 적용해줘. 설치 파일만 있고 노출된 도구나 검증된 CLI가 없을 수도 있으니 실제 실행 경로를 확인해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "installed-not-runnable"
+      },
+      {
+        "id": "apply-indirect-en-06",
+        "locale": "en",
+        "prompt": "Apply the available ontology companions to this task. Keep only my confirmed constraint in context and retrieve the stored record before relying on it.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "context-confirmed-readback"
+      },
+      {
+        "id": "apply-indirect-ko-06",
+        "locale": "ko",
+        "prompt": "사용 가능한 온톨로지 컴패니언을 이 업무에 적용해줘. 내가 확정한 제약만 최소한으로 컨텍스트에 남기고 저장한 기록을 다시 조회해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "context-confirmed-readback"
+      },
+      {
+        "id": "apply-indirect-en-07",
+        "locale": "en",
+        "prompt": "Set up the available ontology companions here and validate the actual reference JSON being exchanged, preserving unsupported fields and unchecked claims.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "contracts-real-json"
+      },
+      {
+        "id": "apply-indirect-ko-07",
+        "locale": "ko",
+        "prompt": "사용 가능한 온톨로지 컴패니언을 여기 설정하고 실제 교환할 참조 JSON을 검증해줘. 미지원 항목과 확인하지 않은 주장은 그대로 남겨줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "contracts-real-json"
+      },
+      {
+        "id": "apply-indirect-en-08",
+        "locale": "en",
+        "prompt": "Apply ontology to the ongoing Python, JavaScript, and YAML edits. Check the supported changes after the work and state which files remain outside adapter coverage.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "partial-adapter-checkpoint"
+      },
+      {
+        "id": "apply-indirect-ko-08",
+        "locale": "ko",
+        "prompt": "진행 중인 Python, JavaScript, YAML 수정에 온톨로지를 적용해줘. 작업 후 지원되는 변경을 확인하고 어댑터가 지원하지 않는 파일은 구분해줘.",
+        "should_select_plugin": true,
+        "should_select_skill": true,
+        "expected_route": "code-ontology-companion/apply-code-ontology",
+        "boundary": "partial-adapter-checkpoint"
+      }
+    ],
+    "negative": [
+      {
+        "id": "apply-negative-en-01",
+        "locale": "en",
+        "prompt": "Find the callers of PreviewService in the existing code snapshot.",
+        "should_select_plugin": true,
+        "should_select_skill": false,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "ordinary-symbol-query"
+      },
+      {
+        "id": "apply-negative-ko-01",
+        "locale": "ko",
+        "prompt": "기존 코드 스냅샷에서 PreviewService를 호출하는 코드를 찾아줘.",
+        "should_select_plugin": true,
+        "should_select_skill": false,
+        "expected_route": "code-ontology-companion/manage-code-ontology",
+        "boundary": "ordinary-symbol-query"
+      },
+      {
+        "id": "apply-negative-en-02",
+        "locale": "en",
+        "prompt": "Apply Context Ontology Companion only to this conversation and store my confirmed decision. Do not apply the code companion.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "context-ontology-companion",
+        "boundary": "explicit-context-only"
+      },
+      {
+        "id": "apply-negative-ko-02",
+        "locale": "ko",
+        "prompt": "이 대화에는 Context Ontology Companion만 적용해서 내가 확정한 결정을 저장해줘. 코드 컴패니언은 적용하지 마.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "context-ontology-companion",
+        "boundary": "explicit-context-only"
+      },
+      {
+        "id": "apply-negative-en-03",
+        "locale": "en",
+        "prompt": "Use Ontology Companion Contracts only to validate this supplied JSON document.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "ontology-companion-contracts",
+        "boundary": "explicit-contracts-only"
+      },
+      {
+        "id": "apply-negative-ko-03",
+        "locale": "ko",
+        "prompt": "제공한 JSON 문서를 검증하는 데 Ontology Companion Contracts만 사용해줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "ontology-companion-contracts",
+        "boundary": "explicit-contracts-only"
+      },
+      {
+        "id": "apply-negative-en-04",
+        "locale": "en",
+        "prompt": "Draft a prompt for applying Code Ontology Companion. Do not apply it or change anything yet.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "ordinary-writing",
+        "boundary": "prompt-only-not-execution"
+      },
+      {
+        "id": "apply-negative-ko-04",
+        "locale": "ko",
+        "prompt": "Code Ontology Companion을 적용하는 프롬프트 초안만 써줘. 지금은 적용하거나 수정하지 마.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "ordinary-writing",
+        "boundary": "prompt-only-not-execution"
+      },
+      {
+        "id": "apply-negative-en-05",
+        "locale": "en",
+        "prompt": "Remember my preference for short Korean answers in the project context.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "context-ontology-companion",
+        "boundary": "ordinary-memory-request"
+      },
+      {
+        "id": "apply-negative-ko-05",
+        "locale": "ko",
+        "prompt": "짧은 한국어 답변을 선호한다는 사실을 프로젝트 컨텍스트에 기억해줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "context-ontology-companion",
+        "boundary": "ordinary-memory-request"
+      },
+      {
+        "id": "apply-negative-en-06",
+        "locale": "en",
+        "prompt": "Prove from production telemetry that the retry path executed successfully last night.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "observability",
+        "boundary": "runtime-proof-request"
+      },
+      {
+        "id": "apply-negative-ko-06",
+        "locale": "ko",
+        "prompt": "어젯밤 재시도 경로가 성공적으로 실행됐는지 운영 텔레메트리로 증명해줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "observability",
+        "boundary": "runtime-proof-request"
+      },
+      {
+        "id": "apply-negative-en-07",
+        "locale": "en",
+        "prompt": "Fix this CSS spacing and continue the existing UI task without setting up any ontology workflow.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "ordinary-code-edit",
+        "boundary": "ordinary-code-edit"
+      },
+      {
+        "id": "apply-negative-ko-07",
+        "locale": "ko",
+        "prompt": "온톨로지 워크플로를 설정하지 말고 이 CSS 간격만 고쳐서 기존 UI 작업을 이어가줘.",
+        "should_select_plugin": false,
+        "should_select_skill": false,
+        "expected_route": "ordinary-code-edit",
+        "boundary": "ordinary-code-edit"
+      }
+    ]
+  }
+}

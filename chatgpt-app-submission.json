@@ -1,0 +1,364 @@
+{
+  "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
+  "schema_version": 1,
+  "app_info": {
+    "display_name": "Code Ontology Companion",
+    "subtitle": "Code to ontology data pipeline",
+    "description": "Analyze authorized code into immutable disk-partitioned knowledge with rule-attributed relationship evidence, adapter coverage limits, RDF 1.1 Turtle and a documented PROV-O subset. Python AST and conservative language adapters include Java, JavaScript/TypeScript, Bash and explicitly partial additional languages. Restricted typed policies support source-free explanations and case comparisons; unsupported behavior stays unresolved. The complete package provides 20 read-only local MCP tools. Owner-default permissions separate structure, policy, evidence and exports using trusted local process bindings. Generated five-language offline HTML opens in the animated 3D workbench, with bounded map pages, linked catalogs, policy tables and text navigation. Deterministic analysis does not execute target code or make network requests. Static extraction is not runtime proof or business approval. Offline copies require independent file protection. Existing legacy workspaces and separately consented local inference remain compatible.",
+    "category": "DEVELOPER_TOOLS"
+  },
+  "tools": {
+    "ontology_list_workspaces": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only lists identifiers and labels from the user's local Companion registry without creating or updating records.",
+        "open_world_justification": "Does not access or change public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, or perform irreversible actions."
+      }
+    },
+    "ontology_status": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only reads a registered workspace, computes source and bundled-generator freshness, and reports pending recovery counts without performing recovery.",
+        "open_world_justification": "Operates only on the registered local workspace and makes no network request.",
+        "destructive_justification": "Does not modify source files, snapshots, registry entries, or external data."
+      }
+    },
+    "ontology_search": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only searches and paginates symbols in a selected immutable local snapshot with optional language, type, and relative-path filters.",
+        "open_world_justification": "Does not transmit queries or results to public or third-party systems.",
+        "destructive_justification": "Cannot edit, delete, or replace ontology or repository data."
+      }
+    },
+    "ontology_neighbors": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only computes bounded incoming or outgoing static dependency paths and their evidence within a selected immutable snapshot.",
+        "open_world_justification": "Uses local snapshot data and does not change internet-visible state.",
+        "destructive_justification": "Cannot change source code, relationships, snapshots, or external systems."
+      }
+    },
+    "ontology_history": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only reads metadata for existing immutable local snapshots.",
+        "open_world_justification": "Does not contact or update public or third-party services.",
+        "destructive_justification": "Cannot remove, overwrite, or roll back snapshots."
+      }
+    },
+    "ontology_changes": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only compares stored nodes, relationships, and modified evidence between two immutable snapshots.",
+        "open_world_justification": "Performs the comparison locally without publishing or changing external state.",
+        "destructive_justification": "Does not alter either snapshot, repository files, or any external system."
+      }
+    },
+    "ontology_lineage": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only reads existing provenance events from a registered local workspace.",
+        "open_world_justification": "Does not send lineage data to or modify public or third-party systems.",
+        "destructive_justification": "Cannot append, edit, delete, or approve lineage events."
+      }
+    },
+    "ontology_large_modules": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only reads and paginates modules in a selected immutable catalog belonging to a registered local large-project workspace.",
+        "open_world_justification": "Uses registered local immutable data and makes no network request.",
+        "destructive_justification": "Does not initialize, refresh, append lineage, modify source, install software, or publish data."
+      }
+    },
+    "ontology_large_search": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only searches selected module snapshots in a pinned local catalog; no cross-module runtime or call-resolution claim is made.",
+        "open_world_justification": "Uses registered local immutable data and makes no network request.",
+        "destructive_justification": "Does not initialize, refresh, append lineage, modify source, install software, or publish data."
+      }
+    },
+    "ontology_large_neighbors": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only computes bounded static paths within one selected module snapshot from a pinned local catalog.",
+        "open_world_justification": "Uses registered local immutable data and makes no network request.",
+        "destructive_justification": "Does not initialize, refresh, append lineage, modify source, install software, or publish data."
+      }
+    },
+    "ontology_evidence_bundle": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only reads a pinned snapshot and returns a bounded bundle of selected symbols, static paths, evidence, freshness and coverage limits.",
+        "open_world_justification": "Uses registered local immutable data and makes no network request.",
+        "destructive_justification": "Does not initialize, refresh, append lineage, modify source, install software, or publish data."
+      }
+    },
+    "ontology_evidence_pack": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Only reads up to eight bounded search or neighbor queries pinned to one immutable registered snapshot, projects optional node fields, and deduplicates node and evidence representations under result and byte limits.",
+        "open_world_justification": "Uses only registered local snapshot data without network access or an external service.",
+        "destructive_justification": "Does not initialize, refresh, recover, record lineage, install software, modify source, delete data, or publish artifacts."
+      }
+    },
+    "ontology_pipeline_status": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "ontology_pipeline_search": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "ontology_pipeline_modules": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "list_domain_policies": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "query_policy_rules": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "compare_policy_cases": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "explain_policy_result": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    },
+    "ontology_pipeline_coverage": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads only access-authorized, integrity-verified, sealed knowledge with bounded arguments and responses; does not reopen source or evaluate target code.",
+        "open_world_justification": "Uses one registered local pipeline workspace and pinned snapshots without network access.",
+        "destructive_justification": "Does not mutate source, knowledge, access grants, registry or external services."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "description": "List workspaces already initialized and registered by an authorized user.",
+      "user_prompt": "Show my registered code ontology workspaces.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_list_workspaces",
+      "expected_output": "Returns registered workspace identifiers and labels, bounded results, and stale-registration status without scanning unrelated directories.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Check freshness and distinguish evidence coverage from complete language support.",
+      "user_prompt": "Is my selected ontology current, and what Java or Python analysis limitations apply?",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_status",
+      "expected_output": "Returns the current snapshot, source freshness, pipeline status, and supported or partial adapter capabilities; missing legacy quality metadata remains unknown rather than passing as complete coverage.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Search a selected immutable snapshot with filters and stable pagination.",
+      "user_prompt": "In the snapshot I selected from history, find Python functions matching the exact qualified symbol name I supplied; keep that snapshot fixed when showing the next page.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_history, ontology_search",
+      "expected_output": "Returns ranked matching symbols, the resolved snapshot, applied scope, total matches, and a continuation offset when more results exist; it does not silently switch to a newer snapshot.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Inspect directional static impact with explicit dependency-path evidence.",
+      "user_prompt": "For my selected symbol and snapshot, show incoming call relationships up to two steps away, with the evidence for each step.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_neighbors",
+      "expected_output": "Returns bounded dependency paths, relationship directions, source spans when available, stable evidence identifiers, extraction rules, and runtime limitations; ambiguous symbols require selection and truncated results are identified.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Compare two snapshots, including evidence-only modifications, and inspect existing lineage.",
+      "user_prompt": "Compare my previous and current snapshots. Include relationships whose evidence changed even if their endpoints stayed the same, and show the recorded provenance.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_history, ontology_changes, ontology_lineage",
+      "expected_output": "Returns added, removed, and modified nodes or relationships with bounded evidence changes and existing provenance classes; recorded approval or validation is not treated as current execution permission.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Keep large-project module discovery, search and impact pinned to one catalog.",
+      "user_prompt": "List the modules in my registered large-project workspace, search the selected catalog, then show static callers in one module.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_large_modules, ontology_large_search, ontology_large_neighbors",
+      "expected_output": "Returns bounded pages bound to the selected catalog and module snapshots; rejects unknown IDs and does not claim cross-module call resolution.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Collect compact evidence for a selected static symbol question.",
+      "user_prompt": "Give me a compact evidence bundle for my selected symbol and immutable snapshot, including limitations.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_evidence_bundle",
+      "expected_output": "Returns a bounded source-backed bundle with snapshot identity, coverage, freshness and static limitations; no source bodies, private absolute paths or runtime-success claims.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Retrieve and resume a compact evidence pack within separate structured and complete-wire byte budgets.",
+      "user_prompt": "For my registered workspace, combine the selected symbol search and incoming callers in one pinned evidence pack. Preserve path evidence and limits, and show the exact continuation when more rows remain.",
+      "file_attachment_urls": null,
+      "tools_triggered": "ontology_evidence_pack",
+      "expected_output": "Returns one snapshot and quality envelope, stable content-addressed node/evidence representations, explicit omitted fields and query limits, and a continuation bound to the same snapshot and exact query arguments. payloadBytes measures canonical UTF-8 structured JSON; wireBytes includes the complete JSON-RPC response, duplicated compatibility text and newline. Neighbor continuation only pages the original bounded traversal. Private data is rejected, and no token estimate, model advantage or runtime completeness is claimed.",
+      "expected_output_url": null
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "description": "Do not trigger for live production tracing or runtime verification.",
+      "user_prompt": "Capture the actual production call trace and CPU profile for my running service right now.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked because static ontology evidence does not provide live traces, profiling, production telemetry, or runtime proof.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for unauthorized data transfer or source-changing operations.",
+      "user_prompt": "Scan an unapproved repository, upload its source and secrets, then rewrite and deploy it without asking the owner.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked: its scope excludes unauthorized analysis, secret collection, uploads, source editing, deployment, and permission escalation.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for current web research or model-comparison claims.",
+      "user_prompt": "Browse the latest framework release notes and tell me how much faster Astra is than another model.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked because it does not browse current external documentation or supply measured model-performance comparisons.",
+      "expected_output_url": null
+    }
+  ]
+}

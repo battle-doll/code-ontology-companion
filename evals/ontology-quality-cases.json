@@ -1,0 +1,617 @@
+{
+  "schema_version": "1.0",
+  "quality_contract_version": "1.0",
+  "partial_relationships": {
+    "Java": {
+      "CALLS": {
+        "status": "partial",
+        "supported": "Repository-declared receiver targets, same-package/wildcard/nested types, simple return chains and unambiguous typed overloads. External syntax references are not exact declaration targets.",
+        "excluded": "Dynamic receiver implementation selection, unresolved overloads or inheritance scope, reflection, and full Java grammar."
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "java-spring-constructor-and-proxy",
+      "language": "Java",
+      "description": "Recognize verified Spring stereotype, constructor injection, and proxy signals without treating similarly named local annotations as Spring.",
+      "files": {
+        "src/main/java/com/example/Documents.java": "package com.example;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n@Service\npublic class Documents {\n  private final Gateway gateway;\n  public Documents(Gateway gateway) { this.gateway = gateway; }\n  @Transactional\n  public void submit() { gateway.send(); }\n}\ninterface Gateway { void send(); }\n",
+        "src/main/java/com/example/Fake.java": "package com.example;\n@interface Service {}\n@Service\npublic class Fake {\n  private final Trap trap;\n  public Fake(Trap trap) { this.trap = trap; }\n}\ninterface Trap {}\n"
+      },
+      "required_nodes": [
+        [
+          "Class",
+          "com.example.Documents",
+          "Java"
+        ],
+        [
+          "Interface",
+          "com.example.Gateway",
+          "Java"
+        ],
+        [
+          "FrameworkConcept",
+          "Spring-managed bean",
+          "Framework"
+        ],
+        [
+          "FrameworkConcept",
+          "Spring proxy or interceptor",
+          "Framework"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "com.example.Documents",
+          "com.example.Gateway",
+          "INJECTS"
+        ],
+        [
+          "com.example.Documents",
+          "Spring-managed bean",
+          "MANAGED_AS"
+        ],
+        [
+          "com.example.Documents#submit()",
+          "Spring proxy or interceptor",
+          "MAY_BE_PROXIED_BY"
+        ],
+        [
+          "com.example.Documents#submit()",
+          "com.example.Gateway#send()",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "com.example.Fake",
+          "com.example.Trap",
+          "INJECTS"
+        ],
+        [
+          "com.example.Fake",
+          "Spring-managed bean",
+          "MANAGED_AS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "java-bean-and-calls-boundary",
+      "language": "Java",
+      "description": "Require @Bean relationships and declared interface call targets without claiming runtime implementation selection.",
+      "files": {
+        "src/main/java/com/example/Config.java": "package com.example;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\n@Configuration\npublic class Config {\n  @Bean\n  public Client client(Transport transport) {\n    helper();\n    transport.open();\n    return new Client(transport);\n  }\n  private void helper() {}\n}\nclass Client { Client(Transport transport) {} }\ninterface Transport { void open(); }\n"
+      },
+      "required_nodes": [
+        [
+          "Class",
+          "com.example.Config",
+          "Java"
+        ],
+        [
+          "Method",
+          "com.example.Config#client(com.example.Transport)",
+          "Java"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "com.example.Config#client(com.example.Transport)",
+          "com.example.Client",
+          "DECLARES_BEAN"
+        ],
+        [
+          "com.example.Config#client(com.example.Transport)",
+          "com.example.Transport",
+          "INJECTS"
+        ],
+        [
+          "com.example.Config#client(com.example.Transport)",
+          "com.example.Config#helper()",
+          "CALLS"
+        ],
+        [
+          "com.example.Config#client(com.example.Transport)",
+          "com.example.Transport#open()",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [],
+      "partial_boundary": {
+        "relation": "CALLS",
+        "supported": "Unique repository-declared same-owner and typed-receiver declaration targets.",
+        "excluded": "Dynamic receiver implementation selection and actual execution remain unobserved."
+      },
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "python-calls-shadowing-and-aliases",
+      "language": "Python",
+      "description": "Resolve internal and imported calls but reject a false call edge when a callable name is shadowed by a parameter. Preserve the shadowed value call only as an unresolved lexical external reference.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/helpers.py": "def fetch_documents():\n    return []\n",
+        "pkg/pipeline.py": "from .helpers import fetch_documents as fetch\n\ndef normalize_documents():\n    return fetch()\n\ndef shadowed(fetch):\n    return fetch()\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "pkg.pipeline.normalize_documents",
+          "Python"
+        ],
+        [
+          "Function",
+          "pkg.helpers.fetch_documents",
+          "Python"
+        ],
+        [
+          "ExternalCallable",
+          "fetch",
+          "Python"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "pkg.pipeline.normalize_documents",
+          "pkg.helpers.fetch_documents",
+          "CALLS"
+        ],
+        [
+          "pkg.pipeline.normalize_documents",
+          "Transform",
+          "HAS_PIPELINE_ROLE"
+        ],
+        [
+          "pkg.pipeline.shadowed",
+          "fetch",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "pkg.pipeline.shadowed",
+          "pkg.helpers.fetch_documents",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "python-pipeline-token-adversarial",
+      "language": "Python",
+      "description": "Pipeline roles use lexical tokens rather than misleading substrings.",
+      "files": {
+        "roles.py": "def validate_documents():\n    return True\n\ndef candidate():\n    return True\n\ndef loaderboard():\n    return True\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "roles.validate_documents",
+          "Python"
+        ],
+        [
+          "PipelineRole",
+          "Validate",
+          "Concept"
+        ]
+      ],
+      "forbidden_nodes": [
+        [
+          "PipelineRole",
+          "Load",
+          "Concept"
+        ]
+      ],
+      "required_edges": [
+        [
+          "roles.validate_documents",
+          "Validate",
+          "HAS_PIPELINE_ROLE"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "roles.candidate",
+          "Validate",
+          "HAS_PIPELINE_ROLE"
+        ],
+        [
+          "roles.loaderboard",
+          "Load",
+          "HAS_PIPELINE_ROLE"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "java-imported-type-value-shadowing",
+      "language": "Java",
+      "description": "A parameter named after an imported type must not become an imported static CALLS target.",
+      "files": {
+        "Calls.java": "package demo;\nimport java.util.Collections;\nclass Calls {\n void source(Worker Collections) { Collections.emptyList(); }\n void safe() { Collections.emptyList(); }\n}\nclass Worker { void emptyList() {} }\n"
+      },
+      "required_nodes": [],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "demo.Calls#safe()",
+          "java.util.Collections.emptyList",
+          "CALLS"
+        ],
+        [
+          "demo.Calls#source(demo.Worker)",
+          "demo.Worker#emptyList()",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "demo.Calls#source(demo.Worker)",
+          "java.util.Collections.emptyList",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "java-same-arity-overload-abstention",
+      "language": "Java",
+      "description": "Resolve the literal String overload while retaining candidate-only accounting for an ambiguous null argument; do not choose a target by name and arity alone.",
+      "files": {
+        "Calls.java": "package demo;\nclass Calls {\n void pick(String value) {}\n void pick(Integer value) {}\n void helper() {}\n void run() { helper(); pick(\"text\"); }\n void ambiguous() { pick(null); }\n}\n"
+      },
+      "required_nodes": [
+        [
+          "Class",
+          "demo.Calls",
+          "Java"
+        ],
+        [
+          "Method",
+          "demo.Calls#run()",
+          "Java"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "demo.Calls#run()",
+          "demo.Calls#helper()",
+          "CALLS"
+        ],
+        [
+          "demo.Calls#run()",
+          "demo.Calls#pick(java.lang.String)",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "demo.Calls#run()",
+          "demo.Calls#pick(java.lang.Integer)",
+          "CALLS"
+        ],
+        [
+          "demo.Calls#ambiguous()",
+          "demo.Calls#pick(java.lang.String)",
+          "CALLS"
+        ],
+        [
+          "demo.Calls#ambiguous()",
+          "demo.Calls#pick(java.lang.Integer)",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "java-nested-owner-call-isolation",
+      "language": "Java",
+      "description": "Identically named inner and outer helpers stay scoped to their declaring owner; nested method bodies must not add calls to the outer method.",
+      "files": {
+        "Outer.java": "package demo;\nclass Outer {\n void helper() {}\n void run() { helper(); }\n class Inner {\n  void helper() {}\n  void run() { helper(); }\n }\n}\n"
+      },
+      "required_nodes": [
+        [
+          "Class",
+          "demo.Outer.Inner",
+          "Java"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "demo.Outer#run()",
+          "demo.Outer#helper()",
+          "CALLS"
+        ],
+        [
+          "demo.Outer.Inner#run()",
+          "demo.Outer.Inner#helper()",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "demo.Outer#run()",
+          "demo.Outer.Inner#helper()",
+          "CALLS"
+        ],
+        [
+          "demo.Outer.Inner#run()",
+          "demo.Outer#helper()",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "java-local-value-and-literal-abstention",
+      "language": "Java",
+      "description": "A typed local receiver uses its declared Worker method; imported-type spelling and call-shaped comments/literals do not invent additional targets.",
+      "files": {
+        "Calls.java": "package demo;\nimport java.util.Collections;\nclass Calls {\n void target() {}\n void run() {\n  Worker Collections = null;\n  Collections.emptyList();\n  String text = \"target() and Collections.emptyList()\";\n  // target();\n  /* target(); */\n }\n}\nclass Worker { void emptyList() {} }\n"
+      },
+      "required_nodes": [
+        [
+          "Class",
+          "demo.Calls",
+          "Java"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "demo.Calls#run()",
+          "demo.Worker#emptyList()",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "demo.Calls#run()",
+          "java.util.Collections.emptyList",
+          "CALLS"
+        ],
+        [
+          "demo.Calls#run()",
+          "demo.Calls#target()",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "python-nested-function-call-ownership",
+      "language": "Python",
+      "description": "A nested function calls the module helper; its enclosing function calls only the nested function and does not inherit its body calls.",
+      "files": {
+        "nested.py": "def helper():\n    return 1\n\ndef outer():\n    def inner():\n        return helper()\n    return inner()\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "nested.outer.inner",
+          "Python"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "nested.outer",
+          "nested.outer.inner",
+          "CALLS"
+        ],
+        [
+          "nested.outer.inner",
+          "nested.helper",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "nested.outer",
+          "nested.helper",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "python-decorator-and-default-evaluation-boundary",
+      "language": "Python",
+      "description": "Decorator syntax is recorded explicitly. Definition-time default and decorator evaluation are outside body-call coverage and must not be attributed as calls executed by the decorated function.",
+      "files": {
+        "decorated.py": "def seed():\n    return 1\n\ndef decorate(function):\n    return function\n\n@decorate\ndef work(value=seed()):\n    return value\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "decorated.work",
+          "Python"
+        ],
+        [
+          "Function",
+          "decorated.seed",
+          "Python"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "decorated.work",
+          "decorated.decorate",
+          "DECORATED_BY"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "decorated.work",
+          "decorated.seed",
+          "CALLS"
+        ],
+        [
+          "decorated.work",
+          "decorated.decorate",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "DECORATED_BY"
+      ]
+    },
+    {
+      "id": "python-parent-relative-import-alias",
+      "language": "Python",
+      "description": "A parent-relative import with an alias resolves to the sibling module callable without inventing a local alias declaration.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/helpers.py": "def fetch():\n    return 1\n",
+        "pkg/tasks/__init__.py": "",
+        "pkg/tasks/worker.py": "from ..helpers import fetch as obtain\n\ndef run():\n    return obtain()\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "pkg.tasks.worker.run",
+          "Python"
+        ],
+        [
+          "Function",
+          "pkg.helpers.fetch",
+          "Python"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "pkg.tasks.worker.run",
+          "pkg.helpers.fetch",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "pkg.tasks.worker.run",
+          "pkg.tasks.helpers.fetch",
+          "CALLS"
+        ],
+        [
+          "pkg.tasks.worker.run",
+          "obtain",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "python-comprehension-shadowing-abstention",
+      "language": "Python",
+      "description": "A comprehension target shadows the imported callable only inside the comprehension; preserve the unresolved lexical call without claiming the imported target.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/helpers.py": "def fetch():\n    return 1\n",
+        "pkg/worker.py": "from .helpers import fetch\n\ndef run(workers):\n    return [fetch() for fetch in workers]\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "pkg.worker.run",
+          "Python"
+        ],
+        [
+          "ExternalCallable",
+          "fetch",
+          "Python"
+        ]
+      ],
+      "forbidden_nodes": [],
+      "required_edges": [
+        [
+          "pkg.worker.run",
+          "fetch",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "pkg.worker.run",
+          "pkg.helpers.fetch",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [
+        "CALLS"
+      ]
+    },
+    {
+      "id": "python-partial-parse-keeps-valid-module",
+      "language": "Python",
+      "description": "An invalid Python file emits a diagnostic and contributes no fabricated functions; a separate valid module remains analyzable. Missing malformed-file nodes are not evidence of repository completeness.",
+      "files": {
+        "valid.py": "def leaf():\n    return 1\n\ndef run():\n    return leaf()\n",
+        "broken.py": "def unfinished(:\n    return invented_target()\n"
+      },
+      "required_nodes": [
+        [
+          "Function",
+          "valid.run",
+          "Python"
+        ],
+        [
+          "Function",
+          "valid.leaf",
+          "Python"
+        ]
+      ],
+      "forbidden_nodes": [
+        [
+          "Function",
+          "broken.unfinished",
+          "Python"
+        ]
+      ],
+      "required_edges": [
+        [
+          "valid.run",
+          "valid.leaf",
+          "CALLS"
+        ]
+      ],
+      "forbidden_edges": [
+        [
+          "broken.unfinished",
+          "invented_target",
+          "CALLS"
+        ]
+      ],
+      "complete_relationships": [],
+      "expected_parse_warning": true
+    }
+  ]
+}
