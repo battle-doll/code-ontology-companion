@@ -12,6 +12,8 @@ Code Ontology Companion 是 **AI 数据管道平台的初始 MVP**，将获准�
 
 ## 版本 1.0.1 的支持功能
 
+**更新管道工作区** — 执行一次 `refresh`，使用新的快照 ID 查询规则。例如，`publish_draft` 可能同时出现在 `publishing` 和 `editing` 分类中。分类用于辅助搜索，解读规则时请查看关联的条件语句。[刷新步骤](docs/zh-CN/PIPELINE_0_9_0.md)
+
 处理普通 MyBatis DOCTYPE 时不下载外部 DTD，也不解析外部/本地文件实体。畸形 XML 与深度/节点超限会被阻止，保留原始字节 hash 和物理源码行号。
 
 | 输入 | 记录的源码证据 | 边界 |

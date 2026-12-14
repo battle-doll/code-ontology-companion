@@ -12,6 +12,8 @@ Code Ontology Companion is an **initial MVP of an AI data-pipeline platform**: i
 
 ## Version 1.0.1 capabilities
 
+**Updating a pipeline workspace** — Run `refresh` once and use the new snapshot ID for policy queries. For example, `publish_draft` can appear under both `publishing` and `editing`. A category is a search hint. Check the linked conditions before interpreting a rule. [Refresh instructions](docs/PIPELINE_0_9_0.md)
+
 Standard MyBatis DOCTYPE declarations are handled without fetching external DTDs or resolving external/local-file entities. Malformed XML and depth/node budget violations fail closed; original byte hashes and physical source lines are preserved.
 
 | Input | Recorded source evidence | Boundary |
