@@ -147,7 +147,7 @@ def _manifest(root: Path, receipt: dict, profile: dict) -> None:
         violations = 0
         if author.get("name") != PUBLISHER:
             _add(receipt, "manifest-author-alias"); violations += 1
-        if interface.get("developerName") != PUBLISHER:
+        if interface.get("developerName") != "배틀돌":
             _add(receipt, "manifest-developer-alias"); violations += 1
         if "email" in author:
             _add(receipt, "manifest-author-email"); violations += 1

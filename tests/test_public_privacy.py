@@ -21,7 +21,7 @@ from privacy_guard import build_profile, PROFILE_ENV
 class PublicPrivacyTests(unittest.TestCase):
     def test_identity_and_examples_are_safe(self):
         manifest = {"author": {"name": "battle-doll"},
-                    "interface": {"developerName": "battle-doll"}}
+                    "interface": {"developerName": "배틀돌"}}
         self.assertEqual([], privacy.scan_bytes(".codex-plugin/plugin.json", json.dumps(manifest).encode()))
         self.assertEqual([], privacy.scan_text("example.md", "support@example.com /home/user/project"))
 
@@ -39,7 +39,7 @@ class PublicPrivacyTests(unittest.TestCase):
 
     def test_public_manifest_rejects_email_even_noreply(self):
         manifest = {"author": {"name": "battle-doll", "email": "support@example.com"},
-                    "interface": {"developerName": "battle-doll"}}
+                    "interface": {"developerName": "배틀돌"}}
         self.assertIn("publisher-email", {f["rule"] for f in privacy.scan_bytes("plugin.json", json.dumps(manifest).encode())})
 
     def test_named_paths_and_malformed_text_fail_closed(self):

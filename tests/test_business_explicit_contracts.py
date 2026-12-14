@@ -214,7 +214,7 @@ class ExplicitConsumerIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr);reply=json.loads(result.stdout)['result'];self.assertFalse(reply.get('isError'),reply)
         data=reply['structuredContent']['data'];decision=data['businessDecision']
         self.assertEqual(decision['status'],'finite_set_evaluated',decision);self.assertEqual(decision['finiteBest']['contextIds'],['case1']);self.assertFalse(decision['finiteBest']['globalMaximum'])
-        self.assertTrue(data['evidenceDetailsWithheld']);self.assertNotIn('sourceSha256',json.dumps(data));self.assertNotIn('sourceText',json.dumps(data));self.assertEqual(len(access.tool_definitions()),8)
+        self.assertTrue(data['evidenceDetailsWithheld']);self.assertNotIn('sourceSha256',json.dumps(data));self.assertNotIn('sourceText',json.dumps(data));self.assertEqual(len(access.tool_definitions()),12)
         page=access.dispatch('ontology_pipeline_coverage',self.args(coverage_view='processing',limit=1))['data'];self.assertTrue(page['truncated']);self.assertTrue(page['summary']['reconciled'])
     def test_json_rdf_roundtrip_schema_and_export_share_closed_values(self):
         import rdflib

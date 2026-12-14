@@ -81,7 +81,7 @@ class BusinessQueryTests(unittest.TestCase):
     def test_source_view_default_is_unchanged(self):
         args={'workspace_id':self.wid,'snapshot_id':self.sid,'kind':'symbol','limit':1}
         self.assertEqual(access.dispatch('ontology_pipeline_search',args), access.dispatch('ontology_pipeline_search',{**args,'knowledge_view':'source'}))
-        self.assertEqual(len(access.tool_definitions()),8)
+        self.assertEqual(len(access.tool_definitions()),12)
 
     def test_mixed_selectors_missing_pins_and_module_rejected(self):
         for args in ({**self.args(),'knowledge_view':'source'}, {k:v for k,v in self.args().items() if k!='business_digest'},

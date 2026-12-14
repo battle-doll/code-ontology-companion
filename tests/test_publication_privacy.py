@@ -39,7 +39,7 @@ class PublicationPrivacyTests(unittest.TestCase):
         self.root = Path(self.temporary.name) / "source"
         (self.root / ".codex-plugin").mkdir(parents=True)
         self.manifest = {"version": "0.9.1", "author": {"name": "battle-doll"},
-                         "interface": {"developerName": "battle-doll"}}
+                         "interface": {"developerName": "배틀돌"}}
         self.write_manifest()
 
     def write_manifest(self):
