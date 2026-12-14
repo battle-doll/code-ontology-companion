@@ -26,7 +26,7 @@
 python scripts/check_publication_privacy.py
 ```
 
-プロファイルには名前・メール両方のdeny一覧が必要です。別名のみのmanifest、共有scannerによるローカルGit `--all` の識別子・メッセージ・ref名、公開GitHubプロファイル(nameはnull/空/battle-doll/배틀돌、emailはnull)、PR題名・本文、RESTの各 `merge_commit_sha` author/committer/メッセージを検査します。最大100PR、PRごとに最大2APIを読み、100件で満杯のページ、読めない情報、時間切れはUNKNOWNです。未取得・削除済み・サービス内部ref、過去ソースblob、issue/comment、CIログ、画像pixelを除外します。GitHubメール保護UIとOpenAIで選択された検証済み識別情報は確認できないため、機械検査が通っても **HOLD** と終了コード1を維持します。手動の `--verified` 回避はありません。任意の `--output` はソース外に安全化されたJSON記録を保存し、findingsは規則・PR番号・件数だけです。PRや送信を承認する記録ではありません。この配布管理CLIはskills-onlyに含まず、生成・MCP・HTMLにネットワーク動作を追加しません。
+プロファイルには名前・メール両方のdeny一覧が必要です。別名のみのmanifest、共有scannerによるローカルGit `--all` の識別子・メッセージ・ref名、公開GitHubプロファイル(nameはnull/空/battle-doll、emailはnull)、PR題名・本文、RESTの各 `merge_commit_sha` author/committer/メッセージを検査します。最大100PR、PRごとに最大2APIを読み、100件で満杯のページ、読めない情報、時間切れはUNKNOWNです。未取得・削除済み・サービス内部ref、過去ソースblob、issue/comment、CIログ、画像pixelを除外します。GitHubメール保護UIとOpenAIで選択された検証済み識別情報は確認できないため、機械検査が通っても **HOLD** と終了コード1を維持します。手動の `--verified` 回避はありません。任意の `--output` はソース外に安全化されたJSON記録を保存し、findingsは規則・PR番号・件数だけです。PRや送信を承認する記録ではありません。この配布管理CLIはskills-onlyに含まず、生成・MCP・HTMLにネットワーク動作を追加しません。
 
 Windows、macOS、Linux を維持します。AIは読み取り専用ローカル MCP、人は依頼された生成オフライン HTML を利用します。このpatchは別のHTML報告、リモートendpoint、telemetry、個人確認の送信手順を作りません。利用者のモデルと推論強度も維持します。
 

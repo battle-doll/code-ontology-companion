@@ -4,7 +4,7 @@
 
 既存リンクとの互換性のため `v090-workflow.md` のファイル名を保持します。未公開の開発表記 0.9.0 は 0.8.2 に対応し、この文書は現在の 0.9.0 の動作を説明します。
 
-Code Ontology Companion は Java/Spring・Python ソースからオントロジーを作るローカルデータパイプラインです。Python 3.9+、Windows・macOS・Linux をサポートします。AI はローカル MCP、人は生成されたオフライン HTML を使用します。開発者表記は **battle-doll（배틀돌）**です。選択したモデルと推論強度を維持し、特定モデルの品質・トークン量・速度の優位性は主張しません。
+Code Ontology Companion は Java/Spring・Python ソースからオントロジーを作るローカルデータパイプラインです。Python 3.9+、Windows・macOS・Linux をサポートします。AI はローカル MCP、人は生成されたオフライン HTML を使用します。開発者表記は **battle-doll**です。選択したモデルと推論強度を維持し、特定モデルの品質・トークン量・速度の優位性は主張しません。
 
 ## 0.9.0 で生成される人向け HTML
 

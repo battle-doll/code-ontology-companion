@@ -4,7 +4,7 @@
 
 This guide keeps its existing `v090-workflow.md` filename for link compatibility. The unpublished development label 0.9.0 maps to 0.8.2; this guide describes current 0.9.0 behavior.
 
-Code Ontology Companion remains a local Java/Spring and Python source-to-ontology data pipeline. Python 3.9+, Windows, macOS and Linux are supported. AI reads the ontology through local MCP; people use the generated offline HTML. The developer identity is **battle-doll (배틀돌)**. Keep the selected model and reasoning effort; no model-specific quality, token or latency advantage is asserted.
+Code Ontology Companion remains a local Java/Spring and Python source-to-ontology data pipeline. Python 3.9+, Windows, macOS and Linux are supported. AI reads the ontology through local MCP; people use the generated offline HTML. The developer identity is **battle-doll**. Keep the selected model and reasoning effort; no model-specific quality, token or latency advantage is asserted.
 
 ## Generated human HTML in 0.9.0
 

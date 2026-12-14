@@ -4,7 +4,7 @@
 
 기존 링크 호환성을 위해 `v090-workflow.md` 파일명을 유지합니다. 미공개 개발 표기 0.9.0은 0.8.2에 대응하며 이 문서는 현재 0.9.0 동작을 설명합니다.
 
-Code Ontology Companion은 Java/Spring·Python 소스를 온톨로지로 만드는 로컬 데이터 파이프라인입니다. Python 3.9+와 Windows·macOS·Linux를 지원합니다. AI는 로컬 MCP를 사용하고, 사람은 생성된 오프라인 HTML을 사용합니다. 개발자 표기는 **배틀돌(battle-doll)**입니다. 선택한 모델·추론 강도를 유지하며 특정 모델의 품질·토큰·속도 우위를 주장하지 않습니다.
+Code Ontology Companion은 Java/Spring·Python 소스를 온톨로지로 만드는 로컬 데이터 파이프라인입니다. Python 3.9+와 Windows·macOS·Linux를 지원합니다. AI는 로컬 MCP를 사용하고, 사람은 생성된 오프라인 HTML을 사용합니다. 개발자 표기는 **battle-doll**입니다. 선택한 모델·추론 강도를 유지하며 특정 모델의 품질·토큰·속도 우위를 주장하지 않습니다.
 
 ## 0.9.0에서 생성되는 사람용 HTML
 

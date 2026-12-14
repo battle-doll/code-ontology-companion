@@ -2,7 +2,7 @@
 
 [English](COVERAGE_0_9_2.md) | [한국어](ko/COVERAGE_0_9_2.md) | [日本語](ja/COVERAGE_0_9_2.md) | [简体中文](zh-CN/COVERAGE_0_9_2.md) | [Русский](ru/COVERAGE_0_9_2.md)
 
-Developer: **battle-doll (배틀돌)**. Local MCP remains for AI clients; generated offline HTML remains for people. Windows, macOS and Linux remain supported targets. Native operating-system validation is reported separately from local regression tests. This workflow does not publish, install or restart a target application.
+Developer: **battle-doll**. Local MCP remains for AI clients; generated offline HTML remains for people. Windows, macOS and Linux remain supported targets. Native operating-system validation is reported separately from local regression tests. This workflow does not publish, install or restart a target application.
 
 ## Start with the selected scope
 

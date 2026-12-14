@@ -1,15 +1,15 @@
 # 공개 플러그인 제출 참고 사항
 
-> 이 문서는 Code Ontology Companion 1.0.2 기준입니다. 이전 목록과 제출 기록은 과거 이력입니다. 전체 패키지는 읽기 전용 MCP 도구 24개(기존 12개와 파이프라인 12개)를 제공합니다. 공개 제출·게시에는 별도 승인이 필요합니다.
+> 이 문서는 Code Ontology Companion 1.0.3 기준입니다. 이전 목록과 제출 기록은 과거 이력입니다. 전체 패키지는 읽기 전용 MCP 도구 24개(기존 12개와 파이프라인 12개)를 제공합니다. 공개 제출·게시에는 별도 승인이 필요합니다.
 
 [English](../../SUBMISSION.md) | [한국어](SUBMISSION.md) | [日本語](../ja/SUBMISSION.md) | [简体中文](../zh-CN/SUBMISSION.md) | [Русский](../ru/SUBMISSION.md)
 
 ## 과거 upstream 공개 목록
 
 - 이름: Code Ontology Companion
-- 버전: 1.0.2
-- 후보 상태: 새 출시·제출 초안. 1.0.2은 아직 승인되거나 게시되지 않았습니다.
-- 게시 이력: 2026-09-06 OpenAI Platform에서 0.6.0의 **Published** 상태를 확인했습니다. 이 기록은 1.0.2의 승인을 뜻하지 않습니다.
+- 버전: 1.0.3
+- 후보 상태: 새 출시·제출 초안. 1.0.3은 아직 승인되거나 게시되지 않았습니다.
+- 게시 이력: 2026-09-06 OpenAI Platform에서 0.6.0의 **Published** 상태를 확인했습니다. 이 기록은 1.0.3의 승인을 뜻하지 않습니다.
 - 디렉터리 확인: 당시 정확한 이름의 공개 검색과 버전 상세 페이지를 확인했습니다. 후보 버전의 자동 호출과 넓은 질의의 도구 선택 성공률은 미측정입니다.
 - [공개 디렉터리](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c)
 - 개발자: battle-doll · 카테고리: Developer Tools · 배포: Public

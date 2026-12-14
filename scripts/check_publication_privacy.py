@@ -147,7 +147,7 @@ def _manifest(root: Path, receipt: dict, profile: dict) -> None:
         violations = 0
         if author.get("name") != PUBLISHER:
             _add(receipt, "manifest-author-alias"); violations += 1
-        if interface.get("developerName") != "배틀돌":
+        if interface.get("developerName") != PUBLISHER:
             _add(receipt, "manifest-developer-alias"); violations += 1
         if "email" in author:
             _add(receipt, "manifest-author-email"); violations += 1
@@ -201,7 +201,7 @@ def _public_profile(reader: GitHubReader, receipt: dict, profile: dict) -> bool:
                 or "name" not in value or "email" not in value):
             raise UnreadableInput()
         violations = 0
-        if value["name"] not in (None, "", PUBLISHER, "배틀돌"):
+        if value["name"] not in (None, "", PUBLISHER):
             _add(receipt, "github-public-name"); violations += 1
         if value["email"] is not None:
             _add(receipt, "github-public-email"); violations += 1

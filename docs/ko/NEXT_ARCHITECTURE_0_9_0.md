@@ -1,4 +1,4 @@
-> 과거 설계 참고 문서입니다. 현재 Enterprise 동작은 위의 현행 안내를 따릅니다. 보존된 0.9.0 계획을 현재 런타임 버전이나 모든 계획 기능의 구현 증거로 해석하지 않습니다. [Enterprise 1.0.2](ARCHITECTURE_AND_ROADMAP.md#release-100).
+> 과거 설계 참고 문서입니다. 현재 Enterprise 동작은 위의 현행 안내를 따릅니다. 보존된 0.9.0 계획을 현재 런타임 버전이나 모든 계획 기능의 구현 증거로 해석하지 않습니다. [Enterprise 1.0.3](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 # 다음 아키텍처: 계획된 0.9.0
 
@@ -175,7 +175,7 @@ RDF 1.1과 문서화한 [PROV-O](https://www.w3.org/TR/prov-o/) mapping은 sourc
 
 소스·주석·내장 지시는 신뢰하지 않는 데이터입니다. prompt injection을 따르지 않습니다. parser/host 읽기 allowlist, 외부 XML 참조·실행 YAML constructor·build/install/hook/eval 금지, symlink·Windows reparse·파일 identity 재검사로 TOCTOU를 방어하고 깊이·재귀·바이트·시간 폭탄 예산을 적용합니다. 오프라인이라는 이유로 기밀성이 보장된다고 하지 않고 OS별 권한을 검증합니다.
 
-SQLite parameterization, HTML escaping, 제한 CSP·navigation allowlist를 적용합니다. MCP는 등록 root/ID·읽기 전용·크기/cursor/query 예산을 유지합니다. export는 private 기본값이며 redaction/deny profile과 공개 검사를 요구합니다. 공개 산출물에는 실명·개인 이메일을 넣지 않고 개발자명은 **battle-doll(배틀돌)**입니다. 비공개 source manifest·cache key·trace는 공개 번들에서 제외합니다.
+SQLite parameterization, HTML escaping, 제한 CSP·navigation allowlist를 적용합니다. MCP는 등록 root/ID·읽기 전용·크기/cursor/query 예산을 유지합니다. export는 private 기본값이며 redaction/deny profile과 공개 검사를 요구합니다. 공개 산출물에는 실명·개인 이메일을 넣지 않고 개발자명은 **battle-doll**입니다. 비공개 source manifest·cache key·trace는 공개 번들에서 제외합니다.
 
 UI는 **로컬 MCP 응답도 호스트가 원격 모델로 전송할 수 있음**을 설명합니다. 폴더 읽기와 선택 근거 전송 승인을 분리하며 로컬 엔진이 호스트 모델 위치를 증명하지 않습니다. 폴더 선택·범위 미리보기·진행/취소·결과 열기·명시 MCP 연결 시험·변경분 갱신을 제공하되 호스트 권한이나 설치를 몰래 바꾸지 않습니다.
 

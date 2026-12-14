@@ -2,7 +2,7 @@
 
 [English](../COVERAGE_0_9_2.md) | [한국어](COVERAGE_0_9_2.md) | [日本語](../ja/COVERAGE_0_9_2.md) | [简体中文](../zh-CN/COVERAGE_0_9_2.md) | [Русский](../ru/COVERAGE_0_9_2.md)
 
-개발자: **battle-doll (배틀돌)**. AI는 로컬 MCP를, 사람은 생성된 오프라인 HTML을 사용합니다. Windows·macOS·Linux 지원을 유지하며 실제 운영체제 검증과 로컬 회귀시험 결과는 구분합니다. 이 절차는 대상 앱의 게시·설치·재시작을 수행하지 않습니다.
+개발자: **battle-doll**. AI는 로컬 MCP를, 사람은 생성된 오프라인 HTML을 사용합니다. Windows·macOS·Linux 지원을 유지하며 실제 운영체제 검증과 로컬 회귀시험 결과는 구분합니다. 이 절차는 대상 앱의 게시·설치·재시작을 수행하지 않습니다.
 
 ## 선택한 전체 범위에서 시작
 

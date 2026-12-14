@@ -4,7 +4,7 @@
 
 保留 `v090-workflow.md` 文件名以兼容已有链接。未发布开发编号 0.9.0 对应 0.8.2；本指南描述当前 0.9.0 行为。
 
-Code Ontology Companion 是将 Java/Spring、Python 源代码转换为本体的本地数据流水线，支持 Python 3.9+ 和 Windows、macOS、Linux。AI 通过本地 MCP 读取知识，人通过生成的离线 HTML 查看。开发者身份为 **battle-doll（배틀돌）**。保留所选模型与推理强度，不宣称特定模型的质量、令牌量或速度优势。
+Code Ontology Companion 是将 Java/Spring、Python 源代码转换为本体的本地数据流水线，支持 Python 3.9+ 和 Windows、macOS、Linux。AI 通过本地 MCP 读取知识，人通过生成的离线 HTML 查看。开发者身份为 **battle-doll**。保留所选模型与推理强度，不宣称特定模型的质量、令牌量或速度优势。
 
 ## 0.9.0 生成的人用 HTML
 

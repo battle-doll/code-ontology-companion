@@ -25,7 +25,7 @@ from validate_public_privacy import scan_bytes, scan_text, scan_zip
 sys.path.insert(0, str(ROOT / "skills" / "manage-code-ontology" / "scripts"))
 from privacy_guard import PrivacyError, ensure_public_safe
 EXPECTED_NAME = "code-ontology-companion"
-EXPECTED_VERSION = "1.0.2"
+EXPECTED_VERSION = "1.0.3"
 PREFIX = f"{EXPECTED_NAME}/"
 RELEASE_DATE = "2026-12-15"
 ARCHIVE_TIMESTAMP = tuple(int(part) for part in RELEASE_DATE.split("-")) + (0, 0, 0)

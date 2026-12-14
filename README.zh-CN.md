@@ -1,4 +1,4 @@
-> 源码版本为 1.0.2。本地安装、CI 和公开发布分别验证。
+> 源码版本为 1.0.3。本地安装、CI 和公开发布分别验证。
 
 # Code Ontology Companion
 
@@ -18,11 +18,11 @@
 
 Code Ontology Companion 是 **AI 数据管道平台的初始 MVP**，将获准的本地代码转换为供 AI 查询、与源码关联的知识，以及供人阅读的轻量离线概览。它进行静态分析，不执行目标项目，也不要求模型或云服务。
 
-**源码版本 1.0.2** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
+**源码版本 1.0.3** · 开发者：**battle-doll** · 简体中文、英语、韩语、日语、俄语 · Windows、macOS、Linux。保留用户选择的 GPT-6 Astra 或 GPT-6.1 Sol 及推理强度，不自动切换。
 
 [适用范围与本地安装](docs/zh-CN/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## 版本 1.0.2 的支持功能
+## 版本 1.0.3 的支持功能
 
 **更新管道工作区** — 执行一次 `refresh`，使用新的快照 ID 查询规则。例如，`publish_draft` 可能同时出现在 `publishing` 和 `editing` 分类中。分类用于辅助搜索，解读规则时请查看关联的条件语句。[刷新步骤](docs/zh-CN/PIPELINE_0_9_0.md)
 

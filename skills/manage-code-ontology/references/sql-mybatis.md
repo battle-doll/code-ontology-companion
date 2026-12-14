@@ -1,4 +1,4 @@
-# Enterprise SQL / MyBatis — 1.0.2
+# Enterprise SQL / MyBatis — 1.0.3
 
 Streaming Expat parses the original XML input. The exact inert external grammar
 catalog includes standard MyBatis mapper/configuration, legacy JSP TLD, Tiles

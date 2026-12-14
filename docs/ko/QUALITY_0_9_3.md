@@ -1,8 +1,8 @@
-# 품질 개선 사이클과 충실한 전달 — 1.0.2
+# 품질 개선 사이클과 충실한 전달 — 1.0.3
 
 [English](../QUALITY_0_9_3.md) | [한국어](QUALITY_0_9_3.md) | [日本語](../ja/QUALITY_0_9_3.md) | [简体中文](../zh-CN/QUALITY_0_9_3.md) | [Русский](../ru/QUALITY_0_9_3.md)
 
-개발자: battle-doll(배틀돌). 로컬 MCP, 사람용 오프라인 HTML, 5개 언어 및 Windows·macOS·Linux 지원을 유지합니다.
+개발자: battle-doll. 로컬 MCP, 사람용 오프라인 HTML, 5개 언어 및 Windows·macOS·Linux 지원을 유지합니다.
 
 ## 현재 공개 소스 파이프라인의 사람용 화면
 

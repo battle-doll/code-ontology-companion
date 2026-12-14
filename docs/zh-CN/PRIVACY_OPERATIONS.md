@@ -26,7 +26,7 @@
 python scripts/check_publication_privacy.py
 ```
 
-配置必须含姓名和邮箱两类非空deny列表。检查仅用昵称的manifest、共享scanner扫描的本地Git `--all` 身份/消息/ref名称、公开GitHub配置(name为null/空/battle-doll/배틀돌，email为null)、PR标题/正文及REST每个 `merge_commit_sha` 的author/committer/消息。最多读取100个PR，每个PR最多2次API；满100条的页面、不可读数据或时间预算耗尽均为UNKNOWN。排除未获取、已删除及服务内部ref、历史源码blob、issue/comment、CI日志及图像像素。无法确认GitHub邮箱保护UI或OpenAI选择的已验证身份，因此机械检查通过后仍 **HOLD** 并返回退出码1。没有手动 `--verified` 绕过。可选 `--output` 在源码外保存已净化JSON，findings仅含规则、PR编号和计数；记录不授权PR或上传。此发布管理CLI不在skills-only中，也不为生成器、MCP或HTML增加网络行为。
+配置必须含姓名和邮箱两类非空deny列表。检查仅用昵称的manifest、共享scanner扫描的本地Git `--all` 身份/消息/ref名称、公开GitHub配置(name为null/空/battle-doll，email为null)、PR标题/正文及REST每个 `merge_commit_sha` 的author/committer/消息。最多读取100个PR，每个PR最多2次API；满100条的页面、不可读数据或时间预算耗尽均为UNKNOWN。排除未获取、已删除及服务内部ref、历史源码blob、issue/comment、CI日志及图像像素。无法确认GitHub邮箱保护UI或OpenAI选择的已验证身份，因此机械检查通过后仍 **HOLD** 并返回退出码1。没有手动 `--verified` 绕过。可选 `--output` 在源码外保存已净化JSON，findings仅含规则、PR编号和计数；记录不授权PR或上传。此发布管理CLI不在skills-only中，也不为生成器、MCP或HTML增加网络行为。
 
 支持 Windows、macOS、Linux。AI使用只读本地 MCP，人使用要求生成的离线 HTML。本patch不建立额外HTML报告、远程endpoint、telemetry或个人身份上传流程。保留用户模型和推理强度。
 

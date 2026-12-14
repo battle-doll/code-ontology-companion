@@ -39,7 +39,7 @@ class PublicationPrivacyTests(unittest.TestCase):
         self.root = Path(self.temporary.name) / "source"
         (self.root / ".codex-plugin").mkdir(parents=True)
         self.manifest = {"version": "0.9.1", "author": {"name": "battle-doll"},
-                         "interface": {"developerName": "배틀돌"}}
+                         "interface": {"developerName": "battle-doll"}}
         self.write_manifest()
 
     def write_manifest(self):
@@ -124,7 +124,7 @@ class PublicationPrivacyTests(unittest.TestCase):
         self.assertEqual("UNKNOWN", receipt["checks"]["githubPublicProfile"])
 
     def test_allowed_public_display_aliases(self):
-        for name in (None, "", "battle-doll", "배틀돌"):
+        for name in (None, "", "battle-doll"):
             with self.subTest(name=name):
                 receipt, _, _ = self.run_check([{"login": "battle-doll", "name": name, "email": None}, []])
                 self.assertEqual(0, receipt["remotePICount"])

@@ -1,15 +1,15 @@
 # 公开插件提交说明
 
-> 本文适用于 Code Ontology Companion 1.0.2。以往目录和提交记录属于历史。完整包提供 24 个只读 MCP 工具（既有 12 个、流水线 12 个）。公开提交与发布须另行授权。
+> 本文适用于 Code Ontology Companion 1.0.3。以往目录和提交记录属于历史。完整包提供 24 个只读 MCP 工具（既有 12 个、流水线 12 个）。公开提交与发布须另行授权。
 
 [English](../../SUBMISSION.md) | [한국어](../ko/SUBMISSION.md) | [日本語](../ja/SUBMISSION.md) | [简体中文](SUBMISSION.md) | [Русский](../ru/SUBMISSION.md)
 
 ## 历史upstream公开目录
 
 - 名称：Code Ontology Companion
-- 版本：1.0.2
-- 候选状态：新的发布与提交草案；1.0.2 尚未获批或发布。
-- 发布历史：2026-09-06 在 OpenAI Platform 确认 0.6.0 为 **Published**。这项历史确认不代表 1.0.2 已获批。
+- 版本：1.0.3
+- 候选状态：新的发布与提交草案；1.0.3 尚未获批或发布。
+- 发布历史：2026-09-06 在 OpenAI Platform 确认 0.6.0 为 **Published**。这项历史确认不代表 1.0.3 已获批。
 - 目录验证：当时已确认精确名称的公开搜索和版本详情页。候选版本的自动调用及宽泛查询下的工具选择成功率仍未测量。
 - [公开目录](https://chatgpt.com/plugins/plugins_6a6a23c0434c8191aec6a38bb590fd3c)
 - 开发者：battle-doll · 类别：Developer Tools · 分发：Public

@@ -1,4 +1,4 @@
-> Source version 1.0.2. Local installation, CI and public release have separate verification.
+> Source version 1.0.3. Local installation, CI and public release have separate verification.
 
 # Code Ontology Companion
 
@@ -18,11 +18,11 @@
 
 Code Ontology Companion is an **initial MVP of an AI data-pipeline platform**: it turns authorized local code into source-linked knowledge for AI and a lightweight offline overview for people. It analyzes code statically, without executing the target project or requiring a model or cloud service.
 
-**source version 1.0.2** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
+**source version 1.0.3** · Developer: **battle-doll** · English, Korean, Japanese, Simplified Chinese and Russian · Windows, macOS and Linux. Keep your selected GPT-6 Astra or GPT-6.1 Sol model and reasoning effort; this plugin does not switch them.
 
 [Scope and local installation](docs/ARCHITECTURE_AND_ROADMAP.md#release-100).
 
-## Version 1.0.2 capabilities
+## Version 1.0.3 capabilities
 
 **Updating a pipeline workspace** — Run `refresh` once and use the new snapshot ID for policy queries. For example, `publish_draft` can appear under both `publishing` and `editing`. A category is a search hint. Check the linked conditions before interpreting a rule. [Refresh instructions](docs/PIPELINE_0_9_0.md)
 

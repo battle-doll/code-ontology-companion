@@ -97,7 +97,7 @@ _ROWS = {
     "skip": ("본문으로 바로가기", "Skip to content", "本文へ移動", "跳到正文", "Перейти к содержимому"),
     "language": ("화면 언어", "Interface language", "表示言語", "界面语言", "Язык интерфейса"),
     "unknown": ("미확인 · UNKNOWN", "Unverified · UNKNOWN", "未確認 · UNKNOWN", "未验证 · UNKNOWN", "Не проверено · UNKNOWN"),
-    "local": ("오프라인 HTML · 외부 연결 없음 · 개발자 배틀돌", "Offline HTML · no external connections · developer battle-doll", "オフラインHTML・外部接続なし・開発者 battle-doll", "离线HTML · 无外部连接 · 开发者 battle-doll", "Автономный HTML · без внешних соединений · разработчик battle-doll"),
+    "local": ("오프라인 HTML · 외부 연결 없음 · 개발자 battle-doll", "Offline HTML · no external connections · developer battle-doll", "オフラインHTML・外部接続なし・開発者 battle-doll", "离线HTML · 无外部连接 · 开发者 battle-doll", "Автономный HTML · без внешних соединений · разработчик battle-doll"),
     "export_access": ("내보내기 권한으로 만든 정적 사본입니다. 이후 워크스페이스 권한을 변경해도 이미 복사한 파일의 접근권한은 회수되지 않습니다.", "A static copy created under export permission. Later workspace permission changes cannot revoke access to copies already made.", "エクスポート権限に基づく静的コピーです。後でワークスペースの権限を変更しても、既存のコピーへのアクセスは取り消せません。", "这是依据导出权限生成的静态副本。之后更改工作区权限无法撤销已复制文件的访问权。", "Статическая копия, созданная по разрешению на экспорт. Последующее изменение прав рабочей области не отзывает доступ к уже созданным копиям."),
 }
 TRANSLATIONS = {language: {key: row[index] for key, row in _ROWS.items()} for index, language in enumerate(LANGUAGES)}

@@ -26,7 +26,7 @@
 python scripts/check_publication_privacy.py
 ```
 
-프로필에는 실명·이메일 deny 목록이 모두 필요합니다. 닉네임 전용 manifest, 공유 scanner를 이용한 로컬 Git `--all` 신원·메시지·ref 이름, 공개 GitHub 프로필(name은 null·빈값·battle-doll·배틀돌, email은 null), PR 제목·본문, REST의 각 `merge_commit_sha` author/committer/메시지를 검사합니다. PR 최대100개와 각 PR당 API 최대2회를 읽으며100개가 꽉 찬 페이지·읽기 실패·시간 제한은 UNKNOWN입니다. 가져오지 않은 ref·삭제된 ref·서비스 내부 ref·과거 소스 blob·issue/comment·CI 로그·이미지 픽셀은 제외합니다. GitHub 이메일 보호 UI와 OpenAI에서 선택한 검증 신원은 확인할 수 없어 기계 검사 통과 후에도 **HOLD**, 종료코드1을 유지합니다. 수동 `--verified` 우회는 없습니다. 선택적 `--output`은 소스 밖에 정제된 JSON 기록을 저장하며 findings에는 규칙·PR 번호·건수만 남깁니다. 이 기록은 PR·업로드 승인이 아닙니다. 이 배포 관리 CLI는 skills-only에 포함되지 않으며 온톨로지 생성·MCP·HTML의 네트워크 동작을 추가하지 않습니다.
+프로필에는 실명·이메일 deny 목록이 모두 필요합니다. 닉네임 전용 manifest, 공유 scanner를 이용한 로컬 Git `--all` 신원·메시지·ref 이름, 공개 GitHub 프로필(name은 null·빈값·battle-doll, email은 null), PR 제목·본문, REST의 각 `merge_commit_sha` author/committer/메시지를 검사합니다. PR 최대100개와 각 PR당 API 최대2회를 읽으며100개가 꽉 찬 페이지·읽기 실패·시간 제한은 UNKNOWN입니다. 가져오지 않은 ref·삭제된 ref·서비스 내부 ref·과거 소스 blob·issue/comment·CI 로그·이미지 픽셀은 제외합니다. GitHub 이메일 보호 UI와 OpenAI에서 선택한 검증 신원은 확인할 수 없어 기계 검사 통과 후에도 **HOLD**, 종료코드1을 유지합니다. 수동 `--verified` 우회는 없습니다. 선택적 `--output`은 소스 밖에 정제된 JSON 기록을 저장하며 findings에는 규칙·PR 번호·건수만 남깁니다. 이 기록은 PR·업로드 승인이 아닙니다. 이 배포 관리 CLI는 skills-only에 포함되지 않으며 온톨로지 생성·MCP·HTML의 네트워크 동작을 추가하지 않습니다.
 
 Windows·macOS·Linux를 유지합니다. AI는 읽기 전용 로컬 MCP, 사람은 요청해 생성한 오프라인 HTML을 사용합니다. 이 patch는 별도 HTML 보고서·원격 endpoint·telemetry·개인 신원 업로드 절차를 만들지 않습니다. 사용자의 모델·추론 강도도 유지합니다.
 

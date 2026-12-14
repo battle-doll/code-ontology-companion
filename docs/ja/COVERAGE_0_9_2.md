@@ -2,7 +2,7 @@
 
 [English](../COVERAGE_0_9_2.md) | [한국어](../ko/COVERAGE_0_9_2.md) | [日本語](COVERAGE_0_9_2.md) | [简体中文](../zh-CN/COVERAGE_0_9_2.md) | [Русский](../ru/COVERAGE_0_9_2.md)
 
-開発者: **battle-doll (배틀돌)**。AI はローカル MCP、人は生成されたオフライン HTML を使います。Windows、macOS、Linux を対象とし、実 OS の検証とローカル回帰テストを区別します。この手順は対象アプリの公開・インストール・再起動を行いません。
+開発者: **battle-doll**。AI はローカル MCP、人は生成されたオフライン HTML を使います。Windows、macOS、Linux を対象とし、実 OS の検証とローカル回帰テストを区別します。この手順は対象アプリの公開・インストール・再起動を行いません。
 
 ## 選択範囲の全体を先に記録
 

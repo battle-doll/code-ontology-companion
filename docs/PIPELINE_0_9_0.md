@@ -2,9 +2,9 @@
 
 [English](PIPELINE_0_9_0.md) | [한국어](ko/PIPELINE_0_9_0.md) | [日本語](ja/PIPELINE_0_9_0.md) | [简体中文](zh-CN/PIPELINE_0_9_0.md) | [Русский](ru/PIPELINE_0_9_0.md)
 
-Developer: **battle-doll (배틀돌)**. Local MCP serves AI clients; people use generated offline HTML. Windows, macOS and Linux remain targets. Native operating-system results and measured capacity are reported separately from unit tests. Nothing in this workflow submits or publishes a plugin.
+Developer: **battle-doll**. Local MCP serves AI clients; people use generated offline HTML. Windows, macOS and Linux remain targets. Native operating-system results and measured capacity are reported separately from unit tests. Nothing in this workflow submits or publishes a plugin.
 
-**1.0.2 HTML** — The generated HTML opens directly in the animated 3D workbench again. Use All records to open the catalog and policies; the map keeps bounded pages, full/focus controls and reduced-motion support.
+**1.0.3 HTML** — The generated HTML opens directly in the animated 3D workbench again. Use All records to open the catalog and policies; the map keeps bounded pages, full/focus controls and reduced-motion support.
 
 ## Start and refresh
 
@@ -82,7 +82,7 @@ RDF 1.1 Turtle represents assertions and provenance using [PROV-O](https://www.w
 
 The earlier [0.9.0 design baseline](NEXT_ARCHITECTURE_0_9_0.md) records the intended architecture and acceptance targets. This implementation guide and generated validation receipts state actual support; unmeasured performance, native device checks and future adapters remain explicitly unverified. Official submission, approval and publication are not part of this local workflow.
 
-## 1.0.2 · CLI
+## 1.0.3 · CLI
 
 Use IDs from status and search. Changes compare captured files, including uncommitted edits. A standard .git directory can supply HEAD and branch. Linked worktrees may omit them. CSV values document a reference for a numeric rule and never override it. Use --files for individual exclusions.
 

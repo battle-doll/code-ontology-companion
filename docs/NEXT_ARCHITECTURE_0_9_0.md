@@ -1,4 +1,4 @@
-> Historical design reference; current Enterprise behavior is documented above. The retained 0.9.0 plan is not the current runtime version or proof that every planned feature is implemented. [Enterprise 1.0.2](ARCHITECTURE_AND_ROADMAP.md#release-100).
+> Historical design reference; current Enterprise behavior is documented above. The retained 0.9.0 plan is not the current runtime version or proof that every planned feature is implemented. [Enterprise 1.0.3](ARCHITECTURE_AND_ROADMAP.md#release-100).
 
 # Next architecture: planned 0.9.0
 

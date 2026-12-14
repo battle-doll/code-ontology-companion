@@ -2,7 +2,7 @@
 
 [English](../../THREAT_MODEL.md) | [한국어](../ko/THREAT_MODEL.md) | [日本語](THREAT_MODEL.md) | [简体中文](../zh-CN/THREAT_MODEL.md) | [Русский](../ru/THREAT_MODEL.md)
 
-バージョン **1.0.2** · 開発者: **battle-doll**
+バージョン **1.0.3** · 開発者: **battle-doll**
 
 ## 対象範囲と保護資産
 

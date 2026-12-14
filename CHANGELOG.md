@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/CHANGELOG.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/CHANGELOG.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/CHANGELOG.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/CHANGELOG.md)
 
+## 1.0.3 - 2026-12-15
+
+Use `battle-doll` as the developer name in every language.
+
 ## 1.0.2 - 2026-12-15
 
 Evaluate supported Java numeric decisions, trace callers and compare pinned snapshots. Add compact MCP profiles, explicit file diagnostics, local reference values and bounded parallel parsing.
@@ -68,7 +72,7 @@ Selection-first inventory keeps excluded, failed and unknown items in the denomi
 - Add typed policy knowledge for six domain candidates: Python supports the declared boolean/integer/Decimal fragment; Java and TypeScript support explicitly typed pure boolean condition functions. Add 7 read-only local MCP tools for sealed pipeline and policy queries, bringing the total to 19. Policy questions use stored snapshots without rereading source; unsupported context and runtime behavior remain `UNKNOWN`, and extraction is not business approval.
 - Add private owner-default knowledge access with 6 actions: `read_structure`, `read_policy`, `read_evidence`, `export_html`, `export_bundle` and `manage_access`. Bind principals through the trusted launch environment, fail closed on invalid grants, withhold source locators from policy-only reads, and use separate authorized workspaces for confidentiality boundaries.
 - Generate five-language offline HTML with 50-record pages, exact evidence anchors and bounded existing 3D controls; preserve RDF/PROV-O lineage and provide a private portable bundle excluding source manifests, caches, access policy and local configuration. Static exports require all read permissions plus their export permission and cannot be recalled by later ACL changes.
-- Require a private identity-deny profile for HTML and portable export, check private file permissions, and roll back incomplete output on failure, cancellation or output-budget exhaustion. Preserve local MCP, offline human HTML and Windows/macOS/Linux targets. Developer identity remains `battle-doll` (배틀돌); real names and personal email are excluded from generated outputs.
+- Require a private identity-deny profile for HTML and portable export, check private file permissions, and roll back incomplete output on failure, cancellation or output-budget exhaustion. Preserve local MCP, offline human HTML and Windows/macOS/Linux targets. Developer identity remains `battle-doll`; real names and personal email are excluded from generated outputs.
 - Native Windows execution, real-browser usability and unmeasured large-scale capacity remain unverified; unit tests do not establish operational success. This local candidate performs no official submission, approval or publication.
 
 ## 0.8.3 - 2026-10-22

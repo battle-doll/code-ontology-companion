@@ -2,7 +2,7 @@
 
 [English](../COVERAGE_0_9_2.md) | [한국어](../ko/COVERAGE_0_9_2.md) | [日本語](../ja/COVERAGE_0_9_2.md) | [简体中文](COVERAGE_0_9_2.md) | [Русский](../ru/COVERAGE_0_9_2.md)
 
-开发者：**battle-doll (배틀돌)**。AI 继续使用本地 MCP，人使用生成的离线 HTML。保留 Windows、macOS、Linux 支持；实际操作系统验证与本地回归测试分别报告。本流程不会发布、安装或重启目标应用。
+开发者：**battle-doll**。AI 继续使用本地 MCP，人使用生成的离线 HTML。保留 Windows、macOS、Linux 支持；实际操作系统验证与本地回归测试分别报告。本流程不会发布、安装或重启目标应用。
 
 ## 先列出全部选定范围
 

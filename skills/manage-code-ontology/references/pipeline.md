@@ -2,7 +2,7 @@
 
 [English](pipeline.md) | [한국어](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ko/PIPELINE_0_9_0.md) | [日本語](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ja/PIPELINE_0_9_0.md) | [简体中文](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/zh-CN/PIPELINE_0_9_0.md) | [Русский](https://github.com/battle-doll/code-ontology-companion/blob/main/docs/ru/PIPELINE_0_9_0.md)
 
-Developer: **battle-doll (배틀돌)**. Local MCP serves AI clients; people use generated offline HTML. Windows, macOS and Linux remain targets. Native operating-system results and measured capacity are reported separately from unit tests. Nothing in this workflow submits or publishes a plugin.
+Developer: **battle-doll**. Local MCP serves AI clients; people use generated offline HTML. Windows, macOS and Linux remain targets. Native operating-system results and measured capacity are reported separately from unit tests. Nothing in this workflow submits or publishes a plugin.
 
 ## Current public source-pipeline human view
 
@@ -183,7 +183,7 @@ Possible pattern names conservatively suppress conflicting outer or platform bin
 
 A nested lambda is its own callable boundary: a pattern inside it cannot suppress an independent outer invocation. API operands use their actual lexical occurrence; flattened name-only reference summaries may remain UNKNOWN when occurrences belong to different scopes.
 
-## 1.0.2 · CLI
+## 1.0.3 · CLI
 
 Use IDs from status and search. Changes compare captured files, including uncommitted edits. A standard .git directory can supply HEAD and branch. Linked worktrees may omit them. CSV values document a reference for a numeric rule and never override it. Use --files for individual exclusions.
 

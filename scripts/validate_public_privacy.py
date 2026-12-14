@@ -126,7 +126,7 @@ def scan_bytes(name: str, data: bytes) -> list[dict]:
             interfaces=[manifest[key] for key in ('interface',) if key in manifest]
             extension=manifest.get('extensions',{}).get('com.openai',{})
             if 'interface' in extension:interfaces.append(extension['interface'])
-            if not interfaces or any(type(value) is not dict or value.get('developerName') != '배틀돌' for value in interfaces):
+            if not interfaces or any(type(value) is not dict or value.get('developerName') != PUBLISHER for value in interfaces):
                 findings.append(_finding("developer-identity", name))
         except (ValueError, TypeError, AttributeError):
             findings.append(_finding("invalid-public-manifest", name))

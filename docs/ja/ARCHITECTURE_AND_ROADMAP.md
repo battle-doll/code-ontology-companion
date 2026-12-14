@@ -4,7 +4,7 @@
 
 <a id="release-100"></a>
 
-## リリース 1.0.2
+## リリース 1.0.3
 ソース層は宣言と根拠、business ビューは未承認の構造化候補、人向け文書はレビュー可能な説明を担います。セマンティック知識の基盤であり、Palantir/Foundry 接続や別システムを操作する権限を提供しません。
 
 | 入力 | 記録するソース根拠 | 境界 |
@@ -54,7 +54,7 @@ workspace の予算は `pipeline.json` に保存します。`skills/manage-code-
 
 ホストが対応するローカル導入手順を使います。personal marketplace がすでにこの checkout を指す場合は `codex plugin add code-ontology-companion@personal --json` を使います。新しい MCP プロセスでソース版、導入版、24 のツール、固定スナップショットの照会を確認します。登録情報と権限ファイルは非公開で保管します。
 
-通常ファイルの 指定されたルート README・changelog・方針文書と docs Markdown の追加/修正のみなら版 1.0.2 を維持できます。文書と同時に変更できる補助は版検査器とその test のみです。runtime、manifest、実行 skill、非 Markdown、削除、symlink、mode の変更には従来の版更新規則が適用されます。
+通常ファイルの 指定されたルート README・changelog・方針文書と docs Markdown の追加/修正のみなら版 1.0.3 を維持できます。文書と同時に変更できる補助は版検査器とその test のみです。runtime、manifest、実行 skill、非 Markdown、削除、symlink、mode の変更には従来の版更新規則が適用されます。
 
 [SQL / MyBatis](../../skills/manage-code-ontology/references/sql-mybatis.md) · [web.xml](../../skills/manage-code-ontology/references/web-xml.md) · [Enterprise detail](../../skills/manage-code-ontology/references/enterprise-source-knowledge.md)
 
